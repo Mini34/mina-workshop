@@ -39,46 +39,6 @@ export function createBenchVisuals({ THREE, model, render, canAnimate }) {
   const accentMaterials = new Map();
   const aries = nodes.get('Aries | Team 18444 | reconstructed');
   const rollers = [];
-  const ariesPieceGroup = new THREE.Group();
-  ariesPieceGroup.name = 'Aries · illustrative game-piece path';
-  const ariesPieces = [];
-  const ariesPath = [];
-  if (aries) {
-    const boundsFor = pattern => {
-      const bounds = new THREE.Box3();
-      let found = false;
-      aries.traverse(object => {
-        if (!object.isMesh || !pattern.test(originalName(object))) return;
-        bounds.expandByObject(object);
-        found = true;
-      });
-      return found ? bounds : null;
-    };
-    const intakeBounds = boundsFor(ariesFeatures.intake);
-    const storageBounds = boundsFor(ariesFeatures.capacity);
-    const chassisBounds = boundsFor(ariesFeatures.chassis);
-    const intakeCenter = intakeBounds?.getCenter(new THREE.Vector3());
-    const storageCenter = storageBounds?.getCenter(new THREE.Vector3());
-    if (intakeCenter && storageCenter) {
-      const local = point => aries.worldToLocal(point.clone());
-      const middle = intakeCenter.clone().lerp(storageCenter, .52);
-      if (chassisBounds) middle.y = chassisBounds.max.y + Math.max(.012, chassisBounds.getSize(new THREE.Vector3()).y * .08);
-      const pathPoints = [intakeCenter, middle, storageCenter].map(local);
-      const curve = new THREE.CatmullRomCurve3(pathPoints);
-      const robotSize = new THREE.Box3().setFromObject(aries).getSize(new THREE.Vector3());
-      const radius = Math.max(.011, Math.max(robotSize.x, robotSize.y, robotSize.z) * .034);
-      for (let i = 0; i < 3; i++) {
-        const material = new THREE.MeshStandardMaterial({ color: '#f8bd58', emissive: '#754414', emissiveIntensity: .22, roughness: .42 });
-        const piece = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 10), material);
-        piece.name = `Aries · illustrative game piece ${i + 1}`;
-        piece.visible = false;
-        ariesPieceGroup.add(piece);
-        ariesPieces.push(piece);
-      }
-      ariesPath.push(curve);
-      aries.add(ariesPieceGroup);
-    }
-  }
   aries?.traverse(object => {
     const name = originalName(object);
     const feature = Object.keys(ariesFeatures).find(mode => ariesFeatures[mode].test(name));
@@ -256,7 +216,6 @@ export function createBenchVisuals({ THREE, model, render, canAnimate }) {
 
   function settleAries() {
     for (const { object, home } of rollers) object.quaternion.copy(home);
-    for (const piece of ariesPieces) piece.visible = false;
   }
 
   function resetAries() {
@@ -268,7 +227,7 @@ export function createBenchVisuals({ THREE, model, render, canAnimate }) {
     settleAries();
   }
 
-  function setAries(mode, substate) {
+  function setAries(mode) {
     const feature = ariesFeatures[mode];
     if (!aries || !feature) return false;
     cancelEffect();
@@ -287,19 +246,7 @@ export function createBenchVisuals({ THREE, model, render, canAnimate }) {
       mesh.material = Array.isArray(base) ? active : active[0];
       accentMaterials.set(mesh, { base, active });
     });
-    if (substate === 'flow=replay' && ariesPath.length && ariesPieces.length) {
-      animate(progress => {
-        ariesPieces.forEach((piece, index) => {
-          const travel = progress * 1.45 - index * .22;
-          piece.visible = travel >= 0 && travel <= 1;
-          if (piece.visible) piece.position.copy(ariesPath[0].getPoint(travel));
-        });
-        for (const { object, home } of rollers) {
-          object.quaternion.copy(home);
-          object.rotateY((originalName(object).includes('roller 2') ? -1 : 1) * progress * Math.PI * 4);
-        }
-      }, 2600, settleAries);
-    } else if (mode === 'intake' && rollers.length) {
+    if (mode === 'intake' && rollers.length) {
       animate(progress => {
         for (const { object, home } of rollers) {
           object.quaternion.copy(home);
@@ -360,7 +307,7 @@ export function createBenchVisuals({ THREE, model, render, canAnimate }) {
 
   const handlers = { pico: setPico, aries: setAries, utek: setUtek };
   return {
-    anchors,
+    anchors, aries,
     set(id, state) {
       const [project, mode, ...parts] = state?.split(':') ?? [];
       if (project !== id) return false;
@@ -388,11 +335,6 @@ export function createBenchVisuals({ THREE, model, render, canAnimate }) {
         mesh.geometry.dispose();
         mesh.material.dispose();
         map.dispose();
-      }
-      ariesPieceGroup.removeFromParent();
-      for (const piece of ariesPieces) {
-        piece.geometry.dispose();
-        piece.material.dispose();
       }
     },
   };

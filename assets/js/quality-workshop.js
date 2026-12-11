@@ -1,3 +1,4 @@
+import { showPractice } from './aries-replay.js';
 import { positions, spoolPositions } from './quality-marker-positions.js';
 import { projects as existingProjects } from './studio-projects.js';
 import { initialSpoolPart, spoolParts, spoolStill } from './studio-safespool.js';
@@ -569,7 +570,11 @@ function revealProject(id) {
     windControls = undefined;
     demo.replaceChildren();
     const updateState = state => {
-      demoState = id === 'aries' ? state.replace(':flow=replay', '') : state;
+      if (id === 'aries' && state === 'aries:play') {
+        showPractice(scene, still);
+        return;
+      }
+      demoState = state;
       scene?.setDisplay(id, state);
       if (id === 'pico') {
         const mode = state.split(':')[1];
@@ -634,6 +639,8 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
   const project = Object.hasOwn(projects, id) ? projects[id] : undefined;
   if (id && !project) return;
   const roomView = view === 'window' || view === 'resume' ? view : undefined;
+  const replay = document.querySelector('#aries-replay');
+  if (replay.open) replay.close();
   const version = ++navigation;
   const step = stops.indexOf(id);
   tour.hidden = step < 0;
@@ -711,7 +718,7 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
   if (project && scene) {
     stageInstruction.textContent = ({
       pico: 'Scrub to a sample and watch the scope and OLED.',
-      aries: 'Replay the intake path or inspect the robot’s parts.',
+      aries: 'Play a practice shot or inspect the robot’s parts.',
       safespool: 'Run one pass or scrub the cable along the reels and guide.',
       utek: 'Switch supply options and compare the decision criteria.',
       quality: 'Compare the test waveform with the nominal reference on the scope.',

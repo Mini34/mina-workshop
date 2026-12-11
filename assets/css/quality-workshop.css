@@ -359,3 +359,58 @@
   .toolbar-views #tour-start span { display: none; }
   .toolbar-views #tour-start { white-space: nowrap; }
 }
+
+/* The replay occupies its own court, leaving the bench camera untouched. */
+.studio-demo .play-aries, #aries-replay button {
+  display:inline-flex; align-items:center; justify-content:center; gap:.62rem;
+  min-height:42px; padding:0 14px; border:0; border-radius:7px;
+  background:#234675; color:white; font:650 .87rem Manrope,sans-serif; cursor:pointer;
+}
+.studio-demo .play-aries:hover { background:#18325b; }
+.play-aries::before, .shot-play::before {
+  content:''; width:0; height:0; border-block:6px solid transparent;
+  border-left:9px solid currentColor;
+}
+#aries-replay {
+  width:min(1120px,95vw,166svh); max-width:none; max-height:95svh; height:min(92svh,750px);
+  margin:auto; padding:0; color:#f1f6ff; background:#101928;
+  border:1px solid #40516b; border-radius:18px; overflow:hidden;
+  font:500 .88rem Manrope,sans-serif;
+}
+#aries-replay[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; }
+#aries-replay::backdrop { background:#030610da; backdrop-filter:blur(9px); }
+#aries-replay header, .shot-controls { display:flex; align-items:center; gap:18px; padding:16px 24px; }
+#aries-replay header { justify-content:space-between; border-bottom:1px solid #30415c; }
+#aries-replay h2 { color:inherit; font:500 clamp(25px,3.5vw,40px)/1.1 Manrope,sans-serif; letter-spacing:-.045em; margin:4px 0 0; }
+#aries-replay h2 em { color:#a6c9ff; font:italic 600 1em FolioReader,Georgia,serif; }
+.shot-team,.shot-clock,.shot-phase { font:400 .76rem CoverMono,monospace; }
+.shot-team { color:#bfd1eb; letter-spacing:.1em; }
+#aries-replay form button { width:42px; background:#ffffff0e; border:1px solid #ffffff38; border-radius:50%; font-size:1.5rem; }
+#aries-replay form button:hover { background:#ffffff25; }
+.shot-view { overflow:hidden; position:relative; }
+.shot-view canvas { display:block; position:absolute; inset:0; width:100%; height:100%; }
+.shot-controls { border-top:1px solid #30415c; }
+#aries-replay .shot-play { width:110px; background:#dbe9ff; color:#12233d; }
+#aries-replay .shot-play:hover { background:white; }
+.shot-play.playing::before { width:10px; height:12px; border:0; border-inline:3px solid currentColor; }
+.shot-time { min-width:0; flex:1; accent-color:#a9caff; cursor:ew-resize; height:34px; }
+.shot-phase { text-transform:uppercase; letter-spacing:.04em; width:10ch; white-space:nowrap; }
+.shot-phase.scored { color:#62ffbb; }
+#shot-caption { margin:0; padding:0 24px 17px; font-size:.77rem; line-height:1.4; color:#bacbe1; }
+#aries-replay :focus-visible { outline:2px solid #81dfff; outline-offset:3px; }
+@media(max-width:680px) {
+  #aries-replay { height:min(89svh,134vw); border-radius:12px; }
+  #aries-replay header,.shot-controls { padding:10px 14px; gap:10px; }
+  .shot-controls { justify-content:space-between; flex-wrap:wrap; }
+  .shot-time { order:-1; flex-basis:100%; height:24px; }
+  #aries-replay .shot-play { width:90px; }
+  .shot-clock,.shot-phase { font-size:.69rem; }
+  #shot-caption { padding:0 14px 12px; font-size:.7rem; }
+}
+@media(max-height:490px) {
+  #aries-replay { height:96svh; width:96vw; }
+  #aries-replay header,.shot-controls { padding:4px 12px; }
+  #aries-replay h2 { font-size:21px; margin:0; }
+  #shot-caption,.shot-team { display:none; }
+  .shot-time { order:0; flex-basis:0; }
+}

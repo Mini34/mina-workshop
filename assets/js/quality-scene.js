@@ -1,3 +1,4 @@
+import { createCourt } from './aries-court.js';
 import { createHighlight } from './workshop-highlight.js';
 import { addStorage } from './workshop-storage.js';
 import { addBenchDetails } from './bench-details.js';
@@ -541,8 +542,9 @@ export async function createShowroom({
     onPositions(out, { yaw: panYaw, spool, pico, resume: projectPoint(resumeFrame) });
   };
 
+  let onCourt = false;
   const render = () => {
-    if (disposed) return;
+    if (disposed || onCourt) return;
     renderer.render(scene, camera);
     highlight.draw();
     projectPositions();
@@ -560,7 +562,7 @@ export async function createShowroom({
   const highlight = createHighlight(THREE, renderer, scene, camera, gltf.scene);
   let portraitLayout = narrow.matches;
   const resize = () => {
-    if (disposed) return;
+    if (disposed || onCourt) return;
     const nextWidth = Math.max(1, mount.clientWidth);
     const nextHeight = Math.max(1, mount.clientHeight);
     const pixelLimit = Math.sqrt(LIVE_PIXEL_BUDGET / (nextWidth * nextHeight));
@@ -706,6 +708,7 @@ export async function createShowroom({
   }
   let down = null;
   const onPointerDown = (event) => {
+    if (onCourt) return;
     clearHover();
     down = { x: event.clientX, y: event.clientY, moved: false };
     renderer.domElement.setPointerCapture?.(event.pointerId);
@@ -842,6 +845,41 @@ export async function createShowroom({
     renderer.domElement.remove();
   };
 
+  // The replay uses the existing GPU context and a copy of the same robot.
+  // Keep the workshop camera and its original canvas size intact on return.
+  function openCourt(host) {
+    if (onCourt || disposed || !benchVisuals.aries) return null;
+    benchVisuals.leave();
+    const court = createCourt(renderer, benchVisuals.aries, scene.environment);
+    const canvas = renderer.domElement;
+    const description = canvas.getAttribute('aria-label');
+    onCourt = true;
+    down = null;
+    host.append(canvas);
+    canvas.setAttribute('aria-label', 'Aries collects a purple ball and scores in a practice basket.');
+    let w, h;
+    return {
+      draw(state) {
+        if (w !== host.clientWidth || h !== host.clientHeight) {
+          w = Math.max(1, host.clientWidth);
+          h = Math.max(1, host.clientHeight);
+          renderer.setPixelRatio(Math.min(2, Math.sqrt(LIVE_PIXEL_BUDGET / (w * h))));
+          renderer.setSize(w, h, false);
+        }
+        court.draw(state, w/h);
+      },
+      dispose() {
+        court.dispose();
+        onCourt = false;
+        if (disposed) return;
+        canvas.setAttribute('aria-label', description);
+        mount.append(canvas);
+        width = height = pixelRatio = 0;
+        resize();
+      },
+    };
+  }
+
   const renderStill = () => new Promise((resolve, reject) => {
     if (disposed) { reject(new Error('The showroom has been disposed.')); return; }
     renderer.render(scene, camera);
@@ -854,7 +892,7 @@ export async function createShowroom({
   });
 
   return {
-    focus, reset, look, panBy, zoom, setNight, setMotion, setDisplay, renderStill, dispose,
+    focus, reset, look, panBy, zoom, setNight, setMotion, setDisplay, renderStill, openCourt, dispose,
     hasWindBench: Boolean(windBench),
     jogSpool: spoolMotion.jog,
     scrubSpool: spoolMotion.scrub,

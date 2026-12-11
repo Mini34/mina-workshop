@@ -131,27 +131,20 @@ function mountPico(container, onState, showSample) {
 }
 
 function mountAries(container, onState) {
-  const { controls, result } = makePanel(container, 'Aries robot inspection', 'Choose a feature to inspect, or run the illustrative game-piece path through the reconstructed robot.');
-  let selected = 'intake';
+  const { controls, result } = makePanel(container, 'Aries robot inspection', 'Follow the ball from the intake to the net.');
   const content = {
     intake: ['Intake · green rollers', 'The paired green rollers form the visible intake assembly used to collect game pieces.'],
     chassis: ['Chassis · waterjet-cut aluminum', 'The aluminum chassis supports the drivetrain and robot mechanisms. The exhibit is a photo-based reconstruction.'],
     capacity: ['Capacity · game-piece guides', 'The guides show the route from the intake into the robot’s storage channel.'],
   };
   const render = state => {
-    selected = state;
     result.replaceChildren(el('strong', {}, content[state][0]), el('p', {}, content[state][1]));
     onState(`aries:${state}`);
   };
   addButtons(controls, 'aries', [['intake', 'Intake'], ['chassis', 'Chassis'], ['capacity', 'Capacity']], 'intake', render);
-  const tools = el('div', { class: 'instrument-tools' });
-  const replayButton = el('button', { type: 'button' }, 'Replay piece path');
-  replayButton.addEventListener('click', () => {
-    result.replaceChildren(el('strong', {}, 'Intake to storage'), el('p', {}, 'Three markers show the route through the rollers and into the cage.'));
-    onState(`aries:${selected}:flow=replay`);
-  });
-  tools.append(replayButton);
-  controls.after(tools);
+  const replayButton = el('button', { type: 'button', class: 'play-aries' }, 'Play practice shot');
+  replayButton.addEventListener('click', () => onState('aries:play'));
+  controls.parentNode.prepend(replayButton);
   render('intake');
 }
 

@@ -154,6 +154,21 @@
 
   </main>
 
+  <dialog id="aries-replay" aria-labelledby="shot-title" aria-describedby="shot-caption">
+    <header>
+      <div><span class="shot-team">TEAM 18444</span><h2 id="shot-title">Aries <em>Practice shot</em></h2></div>
+      <form method="dialog"><button type="submit" aria-label="Close replay" autofocus>×</button></form>
+    </header>
+    <div class="shot-view"></div>
+    <div class="shot-controls">
+      <button type="button" class="shot-play">Pause</button>
+      <output class="shot-phase" aria-live="polite">Approach</output>
+      <input class="shot-time" type="range" min="0" step=".01" value="0" aria-label="Shot timeline">
+      <span class="shot-clock"></span>
+    </div>
+    <p id="shot-caption">Scoring simulation based on our intake design. The practice basket is illustrative.</p>
+  </dialog>
+
   <dialog class="resume-dialog" id="resume-dialog" aria-labelledby="resume-title">
     <header class="resume-dialog-heading">
       <h2 id="resume-title">Mina Soliman’s résumé</h2>

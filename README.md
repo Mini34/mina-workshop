@@ -24,6 +24,12 @@ Open [Signal](http://127.0.0.1:8491/#home), [Flux](http://127.0.0.1:8491/?cover=
 
 [Workbench](http://127.0.0.1:8491/workbench.html), [Projects](http://127.0.0.1:8491/projects.html), [About](http://127.0.0.1:8491/about.html) and [Contact](http://127.0.0.1:8491/contact.html) can each be opened directly. The palette and motion setting travel between pages. The local preview includes [a private analytics dashboard](http://127.0.0.1:8491/analytics). See [analytics setup](docs/analytics.md) for the event list and optional public collector.
 
+## Aries practice shot
+
+[Aries](http://127.0.0.1:8491/workbench.html#bench-aries) opens the inspection view. **Play practice shot** follows a perforated purple ball from the feed stand over both intake rollers to a suspended practice net. The basket and scoring motion are illustrative. The competition photos document the real intake.
+
+The 6.6-second player in `assets/js/aries-replay.js` supports pause, replay and scrubbing. `aries-play.js` uses the roller axes in the workshop GLB, a parabolic flight and a damped catch. `aries-court.js` shares the workshop renderer and robot geometry, preserving the inspection camera. A side elevation uses the same motion if live 3D is unavailable.
+
 ## Quick verification
 
 Run `python tools/check_site.py`, `python -m unittest discover -s tools` and `node --test tools/*.test.mjs` with Python 3.10+ and Node 24.
@@ -31,7 +37,7 @@ Run `python tools/check_site.py`, `python -m unittest discover -s tools` and `no
 Drag the cover sculpture, cycle through the three scenes and pause motion. Resume and scroll to see the forms separate. Enter the [workbench](http://127.0.0.1:8491/workbench.html). Hover over the robot, select it and drag to orbit. Back to benches restores the room. Toggle Night with the desk lamp or the button.
 
 1. On the blue cover, scroll to 1.076 s and select Try it in 3D. Check that the charge trace opens at 1.076 s and 3.16 V. On the orange cover, check that the guide traverses the reel and the same link selects Take-up.
-2. Start the tour at Aries. Open the five-photo gallery and close it to return to the robot. Step to SafeSpool and scrub Feed position.
+2. Start the tour at Aries. Play the practice shot and pause on the intake. Scrub through the rim at 4.86 s and watch the net settle. Replay, then close and confirm the original view returns. Open the five-photo gallery and close it to return to the robot. Step to SafeSpool and scrub Feed position.
 3. Choose Power quality, Sag, Reference and 1 cycle. The 96 V RMS trace should remain below the 120 V reference. Repeat at phone width.
 4. At UT Wind choose 20 V and K2 load check. Switch to 68 V at the same timestamp. The load should change from connected to isolated. These are archived LTspice runs.
 5. Click Résumé in the top navigation and check for one PDF download and a centred preview on the same page. Only clicking the frame inside the workshop should move the camera. Test the window view and return to the benches.
