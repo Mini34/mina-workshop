@@ -1,3 +1,4 @@
+import { picoLevel } from '../assets/js/quality-bench-controls.js';
 import {composition,duration,stories} from '../assets/js/cover-story.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,15 +28,45 @@ for (const build of [signal, flux, bloom]) {
   });
 }
 
-test('the stacked plates separate as the camera moves forward', () => {
+test('Pico boards lift apart, then turn the OLED toward the visitor at one time constant', () => {
   const {root, update} = signal();
-  const size = progress => {
-    update(0, new Vector2(), progress, 0);
-    return new Box3().setFromObject(root).getSize(new Vector3()).length();
-  };
-  assert.ok(size(1) > size(0));
+  const face=root.getObjectByName('Pico display');
+  const base=root.getObjectByName('USB base');
+  const marker=root.getObjectByName('RC sample');
+  function gap(progress) {
+    update(0,new Vector2(),composition(progress).travel,0);
+    return face.position.y-base.position.y;
+  }
+  const assembled=gap(0), opened=gap(.28), reading=gap(.63);
+  assert.ok(opened > assembled*1.7 && reading < opened);
+  assert.ok(root.rotation.x > 1.15);
+  const seconds=Number(stories.stack.result[1]);
+  assert.equal(seconds,1.076);
+  const level=picoLevel('charge',seconds);
+  assert.ok(Math.abs(level-.63212)<.00001);
+  const plotHeight=(515-(marker.position.z/1.23*576+288))/350;
+  assert.ok(Math.abs(plotHeight-level)<1e-6);
 });
 
+test('SafeSpool advances one pitch per turn and rewinds when the visitor scrolls back', () => {
+  const {root,update}=flux();
+  const cable=root.getObjectByName('Cable winding');
+  const guide=root.getObjectByName('Traverse carriage');
+  const reel=root.getObjectByName('Take-up reel');
+  function state(progress) {
+    update(0,new Vector2(),composition(progress).travel,0);
+    assert.equal(guide.position.z,cable.position.z);
+    assert.ok(cable.geometry.drawRange.count<=cable.geometry.index.count);
+    return {z:guide.position.z,angle:reel.rotation.z,count:cable.geometry.drawRange.count};
+  }
+  const start=state(.29),end=state(.63);
+  assert.equal(stories.flux.key,'safespool');
+  assert.equal(stories.flux.note,'safespool-evidence');
+  assert.ok(end.count>start.count && end.z>start.z);
+  const turns=(end.angle-start.angle)/(2*Math.PI);
+  assert.ok(Math.abs((end.z-start.z)/turns-.103)<1e-6);
+  assert.deepEqual(state(.29),start);
+});
 
 test('the six-second tour has two different readable stops and ends in the workshop', () => {
   assert.equal(duration,6000);

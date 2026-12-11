@@ -1,15 +1,17 @@
+import { tauSeconds } from './pico-model.js';
+
 // The sculpture is an illustration. These figures describe the linked
 // experiment, simulation or study, never a reading from the canvas.
 export const stories = {
   stack: {
     key:'pico', note:'project-pico',
     project:['Instrumentation', 'Pico 2 W', 'Bench Tool', 'I built a five-mode instrument to measure power and capture the instant a capacitor starts charging.'],
-    result:['Bench measurement', '1.076', 's', 'In one test, that’s how long the capacitor took to reach 63% of its final voltage.'],
+    result:['Bench measurement', tauSeconds.toFixed(3), 's', 'In one test, that’s how long the capacitor took to reach 63% of its final voltage.'],
   },
   flux: {
-    key:'quality', note:'project-quality',
-    project:['Signal analysis', 'Power', 'Quality Lab', 'I built a waveform simulator to see what a brief drop in voltage looks like on a scope.'],
-    result:['Simulated voltage sag', '96', 'V', 'The workbench trace drops from 120 to 96 volts. Compare it with the reference and watch the peaks separate.'],
+    key:'safespool', note:'safespool-evidence',
+    project:['Mechanical design · FYIC', 'Safe', 'Spool', 'Our team designed a guarded machine to transfer cable between two reels. We checked the fit of the moving parts in CAD.'],
+    result:['Cable path', 'Take-up', 'reel', 'The guide slides from side to side to lay each turn beside the last. Follow the cable through our concept model.'],
   },
   bloom: {
     key:'utwind', note:'utwind-evidence',

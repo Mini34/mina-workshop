@@ -29,7 +29,7 @@ def dashboard(db_path, days=7):
         lines = []
         for key in values or sorted(counts, key=counts.get, reverse=True):
             count = counts[key]
-            label = {'stack': 'Signal', 'bloom': 'Rotor', 'flux': 'Flux', 'utwind': 'UT Wind',
+            label = {'stack': 'Pico 2 W', 'bloom': 'Rotor', 'flux': 'SafeSpool', 'utwind': 'UT Wind',
                      'utwind-study': 'UT Wind', 'can': 'CAN bus', 'quality':'Power quality',
                      'utek':'UTEK', 'entry-pico':'Pico 2 W', 'pico':'Pico 2 W',
                      'safespool':'SafeSpool'}.get(key, key.removeprefix('work-').removeprefix('entry-').replace('-', ' ').title())

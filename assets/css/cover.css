@@ -9,7 +9,7 @@
   --line: #ffffff45;
   --tint: #15172570;
   --edge: clamp(22px,3.65vw,86px);
-  --middle: 53%;
+  --middle: 56%;
   color: var(--ink);
   background: var(--paper);
   position: relative;
@@ -44,10 +44,18 @@
   mask-image: linear-gradient(115deg,#0009,transparent 42%,transparent 58%,#0009);
 }
 .cover-still {
-  position: absolute; z-index: 2; width: min(80vw,54svh); height: auto;
+  position: absolute; z-index: 2; width: min(60vw,54svh); aspect-ratio:1;
+  background:center / contain no-repeat url("../img/cover-pico.webp");
   left: 50%; top: var(--middle); transform: translate(-50%,-50%);
 }
-.cover[data-live] :is(.cover-still,.cover-field), .cover:not([data-live]) canvas { visibility: hidden; }
+.cover[data-mode=flux] .cover-still { background-image:url("../img/cover-safespool.webp"); }
+.cover[data-mode=bloom] .cover-still { background-image:url("../img/cover-rotor.webp"); }
+.cover:not([data-mode=stack]) .cover-field, .cover[data-live] :is(.cover-still,.cover-field) { display:none; }
+.cover:not([data-live]) canvas { visibility:hidden; }
+.cover:not([data-live]) .cover-art { cursor:default; }
+@media (max-width:740px), (max-aspect-ratio:1.06) {
+  .cover-still { width:min(86vw,43svh); top:47%; }
+}
 .cover h1 {
   margin: 0; pointer-events: none; position: absolute; z-index: 1;
   width: 100%; text-align: center; top: 15.7%; white-space: nowrap;
@@ -172,6 +180,7 @@
 .chapter a:hover span { transform:translate(3px,-3px); }
 .story-result { left:55%; }
 .story-result h2 { font-size:min(10.2vw,18svh); white-space:nowrap; }
+.cover[data-mode=flux] .cover-stage:not([data-narrow]) .story-result h2 { font-size:min(8vw,14svh); }
 .cover .story-result h2 em { font-size:.84em; }
 .cover[data-mode=flux] .cover-art::before {
   content:""; position:absolute; z-index:4; inset:0; pointer-events:none;

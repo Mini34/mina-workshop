@@ -2,11 +2,11 @@
 
 The front page introduces Mina through three interactive studies of form and motion. Visitors can drag each object, scroll at their own pace or play a six-second introduction. The camera moves through two short project chapters to a full-frame invitation to the Toronto workshop. Recruiters can jump straight to project notes or the résumé. Each of the nine stations opens a demonstration.
 
-- **Signal** uses layered cobalt plates and a moving halftone field inspired by [Horizon](https://horizon.peachworlds.com/).
-- **Flux** pairs a rotating copper coil with a field of ceramic tiles inspired by [Sodium](https://joyful-84thiv6s.peachworlds.com/).
+- **Pico 2 W** separates cobalt circuit boards and turns the OLED toward the viewer at the 1.076 s sample. It retains the halftone field inspired by [Horizon](https://horizon.peachworlds.com/).
+- **SafeSpool** winds an orange cable across a receiving reel above ceramic tiles inspired by [Sodium](https://joyful-84thiv6s.peachworlds.com/).
 - **Rotor** uses a silver impeller with swept blades, an indigo hub and an exploded view. The pale palette and type pairing were inspired by [Nova](https://nova.peachworlds.com/).
 
-The three studies introduce the Pico 2 W, power quality and UT Wind in turn. The figures describe Mina’s projects. The objects are original illustrations. The Three.js geometry and shaders are in `assets/js/cover-scenes.js`. The timing and copy are in `assets/js/cover-story.js`. The camera, motion preferences and scene switching are in `assets/js/cover.js`. A vector illustration of Signal stands in for the canvas when WebGL is unavailable.
+The three studies introduce the Pico 2 W, SafeSpool and UT Wind in turn. The figures describe Mina’s projects. The objects are original illustrations. The Three.js geometry and shaders are in `assets/js/cover-scenes.js`. The timing and copy are in `assets/js/cover-story.js`. The camera, motion preferences and scene switching are in `assets/js/cover.js`. If WebGL is unavailable, the corresponding 1200 px still replaces the live model. Add `still=1` to the query to check this view.
 
 [Leo Xu](https://leobuilds.ca/) and [Krishneet Singh](https://www.krishneet.com/) informed the workshop camera close-ups and hover outlines. The oak and steel room, exhibits, project photos and copy come from Mina’s portfolio and studio.
 
@@ -30,15 +30,15 @@ Run `python tools/check_site.py`, `python -m unittest discover -s tools` and `no
 
 Drag the cover sculpture, cycle through the three scenes and pause motion. Resume and scroll to see the forms separate. Enter the [workbench](http://127.0.0.1:8491/workbench.html). Hover over the robot, select it and drag to orbit. Back to benches restores the room. Toggle Night with the desk lamp or the button.
 
-1. Start the tour at Aries. Open the five-photo gallery and close it to return to the robot. Step to SafeSpool and scrub Feed position.
-2. Choose Power quality, Sag, Reference and 1 cycle. The 96 V RMS trace should remain below the 120 V reference. Repeat at phone width.
-3. At UT Wind choose 20 V and K2 load check. Switch to 68 V at the same timestamp. The load should change from connected to isolated. These are archived LTspice runs.
-4. Click Résumé in the top navigation and check for one PDF download and a centred preview on the same page. Only clicking the frame inside the workshop should move the camera. Test the window view and return to the benches.
-5. With the main GLB unavailable, use the stills and exhibit controls. Restore the model and choose Retry live 3D.
-
-6. In Selected work, move the time slider from 0 to 5.380 seconds. Check 63.2% at 1.076 seconds and 99.3% at the end. Switch to Prototype, then advance the Aries gallery.
-7. Follow Project index and check the Power, Hardware and Software counts of 4, 3 and 2. While Software is active, follow #utwind-evidence and verify that it reveals the converter note. Open its 3D station, then return to the note.
-8. Check the alternate palettes with `?cover=flux#about` and `?cover=bloom#contact` at desktop and phone widths.
+1. On the blue cover, scroll to 1.076 s and select Try it in 3D. Check that the charge trace opens at 1.076 s and 3.16 V. On the orange cover, check that the guide traverses the reel and the same link selects Take-up.
+2. Start the tour at Aries. Open the five-photo gallery and close it to return to the robot. Step to SafeSpool and scrub Feed position.
+3. Choose Power quality, Sag, Reference and 1 cycle. The 96 V RMS trace should remain below the 120 V reference. Repeat at phone width.
+4. At UT Wind choose 20 V and K2 load check. Switch to 68 V at the same timestamp. The load should change from connected to isolated. These are archived LTspice runs.
+5. Click Résumé in the top navigation and check for one PDF download and a centred preview on the same page. Only clicking the frame inside the workshop should move the camera. Test the window view and return to the benches.
+6. With the main GLB unavailable, use the stills and exhibit controls. Restore the model and choose Retry live 3D.
+7. In Selected work, move the time slider from 0 to 5.380 seconds. Check 63.2% at 1.076 seconds and 99.3% at the end. Switch to Prototype, then advance the Aries gallery.
+8. Follow Project index and check the Power, Hardware and Software counts of 4, 3 and 2. While Software is active, follow #utwind-evidence and verify that it reveals the converter note. Open its 3D station, then return to the note.
+9. Check the alternate palettes with `?cover=flux#about` and `?cover=bloom#contact` at desktop and phone widths.
 
 ## Editing
 

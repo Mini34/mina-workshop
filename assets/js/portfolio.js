@@ -1,3 +1,4 @@
+import { chargeFraction } from './pico-model.js';
 import { projects } from './projects.js';
 
 const one = selector => document.querySelector(selector);
@@ -5,8 +6,7 @@ const all = selector => [...document.querySelectorAll(selector)];
 
 // An ideal charging circuit at the lower end of the observed time constants.
 // All controls use milliseconds so that one time constant lands on an exact step.
-const tau = 1076;
-const charge = ms => 1 - Math.exp(-ms / tau);
+const charge = ms => chargeFraction(ms / 1000);
 const slider = one('#charge-time');
 const trace = one('.scope .curve');
 const heightAt = ms => 235 - 225 * charge(ms);

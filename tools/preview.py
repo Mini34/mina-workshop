@@ -14,6 +14,13 @@ from analytics import DEFAULT_DB, accept_event, initialize
 from dashboard import dashboard
 
 class Preview(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        # Revalidate the page and its module graph on every preview visit.
+        path = urlsplit(self.path).path
+        if path == '/' or path.endswith(('.html', '.css', '.js')):
+            self.send_header('Cache-Control', 'no-cache')
+        super().end_headers()
+
     def send_head(self):
         url = urlsplit(self.path)
         if url.path == '/analytics':

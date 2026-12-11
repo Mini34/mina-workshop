@@ -209,8 +209,8 @@ export function createBenchVisuals({ THREE, model, render, canAnimate }) {
     ctx.font = (compact ? 16 : 22) + 'px ui-monospace, monospace';
     ctx.fillStyle = '#bedfdf';
     ctx.fillText(sampleSeconds != null
-      ? `${sampleSeconds.toFixed(1)} s · ${(picoLevel(mode, sampleSeconds) * 5).toFixed(2)} V MODEL`
-      : mode === 'dc' ? '5.00 V NOMINAL' : 'MODEL · τ 1.08 s', margin, height * .947);
+      ? `${sampleSeconds.toFixed(3)} s · ${(picoLevel(mode, sampleSeconds) * 5).toFixed(2)} V MODEL`
+      : mode === 'dc' ? '5.00 V NOMINAL' : 'MODEL · τ ' + picoBenchStates[mode].tauSeconds + ' s', margin, height * .947);
     ctx.strokeStyle = color;
     ctx.lineWidth = compact ? 4 : 5;
     ctx.beginPath();

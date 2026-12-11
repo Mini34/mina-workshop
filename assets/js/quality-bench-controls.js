@@ -1,3 +1,4 @@
+import { tauSeconds, chargeFraction } from './pico-model.js';
 // Lightweight interactive controls for the three project-specific bench exhibits.
 // All plotted Pico responses are conceptual model outputs, not captured readings.
 const el = (tag, attrs = {}, text) => {
@@ -42,22 +43,22 @@ function addButtons(host, project, definitions, initial, select) {
 // Pure model data for reuse by a canvas or other preview renderer.
 // Values are normalized to the nominal DC voltage; no measured samples are implied.
 export const picoBenchStates = {
-  charge: { tauSeconds: 1.08, operation: 'charge', nominalVolts: 5.00 },
-  discharge: { tauSeconds: 1.08, operation: 'discharge', nominalVolts: 5.00 },
+  charge: { tauSeconds, operation: 'charge', nominalVolts: 5.00 },
+  discharge: { tauSeconds, operation: 'discharge', nominalVolts: 5.00 },
   dc: { nominalVolts: 5.00, operation: 'nominal-reference' },
 };
 
 export function picoLevel(state, seconds) {
   const configuration = picoBenchStates[state];
   if (!configuration?.tauSeconds) return 1;
-  const remaining = Math.exp(-seconds / configuration.tauSeconds);
-  return state === 'charge' ? 1 - remaining : remaining;
+  const charged = chargeFraction(seconds);
+  return state === 'charge' ? charged : 1 - charged;
 }
 
 function picoTrace(state) {
   const svg = el('svg', {
     viewBox: '0 0 360 112', role: 'img',
-    'aria-label': `${state === 'charge' ? 'Rising' : 'Falling'} normalized conceptual RC response with a fitted 1.08 second time constant`,
+    'aria-label': `${state === 'charge' ? 'Rising' : 'Falling'} normalized conceptual RC response with a fitted ${tauSeconds} second time constant`,
   });
   svg.setAttribute('preserveAspectRatio', 'none');
   for (const y of [18, 48, 78]) {
@@ -82,11 +83,11 @@ function picoTrace(state) {
   return svg;
 }
 
-function mountPico(container, onState) {
+function mountPico(container, onState, showSample) {
   const { controls, result } = makePanel(container, 'Pico 2 W bench tool', 'Change the trace, then scrub the model response to read both physical displays.');
   let selected = 'charge';
-  let sampled = false;
-  const scrubber = el('input', { type: 'range', min: '0', max: '4', step: '0.1', value: '0', 'aria-label': 'Elapsed time in RC response, seconds' });
+  let sampled = showSample;
+  const scrubber = el('input', { type: 'range', min: '0', max: '4', step: '0.001', value: showSample ? String(tauSeconds) : '0', 'aria-label': 'Elapsed time in RC response, seconds' });
   const scrubRow = el('label', { class: 'bench-scrubber instrument-tools' });
   const scrubTitle = el('span', {}, 'Sample time');
   const scrubReadout = el('output', { 'aria-live': 'off' }, '0.0 s');
@@ -95,8 +96,8 @@ function mountPico(container, onState) {
   const sampleTime = () => {
     const seconds = Number(scrubber.value);
     const voltage = picoLevel(selected, seconds) * picoBenchStates[selected].nominalVolts;
-    scrubReadout.textContent = `${seconds.toFixed(1)} s · ${voltage.toFixed(2)} V model`;
-    return seconds.toFixed(1);
+    scrubReadout.textContent = `${seconds.toFixed(3)} s · ${voltage.toFixed(2)} V model`;
+    return seconds.toFixed(3);
   };
   scrubber.addEventListener('input', () => {
     sampled = true;
@@ -114,7 +115,7 @@ function mountPico(container, onState) {
     } else {
       const label = state === 'charge' ? 'Charge trace' : 'Discharge trace';
       result.replaceChildren(
-        el('strong', {}, `${label} · fitted τ = 1.08 s`),
+        el('strong', {}, `${label} · fitted τ = ${tauSeconds} s`),
         picoTrace(state),
         el('p', {}, 'Model curve using the prototype’s fitted time constant.'),
       );
@@ -188,9 +189,9 @@ function mountUtek(container, onState) {
   refresh();
 }
 
-export function mountBenchControls(container, id, onState = () => {}) {
+export function mountBenchControls(container, id, onState = () => {}, showSample = false) {
   if (!container) return false;
-  if (id === 'pico') mountPico(container, onState);
+  if (id === 'pico') mountPico(container, onState, showSample);
   else if (id === 'aries') mountAries(container, onState);
   else if (id === 'utek') mountUtek(container, onState);
   else return false;

@@ -11,10 +11,11 @@ const pause=stage.querySelector('#motion-toggle');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const small=matchMedia('(max-width:740px)');
 const modes=[
-  {key:'stack',name:'Signal',make:signal},
-  {key:'flux',name:'Flux',make:flux},
+  {key:'stack',name:'Pico 2 W',make:signal},
+  {key:'flux',name:'SafeSpool',make:flux},
   {key:'bloom',name:'Rotor',make:bloom},
 ];
+cover.dataset.mode=document.documentElement.dataset.theme;
 const chapters=[...stage.querySelectorAll('.chapter')];
 const enter=stage.querySelector('.enter');
 const endScreen=stage.querySelector('.story-end');
@@ -55,8 +56,8 @@ function fallback() {
   picker.hidden=pause.hidden=true;
   cover.removeAttribute('data-live');
   cover.removeAttribute('data-animated');
-  cover.dataset.mode='stack';
-  document.documentElement.dataset.theme='stack';
+  stage.style.removeProperty('--framed');
+  enter.classList.remove('back-up');
   chapters.forEach(c=>setChapter(c,0));
   stage.removeAttribute('data-ending');
   stage.style.removeProperty('--progress');
@@ -159,7 +160,7 @@ function setup() {
     const initialSize=narrow?Math.min(.84*w,.41*h):Math.min(.6*w,.52*h);
     const featureSize=narrow?Math.min(.65*w,.287*h):Math.min(.405*w,.574*h);
     const size=T.MathUtils.lerp(initialSize,featureSize,framed);
-    const extent=[3.33,3.16,3.08][index];
+    const extent=[3.30,3.33,3.08][index];
     camera.position.z=(extent*h/size)/(2*Math.tan(T.MathUtils.degToRad(camera.fov/2)))*(1-.53*zoom);
     if (scene.fog) {
       // Keep the copper assembly clear when the camera backs up on narrow displays.
@@ -185,7 +186,7 @@ function setup() {
     if(active) scene.remove(active.root);
     index=(next+modes.length)%modes.length;
     const mode=modes[index];
-    if(index && !scene.environment) {
+    if(!scene.environment) {
       const studio=new RoomEnvironment(), env=new T.PMREMGenerator(renderer);
       scene.environment=env.fromScene(studio,.04).texture;
       scene.environmentIntensity=.37;
@@ -193,8 +194,8 @@ function setup() {
     }
     active=mode.scene ??= mode.make();
     scene.fog=index===1 ? new T.Fog(0xf7f1ec,10,17) : null;
-    key.intensity=[2.35,1.48,1.25][index];
-    fill.intensity=index===1 ? .83 : 1.12;
+    key.intensity=[2.35,2.1,1.25][index];
+    fill.intensity=index===1 ? 1.19 : 1.12;
     rim.intensity=[1.3,.65,.58][index];
     scene.add(active.root);
     cover.dataset.mode=mode.key;
@@ -266,4 +267,8 @@ function setup() {
   show(Math.max(0,modes.findIndex(mode=>mode.key===initial)));
   picker.hidden=pause.hidden=false;
 }
-try {setup();} catch(error) { console.warn('Using cover poster',error); fallback(); }
+if (new URLSearchParams(location.search).get('still')==='1') fallback();
+else {
+  try { setup(); }
+  catch(error) { console.warn('Using cover poster',error); fallback(); }
+}

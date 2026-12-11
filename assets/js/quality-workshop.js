@@ -551,6 +551,7 @@ function revealProject(id) {
   exhibitLink.querySelector('[aria-hidden]').textContent = '↗';
   demo.hidden = !demoProjects.has(id);
   const newProject = demo.dataset.project !== id;
+  const fromCover = new URLSearchParams(location.search).get('demo') === 'story';
   if (newProject) {
     demo.dataset.project = id;
     figure.open = false;
@@ -597,12 +598,12 @@ function revealProject(id) {
       }
     };
     if (id === 'utwind') windControls = mountWindControls(demo, updateState);
-    else if (!demo.hidden && !mountBenchControls(demo, id, updateState)) mountInstrumentControls(demo, id, updateState);
+    else if (!demo.hidden && !mountBenchControls(demo, id, updateState, fromCover)) mountInstrumentControls(demo, id, updateState);
   } else if (demoState) {
     scene?.setDisplay(id, demoState);
   }
   // Match the first view to the result a visitor followed from the cover.
-  if (newProject && new URLSearchParams(location.search).get('demo') === 'story') {
+  if (newProject && fromCover) {
     if (id === 'quality') {
       demo.querySelector('[data-instrument-action="sag"]').click();
       const reference = demo.querySelector('[data-instrument-action="compare"]');
@@ -652,6 +653,10 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
   cancelOpeningPan();
   windControls?.stop();
   selected = id;
+  // Set the receiving reel before choosing either the 3D view or its still.
+  if (id === 'safespool' && new URLSearchParams(location.search).get('demo') === 'story') {
+    spoolPart = 'takeup';
+  }
   if (id === 'can' && demo.dataset.project !== id) canReplay = 'baseline';
   if (opener) returnFocus = opener;
 
