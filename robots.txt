@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://minasoliman.ca/sitemap.xml

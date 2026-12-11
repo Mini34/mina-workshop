@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mina Soliman • Engineering Workshop</title>
+  <meta name="description" content="Explore Mina Soliman’s electrical engineering workshop. See a competition robot, inspect bench measurements, or run a microgrid outage.">
+  <meta name="theme-color" content="#111619">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="canonical" href="https://minasoliman.ca/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mina Soliman • Engineering Workshop">
+  <meta property="og:description" content="An interactive portfolio of robotics, embedded instrumentation, and power systems projects.">
+  <meta property="og:url" content="https://minasoliman.ca/">
+  <meta property="og:image" content="https://minasoliman.ca/assets/img/workshop-night.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="assets/css/workshop.css">
+  <script type="module" src="assets/js/workshop.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#projects">Skip to projects</a>
+  <header class="site-header">
+    <a class="identity" href="#workshop"><span class="monogram" aria-hidden="true">MS</span><span>Mina Soliman<small>Electrical Engineering · University of Toronto</small></span></a>
+    <nav aria-label="Site navigation">
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+      <a class="source-nav" href="https://github.com/Mini34">Code</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero" id="workshop" aria-labelledby="workshop-title">
+      <div class="workshop-view" id="workshop-view">
+        <img class="scene-poster" src="assets/img/workshop-night.webp" alt="" width="1672" height="941" fetchpriority="high">
+        <div class="gl-scene" id="gl-scene" aria-hidden="true"></div>
+        <div class="scene-gradient" aria-hidden="true"></div>
+        <div class="workshop-intro">
+          <p class="eyebrow">Mina Soliman’s portfolio</p>
+          <h1 id="workshop-title">Engineering<br>workshop.</h1>
+          <p>Explore the things I’ve built, measured, and simulated.</p>
+          <button class="scene-mode" id="scene-mode" type="button" aria-pressed="false" hidden>Explore in 3D</button>
+        </div>
+        <nav class="scene-stations" id="scene-stations" aria-label="Workshop stations">
+          <a class="station station-aries" href="#project-aries" data-project="aries"><span aria-hidden="true"></span>Aries robot</a>
+          <a class="station station-pico" href="#project-pico" data-project="pico"><span aria-hidden="true"></span>Pico bench tool</a>
+          <a class="station station-microgrid" href="#project-microgrid" data-project="microgrid"><span aria-hidden="true"></span>Microgrid</a>
+          <a class="station station-quality" href="#project-quality" data-project="quality"><span aria-hidden="true"></span>Power quality</a>
+          <a class="station station-can" href="#project-can" data-project="can"><span aria-hidden="true"></span>CAN bus lab</a>
+        </nav>
+      </div>
+      <div class="workshop-toolbar">
+        <a href="#projects" class="toolbar-projects">Browse projects</a>
+        <span class="scene-status" id="scene-status"><span aria-hidden="true"></span>Illustrated workshop</span>
+        <div class="scene-controls">
+          <button id="view-left" class="view-key" type="button" aria-label="Look left" hidden>‹</button>
+          <button id="view-right" class="view-key" type="button" aria-label="Look right" hidden>›</button>
+          <button id="view-reset" type="button" hidden>Reset view</button>
+          <button id="motion" type="button" hidden>Pause motion</button>
+          <button id="labels" type="button" aria-pressed="true" hidden>Labels on</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-section shell" aria-labelledby="project-title" id="projects">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Project portfolio</p>
+          <h2 id="project-title">What I’ve built.</h2>
+        </div>
+        <div id="role-intro" hidden><p id="role-summary"></p><a id="role-start" data-project href="#projects"></a></div>
+      </div>
+      <div id="project-grid" class="project-grid">
+        <article class="project-card aries-card" id="project-aries" data-card="aries">
+          <a href="#project-aries" data-project="aries" aria-label="Open the Aries project"><img src="assets/img/aries/aries-front.jpg" width="1200" height="1600" alt="" loading="lazy"></a>
+          <div class="card-copy"><p class="eyebrow">FIRST Tech Challenge · Team 18444</p><h3><a href="#project-aries" data-project="aries">Aries</a></h3><p>Team-built competition robot with a three-ball intake and a waterjet-cut aluminum chassis.</p></div>
+        </article>
+        <article class="project-card pico-card" id="project-pico" data-card="pico">
+          <a href="#project-pico" data-project="pico" aria-label="Open the Pico 2 W project"><img src="assets/img/pico-2w-physical-annotated.webp" width="2048" height="1152" alt="" loading="lazy"></a>
+          <div class="card-copy"><p class="eyebrow">Embedded instrumentation</p><h3><a href="#project-pico" data-project="pico">Pico 2 W EE Lab Tool</a></h3><p>A bench instrument for calibrated DC measurements and repeatable RC transient captures.</p><noscript><a href="https://github.com/Mini34/pico-2w-power-transient-analyzer">Open project code</a></noscript></div>
+        </article>
+        <article class="project-card compact-card" id="project-microgrid" data-card="microgrid">
+          <div class="card-copy"><p class="eyebrow">Power systems &amp; controls</p><h3><a href="#project-microgrid" data-project="microgrid">Microgrid Controller</a></h3><p>Trigger an outage and see when battery limits leave demand unserved.</p><noscript><a href="https://github.com/Mini34/microgrid-controller-sim">Open project code</a></noscript></div>
+        </article>
+        <article class="project-card compact-card" id="project-quality" data-card="quality">
+          <div class="card-copy"><p class="eyebrow">Signal analysis</p><h3><a href="#project-quality" data-project="quality">Power Quality Lab</a></h3><p>Measure RMS and frequency from synthetic AC waveforms and flag sags and swells.</p><noscript><a href="https://github.com/Mini34/power-quality-lab">Open project code</a></noscript></div>
+        </article>
+        <article class="project-card compact-card" id="project-can" data-card="can">
+          <div class="card-copy"><p class="eyebrow">Embedded networking</p><h3><a href="#project-can" data-project="can">CAN Bus Anomaly Lab</a></h3><p>Explain unusual traffic in synthetic vehicle networks with inspectable rules.</p><noscript><a href="https://github.com/Mini34/can-bus-anomaly-lab">Open project code</a></noscript></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="contact-section shell" id="contact" aria-labelledby="contact-title">
+      <div><p class="eyebrow">Contact</p><h2 id="contact-title">Let’s talk engineering.</h2><p>I’m a University of Toronto Electrical Engineering student seeking Summer 2027 opportunities.</p></div>
+      <div class="contact-links"><a href="https://www.linkedin.com/in/contact-mina-soliman/">LinkedIn</a><a href="https://github.com/Mini34">GitHub</a></div>
+    </section>
+  </main>
+
+  <footer class="site-footer shell"><span>Mina Soliman</span><a href="#workshop">Back to workshop</a></footer>
+
+  <dialog class="project-dialog" id="project-dialog" aria-labelledby="panel-title">
+    <div class="dialog-wrap">
+      <header class="dialog-top"><span id="panel-category"></span><form method="dialog"><button class="dialog-close" type="submit" aria-label="Close project" autofocus>Close</button></form></header>
+      <h2 id="panel-title"></h2>
+      <p id="panel-summary" class="panel-summary"></p>
+      <div class="project-body" id="panel-body"></div>
+    </div>
+  </dialog>
+  <dialog class="photo-dialog" id="photo-dialog" aria-labelledby="photo-caption">
+    <div class="photo-wrap">
+      <form method="dialog"><button class="dialog-close" type="submit" aria-label="Close enlarged image" autofocus>Close</button></form>
+      <figure><img id="large-photo" alt=""><figcaption id="photo-caption"></figcaption></figure>
+    </div>
+  </dialog>
+</body>
+</html>
