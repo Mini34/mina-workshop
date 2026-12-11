@@ -23,6 +23,7 @@ function fallback() {
   cover.removeAttribute('data-live');
   cover.removeAttribute('data-animated');
   cover.dataset.mode='stack';
+  document.documentElement.dataset.theme='stack';
   cover.style.removeProperty('--lift');
   cover.style.removeProperty('--title');
 }
@@ -108,6 +109,7 @@ function setup() {
     rim.intensity=[1.3,.65,.58][index];
     scene.add(active.root);
     cover.dataset.mode=mode.key;
+    document.documentElement.dataset.theme=mode.key;
     document.querySelector('#scene-number').textContent=String(index+1).padStart(2,'0');
     picker.querySelector('.scene-name').textContent=mode.name;
     entrance=performance.now();

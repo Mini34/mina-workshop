@@ -36,8 +36,8 @@ function setRoleView() {
   document.querySelector('#role-intro').hidden = false;
 }
 
-function projectFromHash() {
-  const key = /^#project-([a-z]+)$/.exec(location.hash)?.[1];
+function projectFromHash(hash = location.hash) {
+  const key = /^#project-([a-z]+)$/.exec(hash)?.[1];
   return key && Object.hasOwn(projects, key) ? key : null;
 }
 
@@ -149,8 +149,10 @@ document.addEventListener('click', event => {
   const opener = event.target.closest('a[href^="#project-"]');
   if (!opener || event.defaultPrevented || event.button !== 0 ||
       event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const key = projectFromHash(opener.hash);
+  if (!key) return;
   event.preventDefault();
-  goToProject(opener.hash.slice(9), opener);
+  goToProject(key, opener);
 });
 window.addEventListener('popstate', syncRoute);
 window.addEventListener('hashchange', syncRoute);

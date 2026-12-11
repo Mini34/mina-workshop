@@ -4,8 +4,8 @@ export const projects = {
     category: 'FIRST Tech Challenge · Team 18444 · 2025–26 DECODE',
     summary: 'A compact ball-handling robot designed by our team to collect and carry up to three game balls.',
     html: `
-      <h3>Collect. Carry. Keep moving.</h3>
-      <p>Our team built Aries to collect and carry up to three game balls. Two rollers laced with rubber bands pull each ball up an aluminum ramp.</p>
+      <h3>Inside the intake</h3>
+      <p>Two rollers laced with rubber bands pull each ball up an aluminum ramp. With three balls inside, the space between the rollers and the rest of the mechanism gets tight.</p>
       <div class="evidence-grid">
         <figure>
           <button type="button" data-photo="assets/img/aries/aries.jpg"><img src="assets/img/aries/aries.jpg" alt="Aries with its red 18444 number plate fitted; openings in the aluminum sides expose the drive wheels and wiring." width="474" height="577"></button>
@@ -28,53 +28,52 @@ export const projects = {
           <figcaption>Top view from our CAD model. Three game balls show how tightly the mechanisms fit around them.</figcaption>
         </figure>
       </div>
-      <h3>Design decisions</h3>
+      <h3>What changed after matches</h3>
       <p>Our sponsor, Seebe Inc., waterjet-cut the aluminum sides for our chassis. We added flexible TPU bumpers after the plates took damage in matches. The bumpers also guide incoming balls toward the intake.</p>
       <p>The intake wheels kept catching in the holes in the game balls. We widened the wheels and thinned the walls of the spokes to about 2 mm so they could flex around a ball.</p>
-      <p>Before the portfolio deadline, we brought the CAD and design notes together to show how Aries changed through the season. The photos and captions here document that team build.</p>
     `
   },
   pico: {
-    title: 'Pico 2 W EE Lab Tool',
+    title: 'Pico 2 W Bench Tool',
     category: 'Embedded instrumentation · Hardware prototype · 2026',
-    summary: 'A bench tool combining electrical measurements, guided experiments, and visible measurement limits.',
+    summary: 'I wanted to measure power and watch a capacitor charge with the same instrument.',
     html: `
-      <h3>Measure real circuits and show what the readings mean</h3>
+      <h3>Five modes on one board</h3>
       <p>I built a Raspberry Pi Pico 2 W tool that brings together an INA219 current and voltage sensor, ADC capture, an OLED, and a Wi-Fi dashboard. Five modes cover Power/Energy, RC Analyzer, Diode Analyzer, internal MCU Temperature, and Guided Source Test.</p>
       <figure>
         <button type="button" data-photo="assets/img/pico-2w-physical-annotated.webp"><img src="assets/img/pico-2w-physical-annotated.webp" alt="Annotated photograph of the Pico 2 W prototype, with callouts for the controller, INA219 sensor, OLED, 1000 microfarad capacitor, manual switch, and close-ups of the capacitor and load resistor." width="2048" height="1152"></button>
         <figcaption>Physical prototype with component callouts and original close-ups. Callout leaders identify components; they do not show electrical connections.</figcaption>
       </figure>
-      <h3>What the measurements support</h3>
-      <p>The integrated prototype was verified on hardware. Documented RC time constants are 1.076–1.079 s, with calibrated voltage and independently checked shunt current. Recorded examples include a 1.404 W load and capacitance estimates of 1076–1079 µF; these are documented measurements, not new tests for this page.</p>
-      <p>The latest Source Test guard and replacement OLED driver still need device rechecks. Fault monitoring reports conditions but does not disconnect power. Next I would recheck those changes on hardware, then investigate automated electronic-load stepping.</p>
+      <h3>Calibration and bench results</h3>
+      <p>I calibrated voltage at five points and checked the current across the shunt independently. The prototype measured a 1.404 W load. In RC mode, time constants of 1.076–1.079 s gave capacitance estimates of 1076–1079 µF.</p>
+      <p>I still need to test the updated Source Test guard and replacement OLED driver on the device. The monitor reports faults and leaves power connected.</p>
       <div class="project-actions"><a href="https://github.com/Mini34/pico-2w-power-transient-analyzer">View source and documentation</a></div>
     `
   },
   microgrid: {
-    title: 'Microgrid Controller Sim',
+    title: 'Microgrid Controller',
     category: 'Power systems · Supervisory simulation · 2026',
-    summary: 'An inspectable dispatch model for solar, battery, grid import, and unserved load.',
+    summary: 'How much demand can a microgrid serve when the grid goes down?',
     html: `
-      <h3>Make every dispatch decision visible</h3>
-      <p>I built a supervisory simulation that serves load from solar, charges the battery from surplus, discharges within battery limits, and caps grid imports. When available supply cannot meet demand, it reports unserved load instead of hiding an impossible energy balance.</p>
+      <h3>Where the power comes from</h3>
+      <p>My simulation uses solar power first and stores any surplus in the battery. When demand exceeds solar output, grid imports and battery discharge cover the shortfall up to their respective limits. It records any remaining shortfall as unserved load.</p>
       <div id="microgrid-demo"></div>
       <h3>How I checked it</h3>
-      <p>The model has a unittest suite and inspectable dispatch decisions, including explicit energy-balance error and unserved-load reporting. The simulation surfaces why a decision was made so its behavior can be reviewed.</p>
-      <p>This is supervisory simulation only. It does not model voltage dynamics, reactive power, protection, thermal behavior, or communications delay, and it is not a deployed controller.</p>
+      <p>The project includes unit tests for the dispatch logic. In the demo, you can check the energy balance by comparing demand with the solar, battery, grid and unserved columns for each interval.</p>
+      <p>The simulation covers dispatch decisions only. Voltage dynamics, reactive power, protection, thermal behaviour and communication delays are outside its scope.</p>
       <div class="project-actions"><a href="https://github.com/Mini34/microgrid-controller-sim">View source and documentation</a></div>
     `
   },
   quality: {
     title: 'Power Quality Lab',
     category: 'Electrical measurements · Waveform simulation · 2026',
-    summary: 'A reproducible waveform analysis simulation that classifies synthetic electrical conditions.',
+    summary: 'What changes in an AC waveform when the voltage drops but the frequency stays at 60 Hz?',
     html: `
-      <h3>Turn sampled waveforms into reproducible evidence</h3>
+      <h3>Reading the waveform</h3>
       <p>I built a simulation that preserves simultaneous voltage and current samples, interpolates positive-going zero crossings to estimate frequency, and classifies conditions against explicit thresholds.</p>
       <div id="waveform-demo"></div>
-      <h3>What is validated</h3>
-      <p>Deterministic synthetic waveforms, visible classification thresholds, and a public unittest suite support repeatable reports of electrical measurements and each scenario’s classified condition.</p>
+      <h3>Testing the thresholds</h3>
+      <p>I use the same synthetic signals in each test run so I can check how a change in the thresholds affects the result. The source includes the unit tests.</p>
       <p>This is a simulation. ADC quantization, isolation, harmonics, calibration drift, and electrical safety are not modeled. A hardware extension would need isolated sensing and calibration in a safe, low-voltage test setup.</p>
       <div class="project-actions"><a href="https://github.com/Mini34/power-quality-lab">View source and documentation</a></div>
     `
@@ -82,13 +81,13 @@ export const projects = {
   can: {
     title: 'CAN Bus Anomaly Lab',
     category: 'Embedded networks · Defensive monitoring · 2026',
-    summary: 'A defensive simulator that compares synthetic traffic with inspectable rules and a benign baseline.',
+    summary: 'When a simulated CAN message gets flagged, I want to see which value triggered the alert.',
     html: `
-      <h3>Explain unusual traffic through inspectable rules</h3>
-      <p>I built a defensive traffic simulator and rule engine for identifiers, message timing, payload ranges, and rolling counters. It validates frames first, then reports the rule that a synthetic observation violates and the value that triggered the finding.</p>
-      <h3>Baseline and limits</h3>
-      <p>Synthetic benign and anomalous traffic exercise the rules; a public unittest suite checks the findings. The demo distinguishes a benign baseline from synthetic anomalies without transmitting or modifying frames.</p>
-      <p>There is no physical CAN connection. Static rules can miss slow or context-dependent behavior and need system-specific calibration. A hardware extension would require an isolated development bus and recorded benign traffic within strict safety boundaries.</p>
+      <h3>Checking each frame</h3>
+      <p>My simulator checks the frame format, then compares its identifier, timing, payload and rolling counter against a set of rules. Each alert includes the value that fell outside the rule.</p>
+      <h3>Where the rules fall short</h3>
+      <p>I tested the rules against synthetic traffic with and without anomalies. The simulator runs offline and has no connection to a vehicle.</p>
+      <p>A value can drift slowly or be unusual only in a particular context. Fixed thresholds can miss both cases. I would need representative traffic from the system to calibrate the rules.</p>
       <div class="project-actions"><a href="https://github.com/Mini34/can-bus-anomaly-lab">View source and documentation</a></div>
     `
   },
@@ -97,7 +96,7 @@ export const projects = {
     category: 'Backend systems · Fictional support cases',
     summary: 'How can a support assistant explain a policy without promising a refund it cannot issue?',
     html: `
-      <h3>Keep the decision in the service</h3>
+      <h3>Who decides a refund?</h3>
       <p>I used FastAPI to separate the conversation from the rules for policy lookup, calculations and escalation. An answer points to a policy source. A billing dispute goes to a person for review.</p>
       <figure><button type="button" data-photo="assets/img/case-trailhead-policy.webp"><img src="assets/img/case-trailhead-policy.webp" alt="Example policy answer with its supporting source"></button><figcaption>A fictional support request and its source.</figcaption></figure>
       <h3>What the demo checks</h3>

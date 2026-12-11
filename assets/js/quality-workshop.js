@@ -871,17 +871,13 @@ async function startOpeningView() {
 }
 
 function followAnchor() {
-  if (['#utek-evidence', '#safespool-evidence', '#utwind-evidence'].includes(location.hash)) {
-    const notes = document.querySelector(location.hash);
-    notes.open = true;
-    notes.closest('article').scrollIntoView({ block: 'start' });
-  }
   const id = location.hash.match(/^#bench-([a-z]+)$/)?.[1];
   if (!stops.includes(id)) {
     if (location.hash === '#workshop' && (selected || stage.dataset.view !== 'hero')) navigate();
     return false;
   }
   if (selected !== id) navigate(id, { opener: indexButtons.get(id) });
+  else document.querySelector('#stations').scrollIntoView();
   return true;
 }
 document.querySelectorAll('.open-bench').forEach(link => link.addEventListener('click', event => {
