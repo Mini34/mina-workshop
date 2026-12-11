@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#383052">
+  <meta name="theme-color" content="#04050a">
   <meta name="description" content="Mina Soliman’s Toronto engineering studio. Explore nine projects in robotics, electronics, power systems, and software.">
   <title>Mina Soliman · Interactive Workshop</title>
   <link rel="stylesheet" href="assets/css/workshop.css">
@@ -12,7 +12,6 @@
   <link rel="stylesheet" href="assets/css/quality-workshop.css">
   <link rel="icon" type="image/svg+xml" href="assets/img/ms.svg">
   <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/img/toronto-cover.png" as="image">
   <script type="module" src="assets/js/cover.js"></script>
   <script type="module" src="assets/js/quality-workshop.js"></script>
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -21,10 +20,11 @@
   <meta property="og:title" content="Mina Soliman • Engineering Workshop">
   <meta property="og:description" content="An interactive portfolio of robotics, embedded instrumentation, and power systems projects.">
   <meta property="og:url" content="https://minasoliman.ca/">
-  <meta property="og:image" content="https://minasoliman.ca/assets/img/toronto-cover.png">
+  <meta property="og:image" content="https://minasoliman.ca/assets/img/cover-stack.svg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="assets/css/cases.css">
   <link rel="stylesheet" href="assets/css/experience.css">
+  <link rel="stylesheet" href="assets/css/cover.css">
   <script type="module" src="assets/js/workshop.js"></script>
   <noscript><style>
     .toolbar, .workshop-caption, .workshop-loading, .open-bench, a[href^="#project-"] { display:none !important }
@@ -33,39 +33,39 @@
 <body>
   <a class="skip" href="#stations">Skip to exhibits</a>
   <main>
-    <section class="cover" id="home" aria-label="Mina Soliman" data-mode="ember">
-      <header class="cover-nav">
-        <a class="signature" aria-label="Mina Soliman home" href="#home">
-          <svg viewBox="0 0 74 36" fill="none" aria-hidden="true"><path d="M3 31 11 6h5l4 19L35 6h5l-8 25M70 6H54c-9 0-13 12-4 12h9c9 0 6 13-4 13H39" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg>
-        </a>
-        <nav aria-label="Portfolio">
-          <a href="#workshop">Workbench</a>
-          <a href="#selected-work">Projects</a>
-          <a id="resume-link" href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf" aria-label="View and download résumé" aria-haspopup="dialog">Résumé <span aria-hidden="true">↓</span></a>
-        </nav>
-        <a class="contact-me" href="#contact">Contact <span aria-hidden="true">↗</span></a>
-      </header>
-      <div class="kinetic" aria-hidden="true">
-        <img src="assets/img/kinetic.webp" alt="" width="1200" height="1200" fetchpriority="high">
-        <canvas></canvas>
-      </div>
-      <div class="cover-type">
-        <h1>Mina<br>Soliman<span>.</span></h1>
-        <p>Electrical Engineering<br>University of Toronto</p>
-        <a class="enter" href="#workshop">Enter the workbench <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
-      </div>
-      <div class="cover-base">
-        <span class="location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10C20 16 12 22 12 22S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg> Toronto, ON</span>
-        <div class="light-settings" hidden>
-          <span id="light-label">Ember</span>
-          <fieldset aria-label="Sculpture light">
-            <label><input type="radio" name="light" value="ember" aria-label="Ember" checked></label>
-            <label><input type="radio" name="light" value="ice" aria-label="Ice"></label>
-            <label><input type="radio" name="light" value="ultraviolet" aria-label="Ultraviolet"></label>
-          </fieldset>
-          <button type="button" id="motion-toggle" aria-label="Pause motion" title="Pause motion">
+    <section class="cover" id="home" aria-label="Mina Soliman" data-mode="stack">
+      <div class="cover-stage">
+        <header class="cover-nav">
+          <a class="signature" aria-label="Mina Soliman home" href="#home">
+            <svg viewBox="0 0 74 36" fill="none" aria-hidden="true"><path d="M3 31 11 6h5l4 19L35 6h5l-8 25M70 6H54c-9 0-13 12-4 12h9c9 0 6 13-4 13H39" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg>
+          </a>
+          <nav aria-label="Portfolio">
+            <a class="bench-shortcut" href="#workshop">Workbench</a>
+            <a href="#selected-work">Projects</a>
+            <a id="resume-link" href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf" aria-label="View and download résumé" aria-haspopup="dialog">Résumé <span aria-hidden="true">↓</span></a>
+            <a href="#contact">Contact <span aria-hidden="true">&#8599;</span></a>
+          </nav>
+          <button type="button" id="motion-toggle" aria-label="Pause motion" title="Pause motion" hidden>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12"/></svg>
           </button>
+        </header>
+        <div class="cover-art" aria-hidden="true">
+          <div class="cover-field"></div>
+          <img class="cover-still" src="assets/img/cover-stack.svg" width="900" height="900" alt="" fetchpriority="high">
+          <canvas></canvas>
+        </div>
+        <h1>Mina <em>Soliman</em></h1>
+        <div class="cover-base">
+          <p><span>University of Toronto</span>Electrical<br><em>Engineering</em></p>
+          <a class="enter" href="#workshop" aria-label="Enter the workbench">
+            <span>Scroll to explore</span>
+            <svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 2v27m-8-8 8 8 8-8"/></svg>
+          </a>
+          <div class="cover-picker" role="group" aria-label="Cover scene" hidden>
+            <button type="button" aria-label="Previous scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+            <span class="cover-count" aria-live="polite" aria-atomic="true"><span id="scene-number">01</span> / 03<span class="scene-name">Signal</span></span>
+            <button type="button" aria-label="Next scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
+          </div>
         </div>
       </div>
     </section>
