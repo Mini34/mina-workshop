@@ -58,10 +58,10 @@ assert len([name for name in case_images if '/aries/' in name]) == 5
 for image in case_images:
     assert (root / image).is_file(), image
 
-css = (root / 'assets/css/workshop.css').read_text(encoding='utf-8')
+css = '\n'.join(file.read_text(encoding='utf-8') for file in (root / 'assets/css').glob('*.css'))
 for font in re.findall(r'url\("([^"]+)"\)', css):
     assert (root / 'assets/css' / font).is_file(), font
-for model in ('workshop', 'ut-wind-converter-wide'):
+for model in ('workshop', 'ut-wind-converter-wide', 'kinetic'):
     data = (root / f'assets/models/{model}.glb').read_bytes()
     assert data[:4] == b'glTF' and int.from_bytes(data[4:8], 'little') == 2, model
     assert int.from_bytes(data[8:12], 'little') == len(data), model

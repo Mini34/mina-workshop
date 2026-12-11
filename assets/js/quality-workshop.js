@@ -72,7 +72,7 @@ const windActionButtons = [...windActions.querySelectorAll('[data-wind-action]')
 const markerButtons = new Map();
 const indexButtons = new Map();
 const demoProjects = new Set(['aries', 'pico', 'microgrid', 'quality', 'can', 'utek', 'trailhead', 'utwind']);
-const openingProjects = ['aries', 'safespool', 'pico', 'utwind', 'microgrid'];
+const openingProjects = ['aries', 'safespool', 'pico', 'utwind', 'microgrid', 'can', 'quality', 'trailhead', 'utek'];
 const leftProjects = ['safespool', 'aries', 'can', 'pico'];
 const rightProjects = ['utwind', 'quality', 'trailhead', 'utek', 'microgrid', 'pico'];
 
@@ -123,6 +123,31 @@ const rotationButtons = [document.querySelector('#look-left'), document.querySel
 const status = document.querySelector('#status');
 const stageInstruction = document.querySelector('#stage-instruction');
 const noMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let still = noMotion.matches;
+document.addEventListener('studio-motion', event => {
+  still = !event.detail;
+  scene?.setMotion(!still);
+});
+const night = document.querySelector('#night');
+const labels = document.querySelector('#labels');
+const zoomIn = document.querySelector('#in');
+const zoomOut = document.querySelector('#out');
+night.addEventListener('click', () => {
+  const dark = night.getAttribute('aria-pressed') !== 'true';
+  night.setAttribute('aria-pressed', String(dark));
+  scene?.setNight(dark);
+});
+labels.addEventListener('click', () => {
+  labels.setAttribute('aria-pressed', String(!stage.classList.toggle('clean')));
+});
+function displayZoom(value = 1) {
+  zoomOut.disabled = value <= 1;
+  zoomIn.disabled = value >= 2.45;
+}
+for (const [button, delta] of [[zoomIn,1], [zoomOut,-1]]) {
+  button.addEventListener('click', () => displayZoom(scene.zoom(delta)));
+}
+
 const portrait = matchMedia('(max-width: 620px) and (orientation: portrait)');
 const imageCache = new Map();
 let selected;
@@ -152,21 +177,21 @@ function placeMarkers(points, order) {
     width: resumeFrameAction.offsetWidth, height: resumeFrameAction.offsetHeight,
   }];
   const small = portrait.matches;
-  const limit = placed.length + (order === openingProjects ? (small ? 4 : 5) : 3);
+  const limit = placed.length + (order === openingProjects ? (small ? 4 : 9) : (small ? 3 : 6));
   for (const [id, button] of markerButtons) {
     button.hidden = !order.includes(id) || !points[id]?.visible;
   }
   for (const id of order) {
     const button = markerButtons.get(id);
     if (!button || button.hidden) continue;
-    if (placed.length === limit) {
+    if (placed.length === limit || points[id].x < .025 || points[id].x > .975) {
       button.hidden = true;
       continue;
     }
     const p = points[id];
     const size = { width: button.offsetWidth, height: button.offsetHeight };
-    const offsetX = id === 'aries' && !small ? -size.width - 28 : -14;
-    const offsetY = id === 'aries' ? (small ? 61 : 26) : -31;
+    const offsetX = id === 'aries' && !small ? -size.width - 67 : -14;
+    const offsetY = id === 'aries' ? (small ? 65 : 40) : -31;
     const x = Math.max(7, Math.min(width - size.width - 7, p.x * width + offsetX));
     const desiredY = p.y * height + offsetY - (size.height / 2);
     const y = [0, 44, -44, 88, -88].map(offset =>
@@ -378,7 +403,7 @@ async function revealLive(showroom, version) {
   if (previousView !== 'hero') {
     showroom.setMotion(false);
     await showroom.focus(previousView);
-    showroom.setMotion(!noMotion.matches);
+    showroom.setMotion(!still);
   }
   if (version !== navigation) return;
   fallbackFrame.hidden = true;
@@ -387,6 +412,8 @@ async function revealLive(showroom, version) {
   stage.setAttribute('data-live', '');
   stage.toggleAttribute('data-wind-bench', showroom.hasWindBench);
   windowButton.hidden = false;
+  for (const button of [night,labels,zoomIn,zoomOut]) button.hidden = false;
+  displayZoom();
   for (const button of rotationButtons) button.hidden = false;
   reset.hidden = false;
   setLoading(false);
@@ -406,6 +433,31 @@ function stillImage(project) {
   if (project === 'safespool') id = spoolStill(spoolPart);
   if (project === 'can' && canReplay === 'anomaly') id = 'can-anomaly';
   return 'assets/img/quality-workshop-' + id + (portrait.matches ? '-portrait' : '') + '.webp';
+}
+
+const peek = document.createElement('div');
+peek.className = 'object-preview';
+peek.hidden = true;
+peek.setAttribute('aria-hidden', 'true');
+const peekTitle = document.createElement('strong');
+const peekDetail = document.createElement('span');
+peek.append(peekTitle, peekDetail);
+stage.append(peek);
+
+function previewObject(id, x, y) {
+  const project = projects[id];
+  const lamp = id === 'light';
+  peek.hidden = !project && !lamp && id !== 'resume';
+  if (peek.hidden) return;
+  const rect = stage.getBoundingClientRect();
+  const title = project?.title ?? (lamp ? 'Desk lights' : 'Résumé');
+  if (peekTitle.textContent !== title) {
+    peekTitle.textContent = title;
+    peekDetail.textContent = project?.discipline ?? (lamp ? 'Switch day and night' : 'Open the PDF');
+  }
+  peek.style.left = Math.max(8, Math.min(x - rect.left + 15, rect.width - peek.offsetWidth - 8)) + 'px';
+  peek.style.top = (y - rect.top + peek.offsetHeight + 24 > rect.height ?
+    y - rect.top - peek.offsetHeight - 14 : y - rect.top + 18) + 'px';
 }
 
 function loadShowroom() {
@@ -432,6 +484,8 @@ function loadShowroom() {
         if (key === selected && !exhibit.hidden) return;
         navigate(key, { opener: indexButtons.get(key) });
       },
+      onHover: previewObject,
+      onLightPick: () => night.click(),
       onBenchControl: selectBenchControl,
       onResumePick: () => (resumeFrameAction.hidden ? resumeLink : resumeFrameAction).click(),
       onSpoolProgress(percent) {
@@ -443,7 +497,7 @@ function loadShowroom() {
     .then(showroom => {
       scene = showroom;
       sceneUnavailable = false;
-      scene.setMotion(!noMotion.matches);
+      scene.setMotion(!still);
       return scene;
     })
     .catch(error => {
@@ -476,7 +530,7 @@ async function syncStillState(id) {
   showStill(id, false);
 }
 
-function showStill(id, animate = !noMotion.matches) {
+function showStill(id, animate = !still) {
   const previous = closeup.hidden || !animate ? null : closeup.cloneNode(false);
   for (const animation of closeup.getAnimations()) animation.cancel();
   if (previous) {
@@ -584,15 +638,15 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
   tour.hidden = step < 0;
   tourStart.hidden = step >= 0 || Boolean(roomView);
   tourPosition.textContent = step < 0 ? '' : (step + 1) + ' / ' + stops.length;
-  if (id || roomView) {
-    document.querySelector('#stations').scrollIntoView({ block: 'start', behavior: noMotion.matches ? 'instant' : 'smooth' });
+  if (id || roomView || selected || restore || stage.dataset.view !== 'hero') {
+    document.querySelector('#stations').scrollIntoView({ block: 'start', behavior: still ? 'instant' : 'smooth' });
   }
   // A copied tour URL should land on the currently visible bench.
   // Keep a single history entry while stepping between stations.
   if (id && location.hash !== '#bench-' + id) {
     history.replaceState(null, '', '#bench-' + id);
   } else if (!id && location.hash.startsWith('#bench-')) {
-    history.replaceState(null, '', '#stations');
+    history.replaceState(null, '', '#workshop');
   }
   cancelOpeningPan();
   windControls?.stop();
@@ -643,6 +697,8 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
     showStill(id);
   }
 
+  displayZoom();
+  labels.hidden = Boolean(id || roomView || !scene);
   stage.dataset.view = id ?? (scene && roomView ? roomView : 'hero');
   benchButton.hidden = stage.dataset.view === 'hero';
   windowButton.setAttribute('aria-pressed', String(stage.dataset.view === 'window'));
@@ -736,7 +792,8 @@ rotationButtons.forEach((button, index) => button.addEventListener('click', () =
 
 explore.addEventListener('click', () => navigate(selected, { requestLive: true }));
 noMotion.addEventListener('change', event => {
-  scene?.setMotion(!event.matches);
+  still = event.matches;
+  scene?.setMotion(!still);
   if (event.matches) {
     for (const image of stage.querySelectorAll('.closeup')) {
       for (const animation of image.getAnimations()) animation.cancel();
@@ -834,4 +891,12 @@ document.querySelectorAll('.open-bench').forEach(link => link.addEventListener('
   }
 }));
 window.addEventListener('hashchange', followAnchor);
-if (!followAnchor()) startOpeningView();
+if (!followAnchor()) {
+  // Give the opening sculpture priority over the much larger workshop model.
+  const approach = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    approach.disconnect();
+    if (!navigation) startOpeningView();
+  }, { rootMargin: '0px 0px 20% 0px' });
+  approach.observe(stage);
+}

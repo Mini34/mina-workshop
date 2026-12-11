@@ -1,3 +1,6 @@
+import { createHighlight } from './workshop-highlight.js';
+import { addStorage } from './workshop-storage.js';
+import { addBenchDetails } from './bench-details.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
@@ -37,7 +40,7 @@ const ANCHORS = [
  */
 export async function createShowroom({
   mount, url, onPositions = () => {}, onPick = () => {}, onBenchControl = () => {},
-  onSpoolProgress = () => {}, onResumePick = () => {}, portrait, capture = false,
+  onSpoolProgress = () => {}, onResumePick = () => {}, onLightPick = () => {}, onHover = () => {}, portrait, capture = false,
 } = {}) {
   if (!mount) throw new Error('createShowroom requires a mount element.');
   if (!url) throw new Error('createShowroom requires the GLB URL.');
@@ -176,6 +179,38 @@ export async function createShowroom({
       return undefined;
     }),
   ]);
+
+  // Pool the light on the two freestanding builds, away from the window.
+  for (const [x,z] of [[-1.67,1.65],[1.48,1.18]]) {
+    const spot = new THREE.SpotLight('#ffe1cb', 13, 4.25, .48, .86, 2);
+    spot.position.set(x-.46, 3.27, z+.64);
+    spot.target.position.set(x, .65, z);
+    scene.add(spot, spot.target);
+  }
+  taskLight.intensity = 8.1;
+  hemi.intensity = .85;
+  scene.environmentIntensity = .46;
+  const lights = [];
+  scene.traverse(light => {
+    if (light.isLight) lights.push({ light, intensity: light.intensity, color: light.color.clone() });
+  });
+  const city = scene.getObjectByName('Toronto dusk window view');
+  const ambient = scene.environmentIntensity;
+  addStorage({ THREE, model: gltf.scene });
+  const details = addBenchDetails({ THREE, model: gltf.scene });
+  details.setNight(false);
+  function setNight(dark) {
+    scene.environmentIntensity = dark ? ambient * .32 : ambient;
+    for (const { light, intensity, color } of lights) {
+      const local = light.isSpotLight || light === spoolLight;
+      light.intensity = intensity * (dark ? (local ? .94 : .18) : 1);
+      light.color.copy(color);
+      if (dark) light.color.set(local ? '#ffc591' : '#b4aeff');
+    }
+    if (city) city.material.color.set(dark ? '#bbb2fa' : '#ffffff');
+    details.setNight(dark);
+    render();
+  }
 
   const importedCameras = new Map();
   for (const c of (gltf.cameras || [])) {
@@ -369,7 +404,7 @@ export async function createShowroom({
   const resumeCenter = resumeFrame?.getWorldPosition(new THREE.Vector3()) ?? roomPoint([-4.30, .49, 2.87]);
   const windCenter = windBench?.anchor.getWorldPosition(new THREE.Vector3()) ?? roomPoint([1.48, -1.18, 1.27]);
   const targets = {
-    Hero: roomPoint([-0.42, 0.45, .91]),
+    Hero: roomPoint([-.27, .24, 1.21]),
     Window: roomPoint([-1.62, 2.91, 2.41]),
     Resume: resumeCenter.clone().add(new THREE.Vector3(0, -.12, -.91)),
     Aries: roomPoint([-1.67, -1.65, 0.72]),
@@ -387,11 +422,12 @@ export async function createShowroom({
     const object = targetObjects.get(name);
     if (object && !['CAN', 'Instrumentation', 'Quality', 'UTEK'].includes(id)) targets[id].copy(object.getWorldPosition(new THREE.Vector3()));
   }
+  targets.Aries.y = .72;
   const routeSpecs = {
-    Hero: { eye: [-0.42, -4.62, 1.72], fov: 43 },
+    Hero: { eye: [1.42, -5.71, 2.12], fov: 42 },
     Window: { eye: [-1.47, -.43, 2.07], fov: 36 },
     Resume: { eye: [-2.35, -.95, 2.56], fov: 40 },
-    Aries: { eye: [-0.82, -3.06, 1.46], fov: 50 },
+    Aries: { eye: [-.73, -2.93, 1.29], fov: 35 },
     Instrumentation: { eye: [-0.68, -.16, 2.04], fov: 41.5 },
     Dispatch: { eye: [2.42, -0.55, 1.62], fov: 45 },
     Microgrid: { eye: [2.42, -0.55, 1.62], fov: 45 },
@@ -420,7 +456,7 @@ export async function createShowroom({
     const aim = source.position.clone().addScaledVector(direction, source.position.distanceTo(targets[name]));
     return { position: source.position.clone(), aim, quaternion: source.quaternion.clone(), fov: source.fov };
   };
-  for (const name of ['Hero', 'SafeSpool', 'Trailhead']) {
+  for (const name of ['SafeSpool', 'Trailhead']) {
     const authored = poseFromCamera(name);
     if (authored) authoredViews[name] = authored;
   }
@@ -430,11 +466,10 @@ export async function createShowroom({
       : Boolean(portrait);
   } };
   const narrowViews = {
-    Hero: makePose('Hero', [-.95, -6.40, 1.90], 67, roomPoint([-.99, .30, 1.13])),
+    Hero: makePose('Hero', [-.44, -5.53, 1.96], 55, roomPoint([-1.18, .30, 1.00])),
     Window: makePose('Window', [-1.11, -.43, 2.31], 35, roomPoint([-1.12, 2.92, 2.42])),
     Resume: makePose('Resume', [-2.26, -1.05, 2.48], 54, resumeCenter.clone().add(new THREE.Vector3(0, -.69, 0))),
-    Aries: makePose('Aries', routeSpecs.Aries.eye, routeSpecs.Aries.fov,
-      targets.Aries.clone().add(new THREE.Vector3(0, -.32, 0))),
+    Aries: makePose('Aries', routeSpecs.Aries.eye, 46, roomPoint([-1.67, -1.65, .71])),
     Instrumentation: makePose('Instrumentation', [-.33, .13, 2.04], 44,
       roomPoint([-.52, 1.97, 1.13])),
     Dispatch: makePose('Dispatch', routeSpecs.Dispatch.eye, routeSpecs.Dispatch.fov,
@@ -453,7 +488,7 @@ export async function createShowroom({
   };
   const viewPose = name => (narrow.matches && narrowViews[name]) || authoredViews[name] || authoredViews.Hero;
   const aspectFov = (pose, aspect, view) => {
-    if (narrow.matches && ['Hero', 'Window', 'Resume', 'Quality', 'Converter', 'Microgrid', 'Trailhead'].includes(view)) return pose;
+    if (narrow.matches && ['Hero', 'Aries', 'Window', 'Resume', 'Quality', 'Converter', 'Microgrid', 'Trailhead'].includes(view)) return pose;
     const reference = 16 / 9;
     if (aspect >= reference) return pose;
     const radians = THREE.MathUtils.degToRad(pose) / 2;
@@ -509,6 +544,7 @@ export async function createShowroom({
   const render = () => {
     if (disposed) return;
     renderer.render(scene, camera);
+    highlight.draw();
     projectPositions();
   };
   const benchVisuals = createBenchVisuals({ THREE, model: gltf.scene, render, canAnimate: () => motion });
@@ -521,6 +557,7 @@ export async function createShowroom({
     },
   });
 
+  const highlight = createHighlight(THREE, renderer, scene, camera, gltf.scene);
   let portraitLayout = narrow.matches;
   const resize = () => {
     if (disposed) return;
@@ -593,6 +630,7 @@ export async function createShowroom({
 
   const setView = (name) => {
     if (disposed) return Promise.resolve(false);
+    clearHover();
     const pose = viewPose(name);
     cancelTween();
     if (name !== currentView) {
@@ -600,6 +638,7 @@ export async function createShowroom({
       if (currentView === 'SafeSpool') spoolMotion.leave();
     }
     currentView = name;
+    camera.zoom = 1;
     panYaw = panPitch = 0;
     const destination = { ...pose, fov: aspectFov(pose.fov, width / height, name) };
     const alreadyThere = camera.position.distanceTo(destination.position) < .015 &&
@@ -617,13 +656,68 @@ export async function createShowroom({
   scene.add(camera);
   renderer.domElement.addEventListener('contextmenu', (event) => event.preventDefault());
 
+  function pick(event) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+    raycaster.setFromCamera(pointer, camera);
+    const hit = raycaster.intersectObject(gltf.scene, true).find(h => h.object.isMesh && h.object.visible);
+    const {workshopAction, benchAction, projectLink} = hit?.object.userData || {};
+    if (workshopAction) return {id:workshopAction};
+    if (benchAction && currentView === viewNames[benchAction.id]) return {id:benchAction.id, action:benchAction};
+    let nearest = projectLink || benchAction?.id;
+    if (!nearest && hit) {
+      let best = Infinity;
+      for (const [id, object] of targetObjects) {
+        object.getWorldPosition(worldPoint);
+        const distance = worldPoint.distanceTo(hit.point);
+        if (distance < best) { best = distance; nearest = id; }
+      }
+      if (best > 0.78) nearest = null;
+    } else if (!hit) {
+      let best = 44;
+      for (const [id, object] of targetObjects) {
+        object.getWorldPosition(worldPoint);
+        const p = worldPoint.project(camera);
+        const px = (p.x + 1) * .5 * rect.width;
+        const py = (1 - p.y) * .5 * rect.height;
+        const d = Math.hypot(px - (event.clientX - rect.left), py - (event.clientY - rect.top));
+        if (d < best) { best = d; nearest = id; }
+      }
+    }
+    return {id: nearest === 'grid' ? 'microgrid' : nearest};
+  }
+
+  let hoverFrame = 0;
+  let latest;
+  function clearHover() {
+    cancelAnimationFrame(hoverFrame);
+    hoverFrame = 0;
+    onHover();
+    renderer.domElement.style.cursor = '';
+    if (highlight.set(null)) render();
+  }
+  function preview() {
+    hoverFrame = 0;
+    if (disposed || down || tween || currentView !== 'Hero') return;
+    const {id} = pick(latest);
+    renderer.domElement.style.cursor = id ? 'pointer' : 'grab';
+    if (highlight.set(id)) render();
+    onHover(id, latest.clientX, latest.clientY);
+  }
   let down = null;
   const onPointerDown = (event) => {
+    clearHover();
     down = { x: event.clientX, y: event.clientY, moved: false };
     renderer.domElement.setPointerCapture?.(event.pointerId);
   };
   const onPointerMove = (event) => {
-    if (!down) return;
+    if (!down) {
+      if (event.pointerType !== 'touch' && currentView === 'Hero') {
+        latest = event;
+        if (!hoverFrame) hoverFrame = requestAnimationFrame(preview);
+      }
+      return;
+    }
     const dx = event.clientX - down.x;
     const dy = event.clientY - down.y;
     if (!down.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
@@ -635,45 +729,15 @@ export async function createShowroom({
   const onPointerUp = (event) => {
     if (!down) return;
     if (!down.moved && event.type === 'pointerup') {
-      const rect = renderer.domElement.getBoundingClientRect();
-      pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
-      raycaster.setFromCamera(pointer, camera);
-      const hit = raycaster.intersectObject(gltf.scene, true).find(h => h.object.isMesh && h.object.visible);
-      if (hit?.object.userData.workshopAction === 'resume') {
-        onResumePick();
-        down = null;
-        return;
-      }
-      const action = hit?.object.userData.benchAction;
-      if (action && currentView === viewNames[action.id]) {
-        onBenchControl(action.id, action.state);
-        down = null;
-        return;
-      }
-      let nearest = hit?.object.userData.projectLink ?? null;
-      if (!nearest && hit) {
-        let best = Infinity;
-        for (const [id, object] of targetObjects) {
-          object.getWorldPosition(worldPoint);
-          const distance = worldPoint.distanceTo(hit.point);
-          if (distance < best) { best = distance; nearest = id; }
-        }
-        if (best > 0.78) nearest = null;
-      } else if (!hit) {
-        let best = 44;
-        for (const [id, object] of targetObjects) {
-          object.getWorldPosition(worldPoint);
-          const p = worldPoint.project(camera);
-          const px = (p.x + 1) * .5 * rect.width;
-          const py = (1 - p.y) * .5 * rect.height;
-          const d = Math.hypot(px - (event.clientX - rect.left), py - (event.clientY - rect.top));
-          if (d < best) { best = d; nearest = id; }
-        }
-      }
-      if (nearest) onPick(nearest);
+      const {id, action} = pick(event);
+      if (id === 'light') onLightPick();
+      else if (id === 'resume') onResumePick();
+      else if (action) onBenchControl(action.id, action.state);
+      else if (id) onPick(id);
     }
     down = null;
   };
+  renderer.domElement.addEventListener('pointerleave', clearHover);
   renderer.domElement.addEventListener('pointerdown', onPointerDown);
   renderer.domElement.addEventListener('pointermove', onPointerMove);
   renderer.domElement.addEventListener('pointerup', onPointerUp);
@@ -704,6 +768,15 @@ export async function createShowroom({
     const right = direction.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
     direction.applyAxisAngle(right, panPitch).normalize();
     const helper = new THREE.PerspectiveCamera();
+    // Circle the selected object so it stays in frame. The room itself pans in place.
+    if (currentView !== 'Hero' && currentView !== 'Window' && currentView !== 'Resume') {
+      const offset = base.position.clone().sub(base.aim);
+      offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), clamp(panYaw, -.48, .48));
+      offset.applyAxisAngle(right, clamp(panPitch, -.16, .24));
+      helper.position.copy(base.aim).add(offset);
+      helper.lookAt(base.aim);
+      return { position: helper.position, aim: base.aim.clone(), quaternion: helper.quaternion, fov: camera.fov };
+    }
     helper.position.copy(camera.position);
     helper.lookAt(camera.position.clone().add(direction));
     const aim = camera.position.clone().addScaledVector(direction, currentAim.distanceTo(camera.position));
@@ -716,6 +789,13 @@ export async function createShowroom({
     panPitch = clamp(panPitch - dy * 0.0018, -0.24, 0.24);
     applyPose(panPose());
     render();
+  }
+  function zoom(delta) {
+    if (disposed || tween) return camera.zoom;
+    camera.zoom = clamp(camera.zoom * Math.pow(1.25, delta), 1, 2.45);
+    camera.updateProjectionMatrix();
+    render();
+    return camera.zoom;
   }
   const setMotion = (enabled) => {
     motion = Boolean(enabled);
@@ -734,6 +814,9 @@ export async function createShowroom({
     disposed = true;
     cancelTween();
     resizeObserver?.disconnect();
+    cancelAnimationFrame(hoverFrame);
+    highlight.dispose();
+    renderer.domElement.removeEventListener('pointerleave', clearHover);
     renderer.domElement.removeEventListener('pointerdown', onPointerDown);
     renderer.domElement.removeEventListener('pointermove', onPointerMove);
     renderer.domElement.removeEventListener('pointerup', onPointerUp);
@@ -762,6 +845,7 @@ export async function createShowroom({
   const renderStill = () => new Promise((resolve, reject) => {
     if (disposed) { reject(new Error('The showroom has been disposed.')); return; }
     renderer.render(scene, camera);
+    highlight.draw();
     projectPositions();
     renderer.domElement.toBlob(blob => {
       if (blob) resolve(blob);
@@ -770,7 +854,7 @@ export async function createShowroom({
   });
 
   return {
-    focus, reset, look, panBy, setMotion, setDisplay, renderStill, dispose,
+    focus, reset, look, panBy, zoom, setNight, setMotion, setDisplay, renderStill, dispose,
     hasWindBench: Boolean(windBench),
     jogSpool: spoolMotion.jog,
     scrubSpool: spoolMotion.scrub,

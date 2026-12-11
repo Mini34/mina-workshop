@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5ee">
+  <meta name="theme-color" content="#383052">
   <meta name="description" content="Mina Soliman’s Toronto engineering studio. Explore nine projects in robotics, electronics, power systems, and software.">
   <title>Mina Soliman · Interactive Workshop</title>
   <link rel="stylesheet" href="assets/css/workshop.css">
@@ -11,7 +11,9 @@
   <link rel="stylesheet" href="assets/css/studio-tabletop.css">
   <link rel="stylesheet" href="assets/css/quality-workshop.css">
   <link rel="icon" type="image/svg+xml" href="assets/img/ms.svg">
-  <link rel="modulepreload" href="assets/js/quality-scene.js">
+  <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/img/toronto-cover.png" as="image">
+  <script type="module" src="assets/js/cover.js"></script>
   <script type="module" src="assets/js/quality-workshop.js"></script>
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="canonical" href="https://minasoliman.ca/">
@@ -19,9 +21,10 @@
   <meta property="og:title" content="Mina Soliman • Engineering Workshop">
   <meta property="og:description" content="An interactive portfolio of robotics, embedded instrumentation, and power systems projects.">
   <meta property="og:url" content="https://minasoliman.ca/">
-  <meta property="og:image" content="https://minasoliman.ca/assets/img/quality-workshop-hero.webp">
+  <meta property="og:image" content="https://minasoliman.ca/assets/img/toronto-cover.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="assets/css/cases.css">
+  <link rel="stylesheet" href="assets/css/experience.css">
   <script type="module" src="assets/js/workshop.js"></script>
   <noscript><style>
     .toolbar, .workshop-caption, .workshop-loading, .open-bench, a[href^="#project-"] { display:none !important }
@@ -29,32 +32,48 @@
 </head>
 <body>
   <a class="skip" href="#stations">Skip to exhibits</a>
-  <header class="masthead">
-    <div class="page-width masthead-inner">
-      <a class="brand" href="#workshop"><img class="mark" src="assets/img/ms.svg" alt="" width="34" height="34"><strong>Mina Soliman</strong></a>
-      <nav aria-label="Portfolio">
-        <a href="#selected-work"><span class="long-label">Selected </span>work</a>
-        <a id="resume-link" href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf" aria-label="View and download résumé" aria-haspopup="dialog">Résumé <span aria-hidden="true">↓</span></a>
-        <a href="#contact">Contact</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="page-width" id="workshop">
-    <section class="introduction" aria-labelledby="workshop-title">
-      <div>
-        <h1 id="workshop-title">Inside the workshop<span>.</span></h1>
-        <p>Electrical engineering at the University of Toronto.</p>
+  <main>
+    <section class="cover" id="home" aria-label="Mina Soliman" data-mode="ember">
+      <header class="cover-nav">
+        <a class="signature" aria-label="Mina Soliman home" href="#home">
+          <svg viewBox="0 0 74 36" fill="none" aria-hidden="true"><path d="M3 31 11 6h5l4 19L35 6h5l-8 25M70 6H54c-9 0-13 12-4 12h9c9 0 6 13-4 13H39" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg>
+        </a>
+        <nav aria-label="Portfolio">
+          <a href="#workshop">Workbench</a>
+          <a href="#selected-work">Projects</a>
+          <a id="resume-link" href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf" aria-label="View and download résumé" aria-haspopup="dialog">Résumé <span aria-hidden="true">↓</span></a>
+        </nav>
+        <a class="contact-me" href="#contact">Contact <span aria-hidden="true">↗</span></a>
+      </header>
+      <div class="kinetic" aria-hidden="true">
+        <img src="assets/img/kinetic.webp" alt="" width="1200" height="1200" fetchpriority="high">
+        <canvas></canvas>
       </div>
-      <a class="recognition" href="#utek">
-        <svg class="medal" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 20 6 34l8-4 2-6 3 6 7 4-4-14"/><circle cx="16" cy="13" r="11" fill="#f9faff"/><path d="m16 6 2 4.5 5 .6-3.7 3.5.9 4.9-4.2-2.4-4.2 2.4.9-4.9L9 11.1l5-.6Z" fill="currentColor" stroke="none"/></svg>
-        <span><strong>3rd place at UTEK</strong> <span>Consulting · 2026</span></span>
-        <span class="recognition-arrow" aria-hidden="true">↓</span>
-      </a>
+      <div class="cover-type">
+        <h1>Mina<br>Soliman<span>.</span></h1>
+        <p>Electrical Engineering<br>University of Toronto</p>
+        <a class="enter" href="#workshop">Enter the workbench <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
+      </div>
+      <div class="cover-base">
+        <span class="location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10C20 16 12 22 12 22S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg> Toronto, ON</span>
+        <div class="light-settings" hidden>
+          <span id="light-label">Ember</span>
+          <fieldset aria-label="Sculpture light">
+            <label><input type="radio" name="light" value="ember" aria-label="Ember" checked></label>
+            <label><input type="radio" name="light" value="ice" aria-label="Ice"></label>
+            <label><input type="radio" name="light" value="ultraviolet" aria-label="Ultraviolet"></label>
+          </fieldset>
+          <button type="button" id="motion-toggle" aria-label="Pause motion" title="Pause motion">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12"/></svg>
+          </button>
+        </div>
+      </div>
     </section>
 
-    <section class="workbench" aria-label="Interactive workshop">
+    <section class="workbench" id="workshop" aria-label="Interactive workshop">
       <div class="toolbar" id="stations" tabindex="-1">
+        <div class="studio-nav">
+        <a class="return-home" href="#home" aria-label="Return to cover" title="Return to cover">↑</a>
         <details class="studio-index">
           <summary>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg>
@@ -63,6 +82,7 @@
           </summary>
           <nav class="studio-index-panel exhibits" aria-label="Exhibits by work area"></nav>
         </details>
+        </div>
         <div class="tour" hidden>
           <button type="button" id="previous" aria-label="Previous exhibit">←</button>
           <span id="tour-position" aria-live="polite"></span>
@@ -81,7 +101,7 @@
         <div class="workshop-loading" role="status"><span aria-hidden="true"></span>Loading 3D workshop…</div>
         <picture class="frame">
           <source media="(max-width: 620px) and (orientation: portrait)" srcset="assets/img/quality-workshop-hero-portrait.webp">
-          <img class="room" draggable="false" fetchpriority="high" src="assets/img/quality-workshop-hero.webp" alt="Three connected engineering work areas against the Toronto skyline" width="2214" height="942">
+          <img class="room" draggable="false" fetchpriority="low" src="assets/img/quality-workshop-hero.webp" alt="Three connected engineering work areas against the Toronto skyline" width="2214" height="942">
         </picture>
         <img class="closeup" alt="" hidden>
         <div id="viewport" class="viewport" aria-hidden="true"></div>
@@ -145,6 +165,10 @@
         <p class="stage-hint"><span aria-hidden="true"></span><span id="stage-instruction">Select an exhibit to see it up close.</span></p>
         <p class="status" id="status" role="status"></p>
         <div class="camera-controls" aria-label="Camera controls">
+          <button type="button" id="night" aria-pressed="false" hidden>Night</button>
+          <button type="button" id="labels" aria-pressed="true" hidden>Labels</button>
+          <button type="button" id="out" aria-label="Zoom out" hidden>−</button>
+          <button type="button" id="in" aria-label="Zoom in" hidden>+</button>
           <button type="button" class="turn" id="look-left" aria-label="Look left" hidden>‹</button>
           <button type="button" class="turn" id="look-right" aria-label="Look right" hidden>›</button>
           <button type="button" id="reset" hidden>Overview</button>
@@ -152,8 +176,14 @@
       </div>
     </section>
 
-    <section class="selected-work" id="selected-work" aria-labelledby="selected-title">
-      <div id="projects"></div><h2 id="selected-title">Selected work</h2>
+    <section class="selected-work page-width" id="selected-work" aria-labelledby="selected-title">
+      <div class="work-heading" id="projects"><h2 id="selected-title">Selected work</h2>
+      <a class="recognition" href="#utek">
+        <svg class="medal" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 20 6 34l8-4 2-6 3 6 7 4-4-14"/><circle cx="16" cy="13" r="11" fill="#f9faff"/><path d="m16 6 2 4.5 5 .6-3.7 3.5.9 4.9-4.2-2.4-4.2 2.4.9-4.9L9 11.1l5-.6Z" fill="currentColor" stroke="none"/></svg>
+        <span><strong>3rd place at UTEK</strong> <span>Consulting · 2026</span></span>
+        <span class="recognition-arrow" aria-hidden="true">↓</span>
+      </a>
+      </div>
       <div id="role-intro" hidden><p id="role-summary"></p><nav id="role-picks" aria-label="Recommended projects"></nav></div>
       <noscript><p>Enable JavaScript for the interactive benches and photo galleries. The résumé and project summaries are available here.</p></noscript>
       <div class="project-grid">
@@ -277,7 +307,7 @@
         </article>
       </div>
     </section>
-    <section class="contact-section" id="contact" aria-labelledby="contact-title">
+    <section class="contact-section page-width" id="contact" aria-labelledby="contact-title">
       <div><p class="eyebrow">Contact</p><h2 id="contact-title">Let’s talk engineering.</h2><p>I’m a University of Toronto Electrical Engineering student seeking Summer 2027 opportunities.</p></div>
       <div class="contact-links"><a href="https://www.linkedin.com/in/contact-mina-soliman/">LinkedIn</a><a href="https://github.com/Mini34">GitHub</a></div>
     </section>
