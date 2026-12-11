@@ -30,6 +30,14 @@ Open [Signal](http://127.0.0.1:8491/#home), [Flux](http://127.0.0.1:8491/?cover=
 
 The 6.6-second player in `assets/js/aries-replay.js` supports pause, replay and scrubbing. `aries-play.js` uses the roller axes in the workshop GLB, a parabolic flight and a damped catch. `aries-court.js` shares the workshop renderer and robot geometry, preserving the inspection camera. A side elevation uses the same motion if live 3D is unavailable.
 
+## Power the City
+
+The [window](http://127.0.0.1:8491/workbench.html#window) rewards visitors who linger in the workshop. Follow the CN Tower beacon to run the 18:00 microgrid scenario. Seven groups of lights stand in for the sample’s 7 kW load. They are illustrative, as are the university marker and the seasonal daylight curve. The clock uses Toronto local time. Night overrides the view until you leave it.
+
+The animation reprojects the photo landmarks when the camera moves, then draws the lights on a separate canvas clipped to the glass. With reduced motion, the beacon stays on and the power changes are immediate. The handwritten note uses a local copy of Caveat 600 from @fontsource/caveat 5.3.1 under the SIL Open Font License.
+
+To check the interaction, click the beacon, choose **Use battery** and check that five segments light. **Reconnect grid** lights all seven. **See dispatch** should open interval 5 of 8 with 6 kW from the grid and 1 kW from the battery. Return to the window and open the note to try the 68 V converter case.
+
 ## Quick verification
 
 Run `python tools/check_site.py`, `python -m unittest discover -s tools` and `node --test tools/*.test.mjs` with Python 3.10+ and Node 24.

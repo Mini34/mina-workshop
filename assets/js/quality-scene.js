@@ -104,9 +104,8 @@ export async function createShowroom({
   scene.environmentIntensity = .42;
   scene.add(gltf.scene);
   styleWorkshop({ renderer, scene, model: gltf.scene, lights: { hemi, warmKey, coolEdge, taskLight, cyanPractical } });
-  const cleanupOutdoors = await improveWorkshopOutdoors({ THREE, scene, model: gltf.scene }).catch(error => {
+  const outdoors = await improveWorkshopOutdoors({ THREE, scene, model: gltf.scene }).catch(error => {
     console.warn('Workshop window image unavailable', error);
-    return () => {};
   });
   hemi.color.set('#e8eef9');
   warmKey.color.set('#ffdfbf');
@@ -195,12 +194,11 @@ export async function createShowroom({
   scene.traverse(light => {
     if (light.isLight) lights.push({ light, intensity: light.intensity, color: light.color.clone() });
   });
-  const city = scene.getObjectByName('Toronto dusk window view');
   const ambient = scene.environmentIntensity;
   addStorage({ THREE, model: gltf.scene });
   const details = addBenchDetails({ THREE, model: gltf.scene });
   details.setNight(false);
-  function setNight(dark) {
+  function setNight(dark, darkness, outage = 0) {
     scene.environmentIntensity = dark ? ambient * .32 : ambient;
     for (const { light, intensity, color } of lights) {
       const local = light.isSpotLight || light === spoolLight;
@@ -208,7 +206,7 @@ export async function createShowroom({
       light.color.copy(color);
       if (dark) light.color.set(local ? '#ffc591' : '#b4aeff');
     }
-    if (city) city.material.color.set(dark ? '#bbb2fa' : '#ffffff');
+    outdoors?.shade(darkness ?? Number(dark), outage, darkness === undefined ? 0 : 1 - darkness);
     details.setNight(dark);
     render();
   }
@@ -223,7 +221,7 @@ export async function createShowroom({
     });
   }
   if (!importedCameras.has('Hero')) {
-    cleanupOutdoors();
+    outdoors?.dispose();
     reflection.dispose();
     renderer.dispose();
     renderer.domElement.remove();
@@ -468,7 +466,7 @@ export async function createShowroom({
   } };
   const narrowViews = {
     Hero: makePose('Hero', [-.44, -5.53, 1.96], 55, roomPoint([-1.18, .30, 1.00])),
-    Window: makePose('Window', [-1.11, -.43, 2.31], 35, roomPoint([-1.12, 2.92, 2.42])),
+    Window: makePose('Window', [-1.48, -.43, 2.12], 38, roomPoint([-1.5, 2.92, 2.36])),
     Resume: makePose('Resume', [-2.26, -1.05, 2.48], 54, resumeCenter.clone().add(new THREE.Vector3(0, -.69, 0))),
     Aries: makePose('Aries', routeSpecs.Aries.eye, 46, roomPoint([-1.67, -1.65, .71])),
     Instrumentation: makePose('Instrumentation', [-.33, .13, 2.04], 44,
@@ -489,7 +487,11 @@ export async function createShowroom({
   };
   const viewPose = name => (narrow.matches && narrowViews[name]) || authoredViews[name] || authoredViews.Hero;
   const aspectFov = (pose, aspect, view) => {
-    if (narrow.matches && ['Hero', 'Aries', 'Window', 'Resume', 'Quality', 'Converter', 'Microgrid', 'Trailhead'].includes(view)) return pose;
+    if (narrow.matches && view === 'Window') {
+      // Keep the tower and constellation on opposite sides of the centre post.
+      return Math.max(pose, THREE.MathUtils.radToDeg(2 * Math.atan(.218 / aspect)));
+    }
+    if (narrow.matches && ['Hero', 'Aries', 'Resume', 'Quality', 'Converter', 'Microgrid', 'Trailhead'].includes(view)) return pose;
     const reference = 16 / 9;
     if (aspect >= reference) return pose;
     const radians = THREE.MathUtils.degToRad(pose) / 2;
@@ -539,7 +541,8 @@ export async function createShowroom({
     const pico = currentView === 'Instrumentation'
       ? Object.fromEntries(Object.entries(benchVisuals.anchors).map(([mode, part]) => [mode, projectPoint(part)]))
       : undefined;
-    onPositions(out, { yaw: panYaw, spool, pico, resume: projectPoint(resumeFrame) });
+    const skyline = currentView === 'Window' ? outdoors?.project(camera, width, height) : undefined;
+    onPositions(out, { yaw: panYaw, spool, pico, resume: projectPoint(resumeFrame), skyline });
   };
 
   let onCourt = false;
@@ -659,6 +662,7 @@ export async function createShowroom({
   renderer.domElement.addEventListener('contextmenu', (event) => event.preventDefault());
 
   function pick(event) {
+    if (currentView === 'Window') return {};
     const rect = renderer.domElement.getBoundingClientRect();
     pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
@@ -826,7 +830,7 @@ export async function createShowroom({
     renderer.domElement.removeEventListener('pointercancel', onPointerUp);
     benchVisuals.dispose();
     spoolMotion.dispose();
-    cleanupOutdoors();
+    outdoors?.dispose();
     for (const [object, { base, active }] of spoolMaterials) {
       object.material = base;
       for (const material of Array.isArray(active) ? active : [active]) material.dispose();

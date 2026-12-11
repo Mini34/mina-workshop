@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="assets/css/cover.css">
   <link rel="stylesheet" href="assets/css/portfolio.css">
   <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/skyline.css">
   <script type="module" src="assets/js/quality-workshop.js"></script>
   <script type="module" src="assets/js/analytics.js"></script>
   <noscript><style>.toolbar,.workshop-caption,.workshop-loading {display:none}</style></noscript>
@@ -81,6 +82,29 @@
         </picture>
         <img class="closeup" alt="" hidden>
         <div id="viewport" class="viewport" aria-hidden="true"></div>
+        <section id="window" class="skyline" aria-label="Toronto skyline" hidden>
+          <canvas aria-hidden="true"></canvas>
+          <span class="sky-clock"></span>
+          <button type="button" class="sky-signal" aria-label="CN Tower beacon · Power the City" aria-controls="sky-card">
+            <span class="sky-lamp"></span><span class="sky-tip">Power the City</span>
+          </button>
+          <button type="button" class="sky-campus" aria-label="University of Toronto · My story" aria-controls="sky-card">
+            <span>U of T</span>
+          </button>
+          <button type="button" class="sky-paper" aria-label="Open Mina’s workbench note" aria-controls="sky-card">On my bench<br><span>— Mina</span></button>
+          <div id="sky-card" role="group" aria-labelledby="sky-heading" hidden>
+            <div class="sky-eyebrow"></div>
+            <h3 id="sky-heading" aria-live="polite" aria-atomic="true"></h3>
+            <p class="sky-copy"></p>
+            <div class="sky-meter" aria-hidden="true"></div>
+            <div class="sky-actions">
+              <button type="button" class="sky-next"></button>
+              <a href="about.html">My story ↗</a>
+              <button type="button" class="sky-code" aria-label="Decode tower signal" aria-expanded="false">−− ·· −· ·−</button>
+            </div>
+            <button type="button" class="sky-dismiss" aria-label="Close window detail">×</button>
+          </div>
+        </section>
         <div class="markers" aria-label="Exhibit locations" hidden></div>
         <a class="resume-frame-action" id="resume-frame-action" href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf" aria-label="View and download the framed résumé" aria-haspopup="dialog" hidden>Résumé <span aria-hidden="true">↓</span></a>
         <div class="bench-actions" id="pico-actions" role="group" aria-label="Pico controls on the bench" hidden>

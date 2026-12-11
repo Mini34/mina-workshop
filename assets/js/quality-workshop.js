@@ -1,3 +1,4 @@
+import { mountSkyline, eveningInterval } from './skyline.js';
 import { showPractice } from './aries-replay.js';
 import { positions, spoolPositions } from './quality-marker-positions.js';
 import { projects as existingProjects } from './studio-projects.js';
@@ -127,13 +128,17 @@ let still = noMotion.matches || document.documentElement.classList.contains('mot
 document.addEventListener('studio-motion', event => {
   still = !event.detail;
   scene?.setMotion(!still);
+  skyline.setMotion(!still);
 });
 const night = document.querySelector('#night');
 const labels = document.querySelector('#labels');
 const zoomIn = document.querySelector('#in');
 const zoomOut = document.querySelector('#out');
+let roomNight = false;
 night.addEventListener('click', () => {
   const dark = night.getAttribute('aria-pressed') !== 'true';
+  if (stage.dataset.view === 'window') return skyline.setNight(dark);
+  roomNight = dark;
   night.setAttribute('aria-pressed', String(dark));
   scene?.setNight(dark);
 });
@@ -152,6 +157,28 @@ const portrait = matchMedia('(max-width: 620px) and (orientation: portrait)');
 const imageCache = new Map();
 let selected;
 let scene;
+const skyline = mountSkyline(document.querySelector('.skyline'), {
+  shade(darkness, outage = 0, drill = false) {
+    const dark = darkness === undefined ? roomNight : darkness >= .5;
+    night.setAttribute('aria-pressed', String(dark));
+    night.disabled = drill;
+    scene?.setNight(dark, darkness, outage);
+  },
+  async openBench(id) {
+    if (!await navigate(id, { opener: windowButton, keyboard: true })) return;
+    if (id === 'utwind') {
+      windControls.activate('case:high');
+      windControls.activate('signal:voltage');
+      windControls.activate('step:load');
+      return;
+    }
+    demo.querySelector('[data-instrument-action="grid-supported"]').click();
+    const range = demo.querySelector('input[type=range]');
+    range.value = String(eveningInterval);
+    range.dispatchEvent(new Event('input'));
+  },
+});
+skyline.setMotion(!still);
 let sceneLoading;
 let livePositions = {};
 let liveResumePosition;
@@ -409,7 +436,7 @@ async function revealLive(showroom, version) {
 function showFallback() {
   fallbackFrame.hidden = false;
   setLoading(false);
-  windowButton.hidden = true;
+  windowButton.hidden = false;
   explore.hidden = false;
 }
 
@@ -456,6 +483,7 @@ function loadShowroom() {
       url: 'assets/models/workshop.glb',
       onPositions(next, orientation) {
         livePositions = next;
+        if (orientation?.skyline) skyline.position(orientation.skyline);
         liveSpoolPositions = orientation?.spool ?? {};
         livePicoPositions = orientation?.pico ?? {};
         liveResumePosition = orientation?.resume;
@@ -641,6 +669,7 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
   const roomView = view === 'window' || view === 'resume' ? view : undefined;
   const replay = document.querySelector('#aries-replay');
   if (replay.open) replay.close();
+  skyline.leave();
   const version = ++navigation;
   const step = stops.indexOf(id);
   tour.hidden = step < 0;
@@ -654,7 +683,9 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
   if (id && location.hash !== '#bench-' + id) {
     history.replaceState(null, '', '#bench-' + id);
     document.dispatchEvent(new CustomEvent('portfolio:route', {detail:{hash:location.hash}}));
-  } else if (!id && location.hash.startsWith('#bench-')) {
+  } else if (roomView === 'window') {
+    history.replaceState(null, '', '#window');
+  } else if (!id && (location.hash.startsWith('#bench-') || location.hash === '#window')) {
     history.replaceState(null, '', '#workshop');
   }
   cancelOpeningPan();
@@ -712,7 +743,11 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
 
   displayZoom();
   labels.hidden = Boolean(id || roomView || !scene);
-  stage.dataset.view = id ?? (scene && roomView ? roomView : 'hero');
+  stage.dataset.view = id ?? (roomView === 'window' || scene ? roomView : undefined) ?? 'hero';
+  if (!scene) {
+    night.hidden = roomView !== 'window';
+    explore.hidden = roomView === 'window';
+  }
   benchButton.hidden = stage.dataset.view === 'hero';
   windowButton.setAttribute('aria-pressed', String(stage.dataset.view === 'window'));
   if (project && scene) {
@@ -728,13 +763,14 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
       trailhead: 'Trace a support case through input, decision, and output.',
     })[id] ?? 'Use the controls or click the display to switch scenarios.';
   } else if (stage.dataset.view === 'window') {
-    stageInstruction.textContent = 'Drag to look across the skyline.';
+    stageInstruction.textContent = (scene ? 'Drag to look around. ' : '') + 'Watch the light on the CN Tower.';
+    skyline.enter(roomNight);
   } else if (stage.dataset.view === 'resume') {
     stageInstruction.textContent = 'Click the résumé frame to view and download it.';
   } else {
     stageInstruction.textContent = scene ? 'Choose a bench or drag to look around.' : 'Select an exhibit to see it up close.';
   }
-  setMoving(false, !scene && sceneUnavailable ? 'Live 3D couldn’t open. You can still explore the exhibits.' : '');
+  setMoving(false, !scene && sceneUnavailable && roomView !== 'window' ? 'Live 3D couldn’t open. You can still explore the exhibits.' : '');
   if (project) {
     revealProject(id);
     if (keyboard && (document.activeElement === startingFocus || document.activeElement === document.body)) {
@@ -781,6 +817,8 @@ document.addEventListener('keydown', event => {
   if (index.open) {
     index.open = false;
     index.querySelector('summary').focus();
+  } else if (skyline.close()) {
+    return;
   } else if (selected) {
     navigate(undefined, { restore: true });
   } else if (resumeOpening || stage.dataset.view === 'window' || stage.dataset.view === 'resume') {
@@ -807,6 +845,7 @@ explore.addEventListener('click', () => navigate(selected, { requestLive: true }
 noMotion.addEventListener('change', event => {
   still = event.matches || document.documentElement.classList.contains('motion-off');
   scene?.setMotion(!still);
+  skyline.setMotion(!still);
   if (event.matches) {
     for (const image of stage.querySelectorAll('.closeup')) {
       for (const animation of image.getAnimations()) animation.cancel();
@@ -884,6 +923,10 @@ async function startOpeningView() {
 }
 
 function followAnchor() {
+  if (location.hash === '#window') {
+    navigate(undefined, { view: 'window' });
+    return true;
+  }
   const id = location.hash.match(/^#bench-([a-z]+)$/)?.[1];
   if (!stops.includes(id)) {
     if (location.hash === '#workshop' && (selected || stage.dataset.view !== 'hero')) navigate();
