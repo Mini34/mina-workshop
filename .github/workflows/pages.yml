@@ -30,9 +30,14 @@ jobs:
           for file in assets/js/*.js; do node --check "$file"; done
           node --test tools/*.test.mjs
           python tools/check_site.py
+          python -m unittest discover -s tools
           mkdir _site
-          cp .nojekyll index.html 404.html robots.txt sitemap.xml _site/
+          cp .nojekyll index.html workbench.html projects.html about.html contact.html 404.html robots.txt sitemap.xml _site/
           cp -r assets _site/
+      - name: Configure the optional aggregate collector
+        env:
+          PORTFOLIO_ANALYTICS_ENDPOINT: ${{ vars.PORTFOLIO_ANALYTICS_ENDPOINT }}
+        run: python tools/configure_analytics.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

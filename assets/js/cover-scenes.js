@@ -105,20 +105,32 @@ export function signal() {
       }`
   });
   const layers=[];
+  const seam=billet(1.96,.016,1.96,.007);
+  const edgeLight=new T.MeshBasicMaterial({color:0x529bff});
+  const seams=[];
   const core=surface(billet(1.44,1.79,1.44,.07),new T.MeshBasicMaterial({color:0x071335}),root);
   for(let i=-3;i<=3;i++){
     const slab=surface(plate,shader,root);
     layers.push({slab,i});
+    if (i<3) {
+      const glow=surface(seam,edgeLight,slab);
+      glow.position.y=.13;
+      seams.push(glow);
+    }
   }
   return {root,update(time,{x,y},s,spin) {
     shader.uniforms.cursor.value.set(x,y);
-    root.rotation.set(.49+.09*Math.cos(time*.41)+y*.2+s*.83,.67+Math.sin(time*.43)*.18+x*.38+spin+s*1.32,.02*Math.sin(time*.4)-s*.23);
+    root.rotation.set(.49+.075*Math.cos(time*.41)+y*.17+s*.62-.48*Math.sin(s*3.6),.67+Math.sin(time*.43)*.18+x*.38+spin+s*1.32,.02*Math.sin(time*.4)-s*.23);
     root.position.y=.04*Math.sin(time*.8);
+    seams.forEach((m,i) => {
+      const light=.5+.5*Math.cos(i*.84-time*1.5+s*7);
+      m.scale.y=.22+light*light*.8;
+    });
     core.visible=s<.15;
     core.scale.setScalar(Math.max(.01,1-s*6));
     for(const {slab,i} of layers) {
-      slab.position.y=i*(.286+s*.42+.005*Math.sin(time*1.4+i*.36));
-      slab.rotation.y=i*(.022*Math.sin(time*.82)+.55*s);
+      slab.position.y=i*(.286+s*.31+.005*Math.sin(time*1.4+i*.36));
+      slab.rotation.y=i*(.022*Math.sin(time*.82)+.62*s);
     }
   }};
 }
@@ -133,6 +145,13 @@ export function flux() {
   root.add(coil);
   const vane=billet(.082,.55,.28,.039);
   const fins=Array.from({length:52},()=>surface(vane,wire,coil));
+  // Twin polished conductors run through the copper vanes.
+  const bands = [-1,1].map(side => {
+    const band = surface(new T.TorusGeometry(1.12,.026,12,160),
+      new T.MeshStandardMaterial({color:0xffad58,roughness:.2,metalness:.52}),coil);
+    band.position.z=side*.115;
+    return band;
+  });
   const tile=billet(.94,.48,.94,.039);
   const grid=new T.InstancedMesh(tile,white,24*15);
   const matrix=new T.Object3D();
@@ -150,13 +169,19 @@ export function flux() {
   return {root,update(t,{x,y},s,spin){
     root.rotation.set(.11+y*.04,.035*x,0);
     orb.position.set(x*.12,.1*Math.sin(t*1.4),.09);
-    orb.scale.setScalar(1-.93*s);
-    coil.rotation.set(y*.21+.18+.4*s,x*.25+.26+spin+s*1.35,t*.09+s*1.8);
+    orb.scale.setScalar(1-.59*s);
+    orb.position.z+=.39*Math.sin(s*Math.PI);
+    bands.forEach((band,i) => {
+      band.scale.setScalar(1+.42*s);
+      band.rotation.x=(i?1:-1)*s*.58;
+      band.rotation.y=(i?1:-1)*s*.32;
+    });
+    coil.rotation.set(y*.21+.18+.56*s,x*.25+.26+spin+.9*Math.sin(s*5),t*.09+s*1.8);
     fins.forEach((m,i)=>{
       const a=i*tau/fins.length;
       const radius=1.14+.06*Math.sin(a*3+t*1.3)+.49*s;
-      m.position.set(radius*Math.sin(a),radius*Math.cos(a),Math.sin(a*2+t)*.13);
-      m.rotation.set(0,.36*Math.cos(a+t)+s,-a);
+      m.position.set(radius*Math.sin(a),radius*Math.cos(a),Math.sin(a*2+t)*(.10+.6*s));
+      m.rotation.set(.36*s*Math.sin(3*a+t),.36*Math.cos(a+t)+s,-a);
     });
     let k=0;
     for(let i=-12;i<12;i++) for(let j=0;j<15;j++) {
@@ -170,18 +195,116 @@ export function flux() {
   }};
 }
 
+// A swept impeller. Sections twist around each blade's radial axis from
+// root to tip. The inner and outer lips separate along the shaft on scroll.
+function sweptBlade() {
+  const geo=new T.PlaneGeometry(1,1,14,36);
+  const pos=geo.attributes.position, uv=geo.attributes.uv;
+  for(let i=0;i<pos.count;i++){
+    const u=uv.getX(i), v=uv.getY(i);
+    const r=.316+v*1.045-.055*Math.pow(Math.abs(2*u-1),6)*v;
+    const a=.57*v*v-.08*v+(u-.5)*(.46-.075*v);
+    const z=(.5-u)*(.29+.10*v)+.10*Math.sin(Math.PI*u)-.08*v+.04*Math.cos(v*5);
+    pos.setXYZ(i,r*Math.cos(a),r*Math.sin(a),z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// Keep the previous export and URL for saved links to the light cover.
 export function bloom() {
-  const root=new T.Group();
-  const pearl=new T.MeshStandardMaterial({color:0xadc7ed,metalness:.05,roughness:.63});
-  const petal=new T.SphereGeometry(1,64,44);
-  const petals=Array.from({length:6},()=>surface(petal,pearl,root));
-  return {root,update(t,{x,y},s,spin){
-    root.rotation.set(y*.28+.1*Math.sin(t),x*.46+spin+s*1.3,t*.072-Math.PI*.13+.17*x+s*1.22);
-    petals.forEach((m,i)=>{
-      const a=i*tau/6, d=.83+.045*Math.sin(t*1.2+i*2)+s*.16;
-      m.position.set(d*Math.sin(a),d*Math.cos(a),.18*Math.cos(2*a+t));
-      m.scale.set(.47-s*.35,.85+s*.13,.5-s*.29);
-      m.rotation.set(.25*Math.cos(t*.77+i),.31,-a);
-    });
+  const root=new T.Group(), wheel=new T.Group(), housing=new T.Group(), hub=new T.Group();
+  root.add(wheel,housing,hub);
+  const silver=new T.MeshStandardMaterial({color:0xe1ebf9,metalness:.8,roughness:.24});
+  const blue=new T.MeshStandardMaterial({color:0x185bef,metalness:.42,roughness:.2});
+  const dark=new T.MeshStandardMaterial({color:0x102450,metalness:.63,roughness:.26});
+  const white=new T.MeshStandardMaterial({color:0xf6faff,roughness:.3,metalness:.12});
+  const blade=new T.ShaderMaterial({
+    side:T.DoubleSide,
+    vertexShader:`
+      varying vec3 N,P;
+      varying vec2 U;
+      void main(){
+        U=uv;
+        vec4 p=modelViewMatrix*vec4(position,1.);
+        P=p.xyz; N=normalMatrix*normal;
+        gl_Position=projectionMatrix*p;
+      }`,
+    fragmentShader:`
+      varying vec3 N,P;
+      varying vec2 U;
+      void main(){
+        vec3 n=normalize(N), v=normalize(-P);
+        vec3 r=reflect(-v,n);
+        float shine=.5+.5*cos(r.x*6.8-r.y*4.1+.7);
+        float bevel=1.-smoothstep(.0,.038,min(U.x,1.-U.x));
+        float light=clamp(.75*U.x+.39*shine+.19*n.y,.0,1.);
+        vec3 steel=mix(vec3(.055,.128,.295),vec3(.91,.96,1.),light);
+        steel+=.46*pow(shine,12.)+.33*bevel;
+        steel*=.56+.44*smoothstep(.0,.24,U.y);
+        steel+=.18*smoothstep(.95,1.,U.y);
+        gl_FragColor=vec4(steel,1.);
+      }`
+  });
+  const blades=sweptBlade();
+  for(let i=0;i<21;i++){
+    const vane=surface(blades,blade,wheel);
+    vane.rotation.z=tau*i/21;
+  }
+  function ring(parent,material,r,tube,z) {
+    const mesh=surface(new T.TorusGeometry(r,tube,16,144),material,parent);
+    mesh.position.z=z;
+    return mesh;
+  }
+  function cylinder(parent,material,r,depth,z) {
+    const mesh=surface(new T.CylinderGeometry(r,r,depth,96),material,parent);
+    mesh.rotation.x=Math.PI/2;
+    mesh.position.z=z;
+    return mesh;
+  }
+  // Indigo shadow behind the blades and two machined bands around the rim.
+  cylinder(housing,dark,1.375,.135,-.31);
+  ring(housing,dark,1.36,.105,-.14);
+  ring(housing,silver,1.41,.062,-.03);
+  ring(housing,blue,1.456,.024,-.17);
+  ring(housing,white,1.422,.054,-.26);
+  ring(housing,silver,1.365,.018,.003);
+  const bezel=new T.Group();
+  root.add(bezel);
+  ring(bezel,blue,1.44,.012,.031);
+  ring(bezel,silver,1.485,.015,.014);
+  const ticks=new T.InstancedMesh(new T.BoxGeometry(.008,.046,.016),dark,120);
+  const stamp=new T.Object3D();
+  for(let i=0;i<120;i++){
+    const a=tau*i/120;
+    stamp.position.set(-1.463*Math.sin(a),1.463*Math.cos(a),.027);
+    stamp.rotation.z=a;
+    stamp.scale.y=i%10===0?1:.42;
+    stamp.updateMatrix();
+    ticks.setMatrixAt(i,stamp.matrix);
+  }
+  bezel.add(ticks);
+  cylinder(hub,dark,.385,.37,.018);
+  cylinder(hub,silver,.371,.066,.219);
+  ring(hub,white,.353,.018,.245);
+  ring(hub,dark,.30,.034,.256);
+  const cap=surface(new T.SphereGeometry(.29,64,32),blue,hub);
+  cap.position.z=.252;
+  cap.scale.z=.54;
+  ring(hub,silver,.274,.009,.296);
+  cylinder(hub,silver,.088,.029,.411);
+  cylinder(hub,dark,.057,.03,.417);
+  const shaft=cylinder(root,silver,.144,.92,-.28);
+  return {root,update(t,{x,y},s,spin) {
+    const open=T.MathUtils.smoothstep(s,.06,.78);
+    root.rotation.set(-.24+.12*Math.sin(t*.52)+y*.23+.35*s,
+      -.4+x*.35+spin-.66*Math.sin(s*3.75),.14+.04*Math.sin(.4*t));
+    wheel.rotation.z=-t*.42-4.4*s;
+    bezel.rotation.z=t*.055+.8*s;
+    bezel.position.z=.77*open;
+    housing.position.z=-1.04*open;
+    hub.position.z=.88*open;
+    shaft.scale.y=1+2.1*open;
+    shaft.position.z=-.25;
   }};
 }

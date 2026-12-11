@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="assets/js/site.js"></script>
+  <meta name="theme-color" content="#04050a">
+  <meta name="description" content="Explore nine interactive engineering exhibits in my Toronto workshop.">
+  <title>3D Workbench · Mina Soliman</title>
+  <link rel="stylesheet" href="assets/css/workshop.css">
+  <link rel="stylesheet" href="assets/css/studio-workshop.css">
+  <link rel="stylesheet" href="assets/css/studio-tabletop.css">
+  <link rel="stylesheet" href="assets/css/quality-workshop.css">
+  <link rel="icon" type="image/svg+xml" href="assets/img/ms.svg">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="canonical" href="https://minasoliman.ca/workbench.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="3D Workbench · Mina Soliman">
+  <meta property="og:description" content="Explore nine interactive engineering exhibits in my Toronto workshop.">
+  <meta property="og:url" content="https://minasoliman.ca/workbench.html">
+  <meta property="og:image" content="https://minasoliman.ca/assets/img/cover-stack.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="assets/css/experience.css">
+  <link rel="stylesheet" href="assets/css/cover.css">
+  <link rel="stylesheet" href="assets/css/portfolio.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script type="module" src="assets/js/quality-workshop.js"></script>
+  <script type="module" src="assets/js/analytics.js"></script>
+  <noscript><style>.toolbar,.workshop-caption,.workshop-loading {display:none}</style></noscript>
+</head>
+<body data-page="workbench">
+  <a class="skip" href="#main">Skip to content</a>
+      <nav class="folio-nav" aria-label="Portfolio sections">
+        <a class="folio-mark" href="./" aria-label="Mina Soliman home">
+          <svg width="46" height="25" viewBox="0 0 74 36" fill="none" aria-hidden="true"><path d="M3 31 11 6h5l4 19L35 6h5l-8 25M70 6H54c-9 0-13 12-4 12h9c9 0 6 13-4 13H39" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg>
+        </a>
+        <div id="page-links">
+          <a aria-current="page" href="workbench.html">Workbench</a>
+          <a href="projects.html">Projects</a>
+          <a href="about.html">About</a>
+          <a href="contact.html">Contact</a>
+        </div>
+        <a id="resume-link" class="folio-pdf" aria-haspopup="dialog" href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf">Résumé <span aria-hidden="true">↓</span></a>
+        <button class="site-menu" type="button" aria-expanded="false" aria-controls="page-links">Menu <span aria-hidden="true">+</span></button>
+      </nav>
+
+  <main id="main">
+    <h1 class="scene-name">Interactive workbench</h1>
+    <noscript><a href="projects.html">Explore the project notes without 3D</a></noscript>
+    <section class="workbench" id="workshop" aria-label="Interactive workshop">
+      <div class="toolbar" id="stations" tabindex="-1">
+        <div class="studio-nav">
+        <details class="studio-index">
+          <summary>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg>
+            All 9 exhibits
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+          </summary>
+          <nav class="studio-index-panel exhibits" aria-label="Exhibits by work area"></nav>
+        </details>
+        </div>
+        <div class="tour" hidden>
+          <button type="button" id="previous" aria-label="Previous exhibit">←</button>
+          <span id="tour-position" aria-live="polite"></span>
+          <button type="button" id="next" aria-label="Next exhibit">→</button>
+        </div>
+        <div class="toolbar-views">
+          <button type="button" id="tour-start">Take a tour <span aria-hidden="true">→</span></button>
+          <button type="button" id="bench-view" hidden>Back to benches</button>
+          <button type="button" id="window-view" aria-pressed="false" hidden aria-label="Window view" title="Window view"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3h16v14H2zM10 3v14M2 10h16"/></svg><span>Window view</span></button>
+          <button type="button" id="explore" hidden>Retry live 3D</button>
+        </div>
+      </div>
+
+      <div class="workspace-frame">
+        <div class="stage" data-view="hero" data-loading aria-busy="true">
+        <div class="workshop-loading" role="status"><span aria-hidden="true"></span>Loading 3D workshop…</div>
+        <picture class="frame">
+          <source media="(max-width: 620px) and (orientation: portrait)" srcset="assets/img/quality-workshop-hero-portrait.webp">
+          <img class="room" draggable="false" fetchpriority="high" src="assets/img/quality-workshop-hero.webp" alt="Three connected engineering work areas against the Toronto skyline" width="2214" height="942">
+        </picture>
+        <img class="closeup" alt="" hidden>
+        <div id="viewport" class="viewport" aria-hidden="true"></div>
+        <div class="markers" aria-label="Exhibit locations" hidden></div>
+        <a class="resume-frame-action" id="resume-frame-action" href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf" aria-label="View and download the framed résumé" aria-haspopup="dialog" hidden>Résumé <span aria-hidden="true">↓</span></a>
+        <div class="bench-actions" id="pico-actions" role="group" aria-label="Pico controls on the bench" hidden>
+          <button type="button" data-pico-mode="dc" aria-pressed="false">DC check</button>
+          <button type="button" data-pico-mode="charge" aria-pressed="false">Charge</button>
+          <button type="button" data-pico-mode="discharge" aria-pressed="false">Discharge</button>
+        </div>
+        <div class="scope-actions" id="scope-actions" role="group" aria-label="Controls on the power-quality scope" hidden>
+          <button type="button" data-scope-action="nominal" aria-pressed="false">Nominal</button>
+          <button type="button" data-scope-action="sag" aria-pressed="false">Sag</button>
+          <button type="button" data-scope-action="swell" aria-pressed="false">Swell</button>
+          <button type="button" data-scope-action="compare" aria-label="Toggle nominal reference" aria-pressed="false">Reference</button>
+          <button type="button" data-scope-action="zoom" aria-label="Toggle one-cycle zoom" aria-pressed="false">1 cycle</button>
+        </div>
+        <div class="scope-actions wind-stage-actions" id="wind-actions" role="group" aria-label="Controls on the converter bench" hidden>
+          <button type="button" data-wind-action="case:low" aria-label="Select 20 V at the bench" aria-pressed="false">20 V</button>
+          <button type="button" data-wind-action="case:nominal" aria-label="Select 65 V at the bench" aria-pressed="false">65 V</button>
+          <button type="button" data-wind-action="case:high" aria-label="Select 68 V at the bench" aria-pressed="false">68 V</button>
+          <button type="button" data-wind-action="step:bypass" aria-label="Jump to K1 bypass at the bench">K1</button>
+          <button type="button" data-wind-action="step:load" aria-label="Check K2 load connection at the bench">K2</button>
+        </div>
+        <span id="spool-marker" aria-hidden="true" hidden></span>
+        </div>
+        <section class="spool-inspector" id="spool-inspector" aria-labelledby="spool-title" hidden>
+          <h2 id="spool-title">Follow the cable path</h2>
+          <div class="spool-controls" role="group" aria-label="SafeSpool cable stages">
+            <button type="button" data-spool-part="payoff" aria-pressed="true">Payoff</button>
+            <button type="button" data-spool-part="guidance" aria-pressed="false">Guidance</button>
+            <button type="button" data-spool-part="takeup" aria-pressed="false">Take-up</button>
+          </div>
+          <p id="spool-description" role="status" aria-atomic="true"></p>
+          <div class="instrument-tools spool-feed" id="spool-feed-controls" hidden>
+            <button type="button" id="spool-jog">Run one pass</button>
+            <label for="spool-feed">Feed position</label>
+            <input id="spool-feed" type="range" min="0" max="100" value="0">
+            <output for="spool-feed" id="spool-feed-value" aria-live="off">0%</output>
+          </div>
+        </section>
+        <article class="exhibit" aria-labelledby="exhibit-title" hidden>
+          <div class="exhibit-content">
+            <p class="discipline" id="exhibit-discipline"></p>
+            <h2 id="exhibit-title"></h2>
+            <p class="description" id="exhibit-description"></p>
+            <div id="exhibit-demo" hidden></div>
+            <a class="case-link" id="exhibit-link" href="projects.html"><span id="exhibit-link-label">Read the project</span><span aria-hidden="true">↗</span></a>
+            <details class="exhibit-figure" hidden>
+              <summary>View source figure</summary>
+              <figure>
+                <img loading="lazy" decoding="async" alt="">
+                <figcaption hidden></figcaption>
+              </figure>
+            </details>
+          </div>
+          <button class="back" type="button" aria-label="Return to workshop">×</button>
+        </article>
+      </div>
+      <div class="workshop-caption">
+        <p class="stage-hint"><span aria-hidden="true"></span><span id="stage-instruction">Select an exhibit to see it up close.</span></p>
+        <p class="status" id="status" role="status"></p>
+        <div class="camera-controls" aria-label="Camera controls">
+          <button type="button" id="night" aria-pressed="false" hidden>Night</button>
+          <button type="button" id="labels" aria-pressed="true" hidden>Labels</button>
+          <button type="button" id="out" aria-label="Zoom out" hidden>−</button>
+          <button type="button" id="in" aria-label="Zoom in" hidden>+</button>
+          <button type="button" class="turn" id="look-left" aria-label="Look left" hidden>‹</button>
+          <button type="button" class="turn" id="look-right" aria-label="Look right" hidden>›</button>
+          <button type="button" id="reset" hidden>Overview</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <dialog class="resume-dialog" id="resume-dialog" aria-labelledby="resume-title">
+    <header class="resume-dialog-heading">
+      <h2 id="resume-title">Mina Soliman’s résumé</h2>
+      <div class="resume-dialog-actions">
+        <a href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf">Download PDF <span aria-hidden="true">↓</span></a>
+        <form method="dialog">
+          <button type="submit" aria-label="Close résumé" autofocus>×</button>
+        </form>
+      </div>
+    </header>
+    <div class="resume-page" tabindex="0" role="region" aria-label="Résumé page preview">
+      <img src="assets/img/workshop-resume-preview.png" alt="Preview of Mina Soliman’s one-page engineering résumé. The downloadable PDF contains selectable text." width="1394" height="1804" loading="lazy" decoding="async">
+    </div>
+  </dialog>
+</body>
+</html>

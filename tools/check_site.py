@@ -39,16 +39,30 @@ class Page(HTMLParser):
 
 
 root = Path(__file__).resolve().parent.parent
-page = Page()
-page.feed((root / 'index.html').read_text(encoding='utf-8'))
+pages = {}
+for name, section in [('index', 'home'), ('workbench','workshop'), ('projects','selected-work'),
+                      ('about','about'), ('contact','contact')]:
+    path = name + '.html'
+    page = pages[path] = Page()
+    markup = (root / path).read_text(encoding='utf-8')
+    page.feed(markup)
+    assert {section, 'main', 'resume-link', 'resume-dialog', 'page-links'} <= page.ids, path
+    assert markup.count('<h1') == 1, path
+    assert {'workbench.html', 'projects.html', 'about.html', 'contact.html',
+            'assets/js/analytics.js','assets/js/site.js','assets/documents/mina-soliman-resume.pdf'} <= set(page.references)
+    assert ('assets/js/cover.js' in page.references) == (name == 'index')
+    assert ('assets/js/quality-workshop.js' in page.references) == (name == 'workbench')
+    assert ('assets/js/portfolio.js' in page.references) == (name == 'projects')
+    assert ('assets/js/contact.js' in page.references) == (name == 'contact')
+page = pages['projects.html']
 js = root / 'assets/js'
 projects = (js / 'projects.js').read_text(encoding='utf-8')
 cases = set(re.findall(r'^  (\w+): \{', projects, re.MULTILINE))
 studio = (js / 'quality-workshop.js').read_text(encoding='utf-8')
 stops = re.findall(r"'(\w+)'", re.search(r'const stops = \[(.*?)\]', studio)[1])
 assert len(set(stops)) == len(stops) == 9
-assert {ref[7:] for ref in page.references if ref.startswith('#bench-')} == set(stops)
-assert {'selected-work', 'work-pico', 'work-aries', 'project-index', 'about', 'contact',
+assert {ref.split('#bench-')[1] for ref in page.references if ref.startswith('workbench.html#bench-')} == set(stops)
+assert {'selected-work', 'work-pico', 'work-aries', 'project-index',
         'charge-time', 'charge-readout', 'aries-frame', 'aries-caption'} <= page.ids
 assert len(page.entries) == len(stops)
 assert page.filters == {'all', 'power', 'hardware', 'software'}
@@ -56,7 +70,7 @@ assert {entry['area'] for entry in page.entries} == page.filters - {'all'}
 listed = set()
 for entry in page.entries:
     assert entry['images'], entry
-    bench, = [ref[7:] for ref in entry['routes'] if ref.startswith('#bench-')]
+    bench, = [ref.split('#bench-')[1] for ref in entry['routes'] if ref.startswith('workbench.html#bench-')]
     listed.add(bench)
     if bench in cases:
         assert '#project-' + bench in entry['routes'], bench
@@ -64,24 +78,32 @@ for entry in page.entries:
         assert bench + '-evidence' in page.ids, bench
 assert listed == set(stops)
 assert cases <= listed
-routes = page.ids | {'project-' + key for key in cases} | {'bench-' + key for key in stops}
+routes = {path: doc.ids.copy() for path,doc in pages.items()}
+routes['projects.html'].update('project-' + key for key in cases)
+routes['workbench.html'].update('bench-' + key for key in stops)
+story = (js / 'cover-story.js').read_text(encoding='utf-8')
+story_links = re.findall(r"key:'([a-z]+)', note:'([a-z-]+)'", story)
+assert len(story_links) == 3
+for key,note in story_links:
+    assert key in stops and note in routes['projects.html'], key
 for script in js.glob('*.js'):
     contents = script.read_text(encoding='utf-8')
     for dependency in re.findall(r"(?:from |import\()'([^']+\.js)'", contents):
         assert (js / dependency).is_file(), dependency
     page.references.extend(re.findall(r"(?:href: |image: )'([^']+)'", contents))
     page.references.extend(re.findall(r"'(assets/models/[^']+\.glb)'", contents))
-    for image in re.findall(r"new URL\('([^']+)'", contents):
+    for image in re.findall(r"new URL\('([^']+)',\s*import.meta.url", contents):
         assert (js / image).is_file(), image
 
-for reference in page.references:
-    url = urlsplit(reference)
-    if url.scheme:
-        continue
-    if url.path:
-        assert (root / url.path).is_file(), reference
-    elif url.fragment:
-        assert url.fragment in routes, reference
+for source,doc in pages.items():
+    for reference in doc.references:
+        url = urlsplit(reference)
+        if url.scheme:
+            continue
+        target = 'index.html' if url.path == './' else url.path or source
+        assert (root / target).is_file(), reference
+        if url.fragment:
+            assert url.fragment in routes[target], (source, reference)
 
 for key in (set(stops) - {'utwind'}) | {'hero', 'safespool-takeup', 'safespool-guidance', 'can-anomaly'}:
     for suffix in ('', '-portrait'):
@@ -100,4 +122,4 @@ for model in ('workshop', 'ut-wind-converter-wide', 'kinetic'):
     data = (root / f'assets/models/{model}.glb').read_bytes()
     assert data[:4] == b'glTF' and int.from_bytes(data[4:8], 'little') == 2, model
     assert int.from_bytes(data[8:12], 'little') == len(data), model
-print('Verified portfolio filters, nine indexed exhibits, case routes, project notes, modules, images, fonts and GLB headers.')
+print('Verified five pages, portfolio filters, nine indexed exhibits, case routes, project notes, modules, images, fonts and GLB headers.')

@@ -59,7 +59,7 @@ html[data-theme=bloom] {
   font: 400 1rem/1.55 Manrope, sans-serif;
   isolation: isolate;
 }
-.portfolio :is(h2,h3,h4,p) { margin: 0; }
+.portfolio :is(h1,h2,h3,h4,p) { margin: 0; }
 .portfolio :is(a,button,summary) { color: inherit; cursor: pointer; text-decoration: none; }
 .portfolio :is(a,button,summary):focus-visible, body dialog :focus-visible {
   outline: 2px solid var(--accent-type); outline-offset: 4px;
@@ -97,7 +97,7 @@ html[data-theme=bloom] {
   padding-top: var(--chapter-gap); margin-bottom: clamp(35px,4.8vw,98px);
 }
 #selected-work .folio-head { padding-top: clamp(54px,6vw,126px); }
-.portfolio h2 {
+.portfolio :is(h1,h2) {
   font: 400 clamp(60px,9.5vw,172px)/1 Manrope,sans-serif;
   letter-spacing: -.068em; margin-left: -.05em;
 }
@@ -105,7 +105,7 @@ html[data-theme=bloom] {
   font: italic 600 1.035em/.92 FolioReader,Georgia,serif;
   letter-spacing: -.048em;
 }
-.portfolio h2 em, .feature h3 em { color: var(--accent-type); }
+.portfolio :is(h1,h2) em, .feature h3 em { color: var(--accent-type); }
 .bio em { letter-spacing: -.035em; }
 .portfolio .folio-label, .entry-no, .entry-field, .frame-nav, .view-switch, .scope-top, .scope-range, .history .period {
   font: 400 clamp(11px,.84vw,14px)/1.48 var(--code); letter-spacing: .05em;
@@ -196,7 +196,7 @@ html[data-theme=bloom] {
 .scope input:focus-visible { outline: 2px solid white; }
 
 .archive .folio-head { margin-bottom: clamp(20px,3.2vw,55px); }
-.archive h2, .about-me h2 { font-size: clamp(54px,6.4vw,115px); }
+.archive h2, .about-me h1 { font-size: clamp(54px,6.4vw,115px); }
 .index-tools { display: flex; gap: clamp(20px,3vw,48px); padding-bottom: 14px; color: var(--secondary); }
 .index-tools button { position: relative; font-size: clamp(.92rem,1.1vw,1.25rem); }
 .index-tools button[aria-pressed=true], .index-tools button:hover { color: var(--accent-type); }
@@ -223,7 +223,7 @@ html[data-theme=bloom] {
 }
 .entry-content img { width: 100%; max-height: 36vh; object-fit: contain; background: var(--inset); }
 .portfolio .clip-link { margin-top: .75rem; color: var(--secondary); border-color: transparent; }
-.about-me { margin-top: var(--chapter-gap); border-top: 1px solid var(--rule); }
+.about-me .folio-head { padding-top: clamp(50px,6vw,116px); }
 .about-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 7.5vw; }
 .bio p:first-child { font-size: clamp(32px,3.65vw,72px); letter-spacing: -.058em; line-height: 1.14; }
 .bio p+p { margin-top: 1.65em; }
@@ -243,7 +243,7 @@ html[data-theme=bloom] {
 .toolset p { font-size: clamp(21px,2.32vw,46px); letter-spacing: -.052em; }
 .toolset b { color: var(--accent-type); padding-inline: .29em; }
 .reach { padding-top: var(--chapter-gap); background: var(--inset); }
-.reach h2 { font-size: min(18.7vw,360px); margin-top: .12em; }
+.reach h1 { font-size: min(18.7vw,360px); margin-top: .12em; }
 .contact-row, .contact-routes { display: flex; justify-content: space-between; gap: 18px 2.6vw; flex-wrap: wrap; }
 .contact-row { margin-top: clamp(25px,3.5vw,60px); align-items: flex-end; }
 .contact-routes a { font-size: clamp(19px,1.96vw,37px); letter-spacing: -.05em; border-bottom: 1px solid var(--rule); }
@@ -303,9 +303,8 @@ html[data-theme=bloom] {
   .cover-nav .about-shortcut { display: none; }
   .folio-nav { font-size: 13px; }
   .folio-nav > div { gap: 18px; }
-  .folio-nav .folio-pdf { display: none; }
   .folio-mark svg { width: 34px; }
-  .portfolio h2 { font-size: min(11.8vw,82px); }
+  .portfolio :is(h1,h2) { font-size: min(11.8vw,82px); }
   .folio-head { align-items: start; flex-direction: column; gap: 8px; margin-bottom: 22px; }
   .feature, .feature.reverse, .about-layout, .entry-content { grid-template-columns: 1fr; gap: 22px; }
   .feature-media { aspect-ratio: 1.24; }
@@ -324,7 +323,7 @@ html[data-theme=bloom] {
   .index-tools button { font-size: .875rem; }
   .history { margin-top: 22px; }
   .toolset { padding-top: 26px; }
-  .reach h2 { font-size: 18.6vw; }
+  .reach h1 { font-size: 18.6vw; }
   .contact-routes { gap: 15px; }
   .contact-routes a { font-size: clamp(16px,4.8vw,25px); }
   .dialog-top { font-size: 10px; }

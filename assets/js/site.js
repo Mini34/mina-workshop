@@ -1,0 +1,86 @@
+// Apply the palette and route old bookmarks before loading the page modules.
+(() => {
+  const root = document.documentElement;
+  root.classList.add('js');
+  const query = new URLSearchParams(location.search);
+  const active = query.get('cover');
+  root.dataset.theme = ['flux', 'bloom'].includes(active) ? active : 'stack';
+  root.classList.toggle('motion-off', query.get('motion') === 'off');
+  const isCover = /\/(?:index\.html)?$/.test(location.pathname);
+
+  function legacyLink() {
+    if (!isCover || !location.hash) return;
+    const key = location.hash.slice(1);
+    if (['home', 'main'].includes(key)) return;
+    const page = /^(?:workshop|stations|bench-\w+)$/.test(key) ? 'workbench'
+      : /^(?:about|contact)$/.test(key) ? key
+      : /^(?:projects|selected-work|project-.+|work-.+|entry-.+|utwind-.+|utek.*|safespool.*|power-quality)$/.test(key) ? 'projects' : '';
+    if (page) location.replace(page + '.html' + location.search + location.hash);
+  }
+  legacyLink();
+  window.addEventListener('hashchange', legacyLink);
+
+  window.portfolioURL = href => {
+    const url = new URL(href, location.href);
+    if (root.dataset.theme === 'stack') url.searchParams.delete('cover');
+    else url.searchParams.set('cover', root.dataset.theme);
+    if (root.classList.contains('motion-off')) url.searchParams.set('motion','off');
+    else url.searchParams.delete('motion');
+    const role = query.get('focus');
+    if (role && /^[a-z-]{1,30}$/.test(role)) url.searchParams.set('focus', role);
+    return url.href;
+  };
+
+  function updateLinks() {
+    for (const link of document.links) {
+      if (link.origin !== location.origin || link.getAttribute('href').startsWith('#') ||
+          !/(?:\/|\.html)$/.test(link.pathname)) continue;
+      link.href = window.portfolioURL(link.href);
+    }
+    document.querySelector('meta[name="theme-color"]').content =
+      {stack:'#04050a',flux:'#faf6f1',bloom:'#e1eaf7'}[root.dataset.theme];
+  }
+
+  function init() {
+    updateLinks();
+    new MutationObserver(updateLinks).observe(root,{attributes:true,attributeFilter:['data-theme','class']});
+    const toggle = document.querySelector('.site-menu');
+    const links = document.querySelector('#page-links');
+    function menu(open) {
+      toggle.setAttribute('aria-expanded', String(open));
+      links.classList.toggle('is-open',open);
+    }
+    toggle.addEventListener('click', event => {
+      menu(!links.classList.contains('is-open'));
+      if (!event.detail && links.classList.contains('is-open')) links.querySelector('a').focus({preventScroll:true});
+    });
+    document.addEventListener('focusin', event => {
+      if (!links.contains(event.target) && event.target!==toggle) menu(false);
+    });
+    document.addEventListener('click', event => {
+      if (!toggle.contains(event.target)) menu(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && links.classList.contains('is-open')) {
+        menu(false);
+        toggle.focus();
+      }
+    });
+
+    const dialog = document.querySelector('#resume-dialog');
+    // Preserve the native download in the same user gesture as the preview.
+    document.querySelector('#resume-link').addEventListener('click', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (!dialog.open) dialog.showModal();
+      dialog.querySelector('.resume-page').scrollTop = 0;
+    });
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const box = dialog.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right ||
+          event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();

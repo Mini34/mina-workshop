@@ -1,4 +1,3 @@
-import { mountWave } from './portfolio-wave.js';
 import { projects } from './projects.js';
 
 const one = selector => document.querySelector(selector);
@@ -99,25 +98,3 @@ document.addEventListener('click', event => {
       !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) revealEntry();
 });
 revealEntry();
-
-const chapters = all('.folio-nav div a').map(link => ({
-  link, section: document.getElementById(link.hash.slice(1)),
-}));
-let scheduled = false;
-function chapter() {
-  scheduled = false;
-  const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 3;
-  const current = atEnd ? chapters.at(-1) : chapters.findLast(c => c.section.getBoundingClientRect().top < innerHeight * .29);
-  chapters.forEach(c => {
-    if (c === current) c.link.setAttribute('aria-current','location');
-    else c.link.removeAttribute('aria-current');
-  });
-}
-function schedule() {
-  if (!scheduled) requestAnimationFrame(chapter);
-  scheduled = true;
-}
-window.addEventListener('scroll', schedule, {passive:true});
-window.addEventListener('resize', schedule);
-chapter();
-mountWave(one('.contact-wave'));

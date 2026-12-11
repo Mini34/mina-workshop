@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Local analytics · Mina Soliman</title>
+<link rel="stylesheet" href="assets/css/workshop.css">
+<link rel="stylesheet" href="assets/css/portfolio.css">
+<style>
+  @font-face { font-family:Mono; src:url("assets/fonts/dm-mono-400.woff2"); }
+  :root { background:var(--sheet); }
+  body { color:var(--type); background:var(--sheet); margin:0 auto; width:min(91%,1200px); padding:3rem 0; }
+  header, footer, .dates, .line { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+  header { flex-wrap:wrap; }
+  small, .dates, .line b { font:400 .8rem Mono,monospace; }
+  small { text-transform:uppercase; color:var(--secondary); }
+  h1 { font:400 clamp(40px,7.5vw,98px)/1 Manrope,sans-serif; letter-spacing:-.065em; margin:1rem 0; }
+  em { font:italic 600 1em FolioReader,serif; color:var(--accent-type); }
+  nav { display:flex; gap:24px; }
+  nav a { text-decoration:none; font-size:.95rem; }
+  body[data-days="7"] a[href$="7"],body[data-days="30"] a[href$="30"] { text-decoration:underline; color:var(--accent-type); }
+  .metrics,.grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; margin:2rem 0; }
+  .metrics div,section,footer { border-top:1px solid var(--rule); padding:1.2rem 0; }
+  strong { display:block; font-size:clamp(38px,4vw,70px); letter-spacing:-.05em; font-weight:400; }
+  h2 { font:500 1.65rem Manrope,sans-serif; letter-spacing:-.045em; margin:0 0 1.3rem; }
+  .chart { display:flex; height:125px; gap:clamp(3px,1vw,14px); margin-bottom:.7rem; }
+  .chart div { flex:1; display:flex; align-items:end; background:var(--inset); }
+  i { width:100%; background:linear-gradient(#809ffe,#274af3); }
+  .dates,footer,p { color:var(--secondary); }
+  .grid { grid-template-columns:repeat(2,1fr); column-gap:7vw; }
+  .line { margin:10px 0; }
+  .line span { width:38%; } .line b { min-width:36px; text-align:right; }
+  meter { flex:1; min-width:20px; height:10px; }
+  meter::-webkit-meter-bar { background:var(--inset); border:none; }
+  meter::-webkit-meter-optimum-value { background:var(--accent-type); }
+  footer { font-size:14px; flex-wrap:wrap; }
+  @media(max-width:680px) { .metrics { grid-template-columns:1fr 1fr; gap:12px; } .grid { grid-template-columns:1fr; gap:6px; } }
+</style>
+<body data-days="PERIOD">
+<header>
+  <div><small>Local preview &nbsp; / &nbsp; Mina Soliman</small><h1>Portfolio <em>analytics</em></h1></div>
+  <nav><a href="?days=7">7 days</a><a href="?days=30">30 days</a></nav>
+</header>
+<main>
+  <div class="metrics">METRICS</div>
+  <section><h2>Daily page views</h2>
+    <div class="chart">CHART</div>
+    <div class="dates"><span>START</span><span>TODAY UTC</span></div>
+  </section>
+  <div class="grid">SECTIONS</div>
+</main>
+<footer><p>Counts include repeat visits and preview tests. Résumé clicks count download requests.</p><a href="./">Open portfolio ↗</a></footer>
+</body>
+</html>

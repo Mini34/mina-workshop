@@ -1,3 +1,4 @@
+import { stories, composition, duration } from './cover-story.js';
 import * as T from '../vendor/three.module.min.js';
 import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
 import { signal, flux, bloom, field } from './cover-scenes.js';
@@ -12,9 +13,41 @@ const small=matchMedia('(max-width:740px)');
 const modes=[
   {key:'stack',name:'Signal',make:signal},
   {key:'flux',name:'Flux',make:flux},
-  {key:'bloom',name:'Bloom',make:bloom},
+  {key:'bloom',name:'Rotor',make:bloom},
 ];
+const chapters=[...stage.querySelectorAll('.chapter')];
+const enter=stage.querySelector('.enter');
+const endScreen=stage.querySelector('.story-end');
+const resume= document.querySelector('#resume-dialog');
+const motionAllowed=()=>!reduced.matches && !document.documentElement.classList.contains('motion-off');
 let frame=0, stopped=false;
+
+function labelEnter(label,accessible=label) {
+  enter.querySelector('span').textContent=label;
+  enter.setAttribute('aria-label',accessible);
+}
+
+function setStory(mode) {
+  const story=stories[mode];
+  [story.project,story.result].forEach(([category,name,unit,copy],i)=>{
+    const chapter=chapters[i];
+    chapter.querySelector('.eyeline').textContent=category;
+    chapter.querySelector('h2 span').textContent=name;
+    chapter.querySelector('em').textContent=unit;
+    chapter.querySelector('.story-copy').textContent=copy;
+    const target=i ? 'workbench.html?demo=story#bench-'+story.key : 'projects.html#'+story.note;
+    chapter.querySelector('a').href=window.portfolioURL(target);
+  });
+}
+
+function setChapter(chapter,opacity) {
+  chapter.style.setProperty('--reveal',opacity);
+  const hidden=opacity<.38;
+  if(chapter.inert!==hidden) {
+    chapter.inert=hidden;
+    chapter.setAttribute('aria-hidden',String(hidden));
+  }
+}
 
 function fallback() {
   stopped=true;
@@ -24,6 +57,10 @@ function fallback() {
   cover.removeAttribute('data-animated');
   cover.dataset.mode='stack';
   document.documentElement.dataset.theme='stack';
+  chapters.forEach(c=>setChapter(c,0));
+  stage.removeAttribute('data-ending');
+  stage.style.removeProperty('--progress');
+  labelEnter('Open workbench');
   cover.style.removeProperty('--lift');
   cover.style.removeProperty('--title');
 }
@@ -40,8 +77,36 @@ function setup() {
   rim.position.set(3,3,-4);
   scene.add(key,fill,rim);
   const cursor=new T.Vector2(), target=new T.Vector2();
-  let active, index=0, visible=true, playing=!reduced.matches;
-  let previousTravel, w,h,last=0,time=0,spin=0,angle=0,drag,entrance=0;
+  let active, index=0, visible=true, playing=motionAllowed();
+  let previousProgress, w,h,last=0,time=0,spin=0,angle=0,drag,entrance=0;
+  let tour=null, lastLabel='';
+  function cancelTour(){ tour=null; }
+  function setTourLabel(p) {
+    const label = !playing || cover.offsetHeight<=h ? 'Open workbench' :
+      p>=.94 ? 'Back to top' : tour ? 'Stop scroll' : p>.01 ? 'Continue' : 'Scroll to explore';
+    if (label===lastLabel) return;
+    lastLabel=label;
+    labelEnter(label,label==='Scroll to explore'?'Play six-second cover tour':label);
+    enter.classList.toggle('back-up',label==='Back to top');
+  }
+  enter.addEventListener('click',event=>{
+    if(stopped || !playing || cover.offsetHeight<=h || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    if(tour && -cover.getBoundingClientRect().top < .94*(cover.offsetHeight-h)) { cancelTour(); return; }
+    const p=T.MathUtils.clamp(-cover.getBoundingClientRect().top/(cover.offsetHeight-h),0,1);
+    if (p>=.94) { cancelTour(); cover.scrollIntoView(); return; }
+    tour={time:performance.now(),from:p};
+    request();
+  });
+  // Native scrolling always wins. No wheel or touch events are consumed.
+  for(const type of ['wheel','touchstart','pointerdown','keydown']) {
+    window.addEventListener(type,event=>{
+      const activating=enter.contains(event.target) &&
+        (type==='pointerdown' || type==='touchstart' || (type==='keydown' && event.key==='Enter'));
+      if (!activating) cancelTour();
+    },{passive:true});
+  }
+  document.querySelector('#resume-link').addEventListener('click',cancelTour);
 
   function request(){
     if (!frame && visible && !stopped && !document.hidden) frame=requestAnimationFrame(draw);
@@ -52,13 +117,13 @@ function setup() {
     const density=Math.min(2,Math.max(devicePixelRatio,1.25),Math.sqrt(2150000/(w*h)));
     renderer.setDrawingBufferSize(w,h,density);
     camera.aspect=w/h;
-    camera.setViewOffset(w,h,0,h*(small.matches ? .03 : -.038),w,h);
+    previousProgress=undefined;
     camera.updateProjectionMatrix();
     request();
   }
   function draw(now) {
     frame=0;
-    if (stopped || !visible || document.hidden || !h) return;
+    if (stopped || !visible || document.hidden || resume.open || !h) return;
     if (playing && !drag && now-last<1000/48) {request();return;}
     const dt=Math.min(.065,(now-last)/1000);
     last=now;
@@ -67,22 +132,46 @@ function setup() {
     cursor.lerp(target,easing);
     spin+=(angle-spin)*easing;
     const depth=cover.offsetHeight-h;
-    const fraction=playing && depth>0 ? T.MathUtils.clamp(-cover.getBoundingClientRect().top/depth,0,1) : 0;
-    const travel=T.MathUtils.smoothstep(fraction,0,1);
-    if (travel!==previousTravel) {
-      cover.style.setProperty('--title',1-T.MathUtils.smoothstep(fraction,.02,.54));
-      cover.style.setProperty('--lift',(-.12*h*travel)+'px');
-      previousTravel=travel;
+    if (tour && playing) {
+      const next=Math.min(1,tour.from+Math.max(0,now-tour.time)/duration);
+      window.scrollTo({top:next*depth,behavior:'instant'});
+      if(next>=1) cancelTour();
     }
-    const size=small.matches ? Math.min(.84*w,.41*h) : Math.min(.60*w,.53*h);
-    const extent=[3.33,3.16,3.54][index];
-    camera.position.z=(extent*h/size)/(2*Math.tan(T.MathUtils.degToRad(camera.fov/2)))*(1-.49*travel);
+    const fraction=playing && depth>0 ? T.MathUtils.clamp(-cover.getBoundingClientRect().top/depth,0,1) : 0;
+    setTourLabel(fraction);
+    const {title:visibility,travel,side,framed,project,result,finish,zoom}=composition(fraction);
+    const narrow=small.matches || w/h<1.06;
+    if (fraction!==previousProgress) {
+      cover.style.setProperty('--title',visibility);
+      cover.style.setProperty('--lift',(-.085*h*(1-visibility))+'px');
+      stage.style.setProperty('--progress',fraction);
+      stage.style.setProperty('--framed',framed);
+      stage.style.setProperty('--object-x',(50+side*22.8)+'%');
+      stage.toggleAttribute('data-ending',finish>.52);
+      stage.toggleAttribute('data-narrow',narrow);
+      setChapter(chapters[0],project);
+      setChapter(chapters[1],result);
+      setChapter(endScreen,finish);
+      camera.setViewOffset(w,h,narrow?0:-.228*w*side,
+        h*(narrow ? .03+.167*framed : -.058+.052*framed),w,h);
+      previousProgress=fraction;
+    }
+    const initialSize=narrow?Math.min(.84*w,.41*h):Math.min(.6*w,.52*h);
+    const featureSize=narrow?Math.min(.65*w,.287*h):Math.min(.405*w,.574*h);
+    const size=T.MathUtils.lerp(initialSize,featureSize,framed);
+    const extent=[3.33,3.16,3.08][index];
+    camera.position.z=(extent*h/size)/(2*Math.tan(T.MathUtils.degToRad(camera.fov/2)))*(1-.53*zoom);
     if (scene.fog) {
       // Keep the copper assembly clear when the camera backs up on narrow displays.
       scene.fog.near=camera.position.z+1.55;
       scene.fog.far=camera.position.z+10;
     }
     key.position.set(-4+cursor.x*3,5-cursor.y,3);
+    // Once the workshop fills the frame we can suspend the GPU entirely.
+    if (finish>=1 && cover.hasAttribute('data-live')) {
+      if (tour) request();
+      return;
+    }
     bg.update(w,h,time,cursor,index,travel);
     active.update(time,cursor,travel,spin);
     const intro=playing ? 1-T.MathUtils.smoothstep(now-entrance,0,640) : 0;
@@ -110,6 +199,11 @@ function setup() {
     scene.add(active.root);
     cover.dataset.mode=mode.key;
     document.documentElement.dataset.theme=mode.key;
+    setStory(mode.key);
+    const address=new URL(location.href);
+    if(mode.key==='stack') address.searchParams.delete('cover');
+    else address.searchParams.set('cover', mode.key);
+    history.replaceState(history.state,'',address);
     document.querySelector('#scene-number').textContent=String(index+1).padStart(2,'0');
     picker.querySelector('.scene-name').textContent=mode.name;
     entrance=performance.now();
@@ -117,12 +211,19 @@ function setup() {
     request();
   }
   function motion(enabled) {
+    cancelTour();
     playing=enabled;
+    previousProgress=undefined;
     target.set(0,0);
     pause.title=playing?'Pause motion':'Play motion';
     pause.setAttribute('aria-label',pause.title);
     pause.querySelector('path').setAttribute('d',playing?'M7 4v12M13 4v12':'M6 4l9 6-9 6Z');
     cover.toggleAttribute('data-animated',playing);
+    if(playing && new URLSearchParams(location.search).has('motion')) {
+      const url=new URL(location.href);
+      url.searchParams.delete('motion');
+      history.replaceState(history.state,'',url);
+    }
     document.documentElement.classList.toggle('motion-off',!playing);
     document.dispatchEvent(new CustomEvent('studio-motion',{detail:playing}));
     request();
@@ -155,7 +256,9 @@ function setup() {
   stage.addEventListener('pointerleave',()=>target.set(0,0));
   new ResizeObserver(resize).observe(stage);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;request();}).observe(stage);
-  document.addEventListener('visibilitychange',request);
+  window.addEventListener('scroll',request,{passive:true});
+  document.addEventListener('visibilitychange',()=>{cancelTour();request();});
+  resume.addEventListener('close', request);
   canvas.addEventListener('webglcontextlost',fallback,{once:true});
   motion(playing);
   resize();

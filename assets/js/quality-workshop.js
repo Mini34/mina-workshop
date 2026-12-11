@@ -40,7 +40,6 @@ const exhibitLink = document.querySelector('#exhibit-link');
 const closeup = document.querySelector('.closeup');
 const viewport = document.querySelector('#viewport');
 const markers = document.querySelector('.markers');
-const resumeLink = document.querySelector('#resume-link');
 const resumeFrameAction = document.querySelector('#resume-frame-action');
 const resumeDialog = document.querySelector('#resume-dialog');
 const index = document.querySelector('.studio-index');
@@ -123,7 +122,7 @@ const rotationButtons = [document.querySelector('#look-left'), document.querySel
 const status = document.querySelector('#status');
 const stageInstruction = document.querySelector('#stage-instruction');
 const noMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let still = noMotion.matches;
+let still = noMotion.matches || document.documentElement.classList.contains('motion-off');
 document.addEventListener('studio-motion', event => {
   still = !event.detail;
   scene?.setMotion(!still);
@@ -156,7 +155,6 @@ let sceneLoading;
 let livePositions = {};
 let liveResumePosition;
 let resumeOpening = false;
-let resumeOpener;
 let liveSpoolPositions = {};
 let livePicoPositions = {};
 let yaw = 0;
@@ -291,35 +289,22 @@ function positionResumeFrame() {
   resumeFrameAction.style.setProperty('--resume-y', y + 'px');
 }
 
-async function openResumePreview(opener) {
-  resumeOpening = true;
-  try {
-    if (!await navigate(undefined, { view: 'resume' })) return;
-    resumeOpener = opener;
-    resumeDialog.showModal();
-  } finally {
-    resumeOpening = false;
-  }
-}
-
-for (const link of [resumeLink, resumeFrameAction]) link.addEventListener('click', event => {
+// Only the physical frame takes the camera across the room.
+resumeFrameAction.addEventListener('click', async event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (resumeOpening || resumeDialog.open) {
     event.preventDefault();
     return;
   }
-  // The link downloads during the user gesture while the camera moves.
-  void openResumePreview(event.currentTarget);
-});
-
-resumeDialog.addEventListener('close', () => {
-  const target = resumeOpener?.getClientRects().length ? resumeOpener : benchButton.hidden ? resumeLink : benchButton;
-  target.focus({ preventScroll: true });
-});
-resumeDialog.addEventListener('click', event => {
-  if (event.target !== resumeDialog) return;
-  const { left, right, top, bottom } = resumeDialog.getBoundingClientRect();
-  if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) resumeDialog.close();
+  resumeOpening = true;
+  try {
+    if (await navigate(undefined, { view: 'resume' }) && !resumeDialog.open) {
+      resumeDialog.showModal();
+      resumeDialog.addEventListener('close', () => benchButton.focus({preventScroll:true}), {once:true});
+    }
+  } finally {
+    resumeOpening = false;
+  }
 });
 
 for (const button of picoButtons) {
@@ -487,7 +472,7 @@ function loadShowroom() {
       onHover: previewObject,
       onLightPick: () => night.click(),
       onBenchControl: selectBenchControl,
-      onResumePick: () => (resumeFrameAction.hidden ? resumeLink : resumeFrameAction).click(),
+      onResumePick: () => resumeFrameAction.click(),
       onSpoolProgress(percent) {
         const label = percent + '%';
         spoolFeed.value = String(percent);
@@ -561,8 +546,9 @@ function revealProject(id) {
   document.querySelector('#exhibit-discipline').textContent = project.discipline;
   document.querySelector('#exhibit-description').textContent = project.description;
   document.querySelector('#exhibit-link-label').textContent = project.evidence;
-  exhibitLink.href = project.href;
-  exhibitLink.querySelector('[aria-hidden]').textContent = project.href.startsWith('#') ? '↓' : '↗';
+  exhibitLink.href = project.href.startsWith('#')
+    ? window.portfolioURL('projects.html' + project.href) : project.href;
+  exhibitLink.querySelector('[aria-hidden]').textContent = '↗';
   demo.hidden = !demoProjects.has(id);
   const newProject = demo.dataset.project !== id;
   if (newProject) {
@@ -615,6 +601,20 @@ function revealProject(id) {
   } else if (demoState) {
     scene?.setDisplay(id, demoState);
   }
+  // Match the first view to the result a visitor followed from the cover.
+  if (newProject && new URLSearchParams(location.search).get('demo') === 'story') {
+    if (id === 'quality') {
+      demo.querySelector('[data-instrument-action="sag"]').click();
+      const reference = demo.querySelector('[data-instrument-action="compare"]');
+      if (!reference.checked) reference.click();
+    } else if (id === 'utwind') {
+      windControls.activate('case:low');
+      windControls.activate('step:load');
+    }
+    const url = new URL(location.href);
+    url.searchParams.delete('demo');
+    history.replaceState(history.state, '', url);
+  }
   exhibit.hidden = false;
   windActions.hidden = id !== 'utwind' || !stage.hasAttribute('data-wind-bench');
   scopeActions.hidden = id !== 'quality' || !scene;
@@ -645,6 +645,7 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
   // Keep a single history entry while stepping between stations.
   if (id && location.hash !== '#bench-' + id) {
     history.replaceState(null, '', '#bench-' + id);
+    document.dispatchEvent(new CustomEvent('portfolio:route', {detail:{hash:location.hash}}));
   } else if (!id && location.hash.startsWith('#bench-')) {
     history.replaceState(null, '', '#workshop');
   }
@@ -792,7 +793,7 @@ rotationButtons.forEach((button, index) => button.addEventListener('click', () =
 
 explore.addEventListener('click', () => navigate(selected, { requestLive: true }));
 noMotion.addEventListener('change', event => {
-  still = event.matches;
+  still = event.matches || document.documentElement.classList.contains('motion-off');
   scene?.setMotion(!still);
   if (event.matches) {
     for (const image of stage.querySelectorAll('.closeup')) {
@@ -880,19 +881,5 @@ function followAnchor() {
   else document.querySelector('#stations').scrollIntoView();
   return true;
 }
-document.querySelectorAll('.open-bench').forEach(link => link.addEventListener('click', event => {
-  if (link.hash === location.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-    event.preventDefault();
-    document.querySelector('#stations').scrollIntoView();
-  }
-}));
 window.addEventListener('hashchange', followAnchor);
-if (!followAnchor()) {
-  // Give the opening sculpture priority over the much larger workshop model.
-  const approach = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    approach.disconnect();
-    if (!navigation) startOpeningView();
-  }, { rootMargin: '0px 0px 20% 0px' });
-  approach.observe(stage);
-}
+if (!followAnchor()) startOpeningView();
