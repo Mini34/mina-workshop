@@ -12,7 +12,7 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attributes):
         for name, value in attributes:
-            if name in {'src', 'href'} and value:
+            if name in {'src', 'srcset', 'href'} and value:
                 self.references.append(value)
             if name == 'id':
                 assert value not in self.ids, f'Duplicate ID {value}'
@@ -22,6 +22,23 @@ class Page(HTMLParser):
 root = Path(__file__).resolve().parent.parent
 page = Page()
 page.feed((root / 'index.html').read_text(encoding='utf-8'))
+js = root / 'assets/js'
+projects = (js / 'projects.js').read_text(encoding='utf-8')
+cases = set(re.findall(r'^  (\w+): \{', projects, re.MULTILINE))
+studio = (js / 'quality-workshop.js').read_text(encoding='utf-8')
+stops = re.findall(r"'(\w+)'", re.search(r'const stops = \[(.*?)\]', studio)[1])
+assert len(set(stops)) == len(stops) == 9
+assert {ref[7:] for ref in page.references if ref.startswith('#bench-')} == set(stops)
+routes = page.ids | {'project-' + key for key in cases} | {'bench-' + key for key in stops}
+for script in js.glob('*.js'):
+    contents = script.read_text(encoding='utf-8')
+    for dependency in re.findall(r"(?:from |import\()'([^']+\.js)'", contents):
+        assert (js / dependency).is_file(), dependency
+    page.references.extend(re.findall(r"(?:href: |image: )'([^']+)'", contents))
+    page.references.extend(re.findall(r"'(assets/models/[^']+\.glb)'", contents))
+    for image in re.findall(r"new URL\('([^']+)'", contents):
+        assert (js / image).is_file(), image
+
 for reference in page.references:
     url = urlsplit(reference)
     if url.scheme:
@@ -29,9 +46,13 @@ for reference in page.references:
     if url.path:
         assert (root / url.path).is_file(), reference
     elif url.fragment:
-        assert url.fragment in page.ids, reference
+        assert url.fragment in routes, reference
 
-projects = (root / 'assets/js/projects.js').read_text(encoding='utf-8')
+for key in (set(stops) - {'utwind'}) | {'hero', 'safespool-takeup', 'safespool-guidance', 'can-anomaly'}:
+    for suffix in ('', '-portrait'):
+        path = root / f'assets/img/quality-workshop-{key}{suffix}.webp'
+        assert path.is_file(), path
+
 case_images = set(re.findall(r'src="(assets/img/[^"]+)"', projects))
 assert len([name for name in case_images if '/aries/' in name]) == 5
 for image in case_images:
@@ -40,4 +61,8 @@ for image in case_images:
 css = (root / 'assets/css/workshop.css').read_text(encoding='utf-8')
 for font in re.findall(r'url\("([^"]+)"\)', css):
     assert (root / 'assets/css' / font).is_file(), font
-print('Workshop HTML routes, project evidence images, and fonts verified.')
+for model in ('workshop', 'ut-wind-converter-wide'):
+    data = (root / f'assets/models/{model}.glb').read_bytes()
+    assert data[:4] == b'glTF' and int.from_bytes(data[4:8], 'little') == 2, model
+    assert int.from_bytes(data[8:12], 'little') == len(data), model
+print('Verified nine exhibit routes, project notes, modules, images, fonts and GLB headers.')

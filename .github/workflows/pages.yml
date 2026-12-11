@@ -28,7 +28,7 @@ jobs:
       - name: Validate workshop and prepare public files
         run: |
           for file in assets/js/*.js; do node --check "$file"; done
-          node --test tools/dispatch.test.mjs
+          node --test tools/*.test.mjs
           python tools/check_site.py
           mkdir _site
           cp .nojekyll index.html 404.html robots.txt sitemap.xml _site/

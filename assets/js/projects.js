@@ -91,5 +91,18 @@ export const projects = {
       <p>There is no physical CAN connection. Static rules can miss slow or context-dependent behavior and need system-specific calibration. A hardware extension would require an isolated development bus and recorded benign traffic within strict safety boundaries.</p>
       <div class="project-actions"><a href="https://github.com/Mini34/can-bus-anomaly-lab">View source and documentation</a></div>
     `
+  },
+  trailhead: {
+    title: 'Trailhead Support API',
+    category: 'Backend systems · Fictional support cases',
+    summary: 'How can a support assistant explain a policy without promising a refund it cannot issue?',
+    html: `
+      <h3>Keep the decision in the service</h3>
+      <p>I used FastAPI to separate the conversation from the rules for policy lookup, calculations and escalation. An answer points to a policy source. A billing dispute goes to a person for review.</p>
+      <figure><button type="button" data-photo="assets/img/case-trailhead-policy.webp"><img src="assets/img/case-trailhead-policy.webp" alt="Example policy answer with its supporting source"></button><figcaption>A fictional support request and its source.</figcaption></figure>
+      <h3>What the demo checks</h3>
+      <p>Automated tests mock the language model and check the service responses. The demo is read-only. It uses an email address as a stand-in for authentication and cannot issue a refund or cancel an account.</p>
+      <div class="project-actions"><a href="https://github.com/Mini34/trailhead-claude-support-api">View source and documentation</a></div>
+    `
   }
 };

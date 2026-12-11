@@ -1,27 +1,15 @@
 import { projects } from './projects.js';
 import { mountMicrogrid, mountWaveform } from './demos.js';
 
-const view = document.querySelector('#workshop-view');
-const mount = document.querySelector('#gl-scene');
-const stationNav = document.querySelector('#scene-stations');
-const stations = new Map(Array.from(stationNav.querySelectorAll('[data-project]'), link => [link.dataset.project, link]));
 const projectDialog = document.querySelector('#project-dialog');
 const photoDialog = document.querySelector('#photo-dialog');
 const panel = document.querySelector('#panel-body');
 const photo = document.querySelector('#large-photo');
 const photoCaption = document.querySelector('#photo-caption');
-const status = document.querySelector('#scene-status');
-const labelControl = document.querySelector('#labels');
-const motionControl = document.querySelector('#motion');
-const sceneMode = document.querySelector('#scene-mode');
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-let scene;
 let activeProject;
 let projectOpener;
 let photoOpener;
 let photoButtons = [];
-let motionEnabled = !reducedMotion.matches;
-
 const roleViews = new Map([
   ['power', ['microgrid', 'quality', 'pico', 'Explore outage dispatch, voltage sags, and how I checked electrical measurements.']],
   ['hardware', ['pico', 'aries', 'can', 'Start with the physical bench prototype, then see the robot and embedded-network test work.']],
@@ -37,16 +25,14 @@ function setRoleView() {
   const role = roleViews.get(focus);
   if (!role) return;
   const [first, second, third, summary] = role;
-  const cards = document.querySelector('#project-grid');
-  const order = [first, second, third];
-  const remainder = [...cards.children].filter(card => !order.includes(card.dataset.card));
-  const prioritized = order.map(key => cards.querySelector(`[data-card="${key}"]`));
-  cards.append(...prioritized, ...remainder);
+  const picks = document.querySelector('#role-picks');
+  for (const key of [first, second, third]) {
+    const link = document.createElement('a');
+    link.href = '#project-' + key;
+    link.textContent = projects[key].title;
+    picks.append(link);
+  }
   document.querySelector('#role-summary').textContent = summary;
-  const lead = document.querySelector('#role-start');
-  lead.href = `#project-${first}`;
-  lead.dataset.project = first;
-  lead.textContent = `Start with ${projects[first].title}`;
   document.querySelector('#role-intro').hidden = false;
 }
 
@@ -139,7 +125,6 @@ function openProject(key, origin = null) {
     panel.append(actions);
   }
   actions.append(copy);
-  scene?.focus(key);
   if (!projectDialog.open) projectDialog.showModal();
   projectDialog.scrollTop = 0;
 }
@@ -161,18 +146,17 @@ function syncRoute() {
 }
 
 document.addEventListener('click', event => {
-  const opener = event.target.closest('a[data-project]');
+  const opener = event.target.closest('a[href^="#project-"]');
   if (!opener || event.defaultPrevented || event.button !== 0 ||
       event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  goToProject(opener.dataset.project, opener);
+  goToProject(opener.hash.slice(9), opener);
 });
 window.addEventListener('popstate', syncRoute);
 window.addEventListener('hashchange', syncRoute);
 projectDialog.addEventListener('close', () => {
   if (photoDialog.open) photoDialog.close();
   activeProject = null;
-  scene?.reset();
   if (projectFromHash()) {
     if (history.state?.workshopProject) history.back();
     else {
@@ -193,88 +177,5 @@ for (const dialog of [projectDialog, photoDialog]) {
   });
 }
 
-function positionStations(positions) {
-  for (const [key, point] of Object.entries(positions)) {
-    const station = stations.get(key);
-    if (!station) continue;
-    station.hidden = !point.visible;
-    const padding = Math.min(.28, (station.offsetWidth / 2 + 8) / view.clientWidth);
-    station.style.setProperty('--x', `${Math.max(padding, Math.min(1 - padding, point.x)) * 100}%`);
-    station.style.setProperty('--y', `${Math.max(.3, Math.min(.9, point.y)) * 100}%`);
-  }
-}
-
-const sceneButtons = {
-  'view-left': () => scene.look(-1),
-  'view-right': () => scene.look(1),
-  'view-reset': () => scene.reset(),
-};
-for (const [id, handler] of Object.entries(sceneButtons)) {
-  document.getElementById(id).addEventListener('click', handler);
-}
-
-function useIllustration() {
-  delete view.dataset.live;
-  for (const station of stations.values()) {
-    station.hidden = false;
-    station.style.removeProperty('--x');
-    station.style.removeProperty('--y');
-  }
-  for (const id of Object.keys(sceneButtons)) document.getElementById(id).hidden = true;
-  motionControl.hidden = true;
-  status.lastChild.textContent = 'Illustrated workshop';
-  sceneMode.setAttribute('aria-pressed', 'false');
-  sceneMode.textContent = 'Explore in 3D';
-  scene?.dispose();
-  scene = null;
-}
-
-sceneMode.addEventListener('click', async () => {
-  if (scene) {
-    useIllustration();
-    return;
-  }
-  sceneMode.disabled = true;
-  sceneMode.textContent = 'Opening 3D…';
-  try {
-    const { createWorkshop } = await import('./scene.js');
-    scene = createWorkshop({ mount, onPositions: positionStations, onInteraction: key => goToProject(key, stations.get(key)) });
-    view.dataset.live = '';
-    status.lastChild.textContent = 'Drag to explore';
-    for (const id of Object.keys(sceneButtons)) document.getElementById(id).hidden = false;
-    sceneMode.setAttribute('aria-pressed', 'true');
-    sceneMode.textContent = 'Illustrated view';
-    motionControl.hidden = false;
-    motionControl.textContent = motionEnabled ? 'Pause motion' : 'Enable motion';
-    scene.setMotion(motionEnabled);
-    if (activeProject) scene.focus(activeProject);
-  } catch {
-    mount.replaceChildren();
-    useIllustration();
-    status.lastChild.textContent = '3D unavailable on this device';
-    sceneMode.textContent = 'Retry 3D view';
-  } finally {
-    sceneMode.disabled = false;
-  }
-});
-
-sceneMode.hidden = false;
-labelControl.hidden = false;
-labelControl.addEventListener('click', () => {
-  const shown = labelControl.getAttribute('aria-pressed') === 'true';
-  labelControl.setAttribute('aria-pressed', String(!shown));
-  labelControl.textContent = shown ? 'Labels off' : 'Labels on';
-  stationNav.hidden = shown;
-});
-motionControl.addEventListener('click', () => {
-  motionEnabled = !motionEnabled;
-  scene?.setMotion(motionEnabled);
-  motionControl.textContent = motionEnabled ? 'Pause motion' : 'Enable motion';
-});
-reducedMotion.addEventListener('change', event => {
-  motionEnabled = !event.matches;
-  scene?.setMotion(motionEnabled);
-  motionControl.textContent = motionEnabled ? 'Pause motion' : 'Enable motion';
-});
 setRoleView();
 syncRoute();
