@@ -1,5 +1,5 @@
 import { simulateMicrogrid } from './studio-demos.js';
-import { torontoSky, beaconOn } from './sky-time.js';
+import { beaconOn } from './sky-time.js';
 import { projectCity } from './skyline-art.js';
 
 // A small neighbourhood stands in for the 18:00 dispatch sample. The instant
@@ -12,7 +12,7 @@ export function supplyAt(step) {
   return { demand, supplied, grid: Math.round(row.grid), battery: step === 'blackout' ? 0 : Math.round(row.battery) };
 }
 
-export function mountSkyline(root, { shade, openBench }) {
+export function mountSkyline(root, { getLighting, shade, openBench }) {
   const get = selector => root.querySelector(selector);
   const canvas = get('canvas');
   const ctx = canvas.getContext('2d');
@@ -28,8 +28,8 @@ export function mountSkyline(root, { shade, openBench }) {
   const meter = get('.sky-meter');
   const levels = Array(7).fill(1);
   const bars = levels.map(() => meter.appendChild(document.createElement('i')));
-  let art, projection, opener, step, timer, minute, transitionStart = 0;
-  let live = false, still = false, darkness = 0, nightOverride;
+  let art, projection, opener, step, timer, transitionStart = 0;
+  let live = false, still = false, darkness = 0;
   let target = levels.slice(), from = levels.slice();
   const time = () => performance.now() / 1000;
   const inDrill = () => opener === signal;
@@ -85,16 +85,21 @@ export function mountSkyline(root, { shade, openBench }) {
     paint();
   }
 
-  function light() {
-    const local = torontoSky();
-    const manual = nightOverride !== undefined;
+  function light(entering = false) {
+    const local = getLighting();
+    if (root.hidden) {
+      shade(local.darkness);
+      return;
+    }
     clock.hidden = inDrill();
-    clock.textContent = 'Toronto  /  ' + (manual ? (nightOverride ? 'Night preview' : 'Day preview') : local.clock);
-    darkness = inDrill() ? 1 : manual ? Number(nightOverride) : local.darkness;
+    clock.textContent = 'Toronto  /  ' + (local.mode ? (local.mode === 'night' ? 'Night preview' : 'Day preview') : local.clock);
+    // The 18:00 drill temporarily overrides the view, never the preference.
+    darkness = inDrill() ? 1 : local.darkness;
     const { supplied, demand } = supplyAt(step);
     from = levels.slice();
     target = levels.map((_, i) => inDrill() ? Number(i < Math.round(supplied / demand * levels.length))
       : Math.max(0, Math.min(1, darkness * 1.9 + .15 - i * .16)));
+    if (entering) from = target.slice();
     transitionStart = time();
     const outage = inDrill() ? 1 - supplied / demand : 0;
     if (root.hasAttribute('data-flat')) {
@@ -110,7 +115,6 @@ export function mountSkyline(root, { shade, openBench }) {
     card.hidden = false;
     const grid = inDrill();
     const note = step === 'note';
-    const done = step === 'restored';
     const { demand, supplied, grid: imported, battery } = supplyAt(step);
     get('.sky-eyebrow').textContent = grid ? 'Power the City   /   18:00 simulation' :
       note ? 'From the workbench' : 'University of Toronto';
@@ -177,34 +181,27 @@ export function mountSkyline(root, { shade, openBench }) {
     paint();
   }).observe(root);
   document.addEventListener('visibilitychange', () => {
-    if (!root.hidden && !document.hidden) light();
-    else clearTimeout(timer);
+    if (document.hidden) clearTimeout(timer);
   });
   return {
-    position, close,
+    position, close, refresh: light,
     setMotion(enabled) { still = !enabled; paint(); },
-    setNight(dark) {
-      nightOverride = dark;
-      if (!root.hidden) light();
-    },
-    enter(roomNight) {
-      nightOverride = roomNight || undefined;
+    enter() {
       root.hidden = false;
       root.toggleAttribute('data-flat', !projection);
-      if (!projection) stillView();
-      light();
-      minute = setInterval(() => {
-        if (!document.hidden && !inDrill()) light();
-      }, 60000);
+      light(true);
+      // The camera can arrive with unchanged lighting and no extra WebGL draw.
+      // Lay out the controls now that the previously hidden layer has a size.
+      if (projection) position(projection);
+      else stillView();
     },
     leave() {
+      const restore = inDrill();
       close(false);
-      const wasOpen = !root.hidden;
       root.hidden = true;
-      if (wasOpen) shade();
       clearTimeout(timer);
-      clearInterval(minute);
       art = projection = undefined;
+      if (restore) light();
     },
   };
 }

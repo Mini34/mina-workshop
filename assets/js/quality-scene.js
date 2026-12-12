@@ -198,7 +198,10 @@ export async function createShowroom({
   addStorage({ THREE, model: gltf.scene });
   const details = addBenchDetails({ THREE, model: gltf.scene });
   details.setNight(false);
-  function setNight(dark, darkness, outage = 0) {
+  let appliedLighting;
+  function setNight(dark, darkness = Number(dark), outage = 0) {
+    if (appliedLighting?.dark === dark && appliedLighting.darkness === darkness && appliedLighting.outage === outage) return;
+    appliedLighting = { dark, darkness, outage };
     scene.environmentIntensity = dark ? ambient * .32 : ambient;
     for (const { light, intensity, color } of lights) {
       const local = light.isSpotLight || light === spoolLight;
@@ -206,7 +209,7 @@ export async function createShowroom({
       light.color.copy(color);
       if (dark) light.color.set(local ? '#ffc591' : '#b4aeff');
     }
-    outdoors?.shade(darkness ?? Number(dark), outage, darkness === undefined ? 0 : 1 - darkness);
+    outdoors?.shade(darkness, outage, 1 - darkness);
     details.setNight(dark);
     render();
   }

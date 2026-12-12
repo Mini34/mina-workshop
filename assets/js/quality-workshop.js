@@ -1,3 +1,4 @@
+import { workshopLighting, lightingKey } from './workshop-lighting.js';
 import { mountSkyline, eveningInterval } from './skyline.js';
 import { showPractice } from './aries-replay.js';
 import { positions, spoolPositions } from './quality-marker-positions.js';
@@ -134,13 +135,10 @@ const night = document.querySelector('#night');
 const labels = document.querySelector('#labels');
 const zoomIn = document.querySelector('#in');
 const zoomOut = document.querySelector('#out');
-let roomNight = false;
+const lighting = workshopLighting();
 night.addEventListener('click', () => {
-  const dark = night.getAttribute('aria-pressed') !== 'true';
-  if (stage.dataset.view === 'window') return skyline.setNight(dark);
-  roomNight = dark;
-  night.setAttribute('aria-pressed', String(dark));
-  scene?.setNight(dark);
+  lighting.select(night.getAttribute('aria-pressed') !== 'true');
+  skyline.refresh();
 });
 labels.addEventListener('click', () => {
   labels.setAttribute('aria-pressed', String(!stage.classList.toggle('clean')));
@@ -158,8 +156,10 @@ const imageCache = new Map();
 let selected;
 let scene;
 const skyline = mountSkyline(document.querySelector('.skyline'), {
+  getLighting: lighting.current,
   shade(darkness, outage = 0, drill = false) {
-    const dark = darkness === undefined ? roomNight : darkness >= .5;
+    const dark = darkness >= .5;
+    stage.dataset.lighting = dark ? 'night' : 'day';
     night.setAttribute('aria-pressed', String(dark));
     night.disabled = drill;
     scene?.setNight(dark, darkness, outage);
@@ -179,6 +179,24 @@ const skyline = mountSkyline(document.querySelector('.skyline'), {
   },
 });
 skyline.setMotion(!still);
+function refreshLighting() {
+  lighting.sync();
+  skyline.refresh();
+}
+refreshLighting();
+window.addEventListener('storage', event => {
+  if (event.key === lightingKey || event.key === null) refreshLighting();
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) refreshLighting();
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshLighting();
+});
+setInterval(() => {
+  if (!document.hidden) skyline.refresh();
+}, 60000);
+
 let sceneLoading;
 let livePositions = {};
 let liveResumePosition;
@@ -437,6 +455,7 @@ function showFallback() {
   fallbackFrame.hidden = false;
   setLoading(false);
   windowButton.hidden = false;
+  night.hidden = false;
   explore.hidden = false;
 }
 
@@ -512,6 +531,8 @@ function loadShowroom() {
       scene = showroom;
       sceneUnavailable = false;
       scene.setMotion(!still);
+      // Apply the latest choice before revealing the WebGL canvas.
+      refreshLighting();
       return scene;
     })
     .catch(error => {
@@ -745,7 +766,6 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
   labels.hidden = Boolean(id || roomView || !scene);
   stage.dataset.view = id ?? (roomView === 'window' || scene ? roomView : undefined) ?? 'hero';
   if (!scene) {
-    night.hidden = roomView !== 'window';
     explore.hidden = roomView === 'window';
   }
   benchButton.hidden = stage.dataset.view === 'hero';
@@ -764,7 +784,7 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
     })[id] ?? 'Use the controls or click the display to switch scenarios.';
   } else if (stage.dataset.view === 'window') {
     stageInstruction.textContent = (scene ? 'Drag to look around. ' : '') + 'Watch the light on the CN Tower.';
-    skyline.enter(roomNight);
+    skyline.enter();
   } else if (stage.dataset.view === 'resume') {
     stageInstruction.textContent = 'Click the résumé frame to view and download it.';
   } else {

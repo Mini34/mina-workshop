@@ -32,17 +32,21 @@ The 6.6-second player in `assets/js/aries-replay.js` supports pause, replay and 
 
 ## Power the City
 
-The [window](http://127.0.0.1:8491/workbench.html#window) rewards visitors who linger in the workshop. Follow the CN Tower beacon to run the 18:00 microgrid scenario. Seven groups of lights stand in for the sample’s 7 kW load. They are illustrative, as are the university marker and the seasonal daylight curve. The clock uses Toronto local time. Night overrides the view until you leave it.
+The [window](http://127.0.0.1:8491/workbench.html#window) rewards visitors who linger in the workshop. Follow the CN Tower beacon to run the 18:00 microgrid scenario. Seven groups of lights stand in for the sample’s 7 kW load. They are illustrative, as are the university marker and the seasonal daylight curve. The workshop and window share Toronto daylight by default. An explicit Day or Night choice is saved in local storage and synchronised across tabs. The 18:00 exercise temporarily sets the scene to night without changing that choice.
 
 The animation reprojects the photo landmarks when the camera moves, then draws the lights on a separate canvas clipped to the glass. With reduced motion, the beacon stays on and the power changes are immediate. The handwritten note uses a local copy of Caveat 600 from @fontsource/caveat 5.3.1 under the SIL Open Font License.
 
 To check the interaction, click the beacon, choose **Use battery** and check that five segments light. **Reconnect grid** lights all seven. **See dispatch** should open interval 5 of 8 with 6 kW from the grid and 1 kW from the battery. Return to the window and open the note to try the 68 V converter case.
 
+## Page motion
+
+The five pages opt into same-origin view transitions before the blocking scripts. The skyline and the next page crossfade over half a second while the navigation stays in place. A shorter entrance plays when a transition is unavailable. Motion preferences apply to both paths.
+
 ## Quick verification
 
 Run `python tools/check_site.py`, `python -m unittest discover -s tools` and `node --test tools/*.test.mjs` with Python 3.10+ and Node 24.
 
-Drag the cover sculpture, cycle through the three scenes and pause motion. Resume and scroll to see the forms separate. Enter the [workbench](http://127.0.0.1:8491/workbench.html). Hover over the robot, select it and drag to orbit. Back to benches restores the room. Toggle Night with the desk lamp or the button.
+Drag the cover sculpture, cycle through the three scenes and pause motion. Resume and scroll to see the forms separate. Enter the [workbench](http://127.0.0.1:8491/workbench.html). Hover over the robot, select it and drag to orbit. Back to benches restores the room. Toggle Night at the window, visit Aries and SafeSpool, then open the workbench in another tab. Check that both tabs follow the same choice. Open U of T and choose My story to see the transition to About. Repeat with motion turned off.
 
 1. On the blue cover, scroll to 1.076 s and select Try it in 3D. Check that the charge trace opens at 1.076 s and 3.16 V. On the orange cover, check that the guide traverses the reel and the same link selects Take-up.
 2. Start the tour at Aries. Play the practice shot and pause on the intake. Scrub through the rim at 4.86 s and watch the net settle. Replay, then close and confirm the original view returns. Open the five-photo gallery and close it to return to the robot. Step to SafeSpool and scrub Feed position.

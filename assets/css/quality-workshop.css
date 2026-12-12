@@ -97,6 +97,12 @@
   .resume-frame-action { min-height: 36px; padding-inline: .57rem; }
 }
 
+/* The loading still precedes the first WebGL frame, including on return visits. */
+.js .stage[data-loading], .stage[data-lighting="night"] { background:#121521; }
+.js .stage[data-loading]:not([data-lighting]) .frame { visibility:hidden; }
+.stage[data-lighting="night"] :is(.frame, .closeup) {
+  filter:brightness(.48) saturate(.87) hue-rotate(6deg);
+}
 .workshop-loading {
   position: absolute;
   bottom: 1rem; left: 50%; transform: translateX(-50%);

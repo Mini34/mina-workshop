@@ -125,3 +125,10 @@
   .sky-actions .sky-code { font-size:13px; }
   .sky-actions .sky-next { padding:0 12px; }
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.motion-off) #sky-card:not([hidden]) {
+    animation:sky-reveal .28s cubic-bezier(.2,.75,.22,1) backwards;
+  }
+  @keyframes sky-reveal { from { opacity:0; translate:0 9px; } }
+}

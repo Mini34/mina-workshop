@@ -6,6 +6,28 @@
   const active = query.get('cover');
   root.dataset.theme = ['flux', 'bloom'].includes(active) ? active : 'stack';
   root.classList.toggle('motion-off', query.get('motion') === 'off');
+  // Opt in before the first paint. If a browser skips or aborts the
+  // snapshot, ease the incoming page in without delaying the link.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const motionOff = () => reduced.matches || root.classList.contains('motion-off');
+  function enterPage() {
+    if (!motionOff() && document.referrer.startsWith(location.origin + '/')) {
+      root.classList.add('page-arrival');
+    }
+  }
+  window.addEventListener('pageswap', event => {
+    if (motionOff()) event.viewTransition?.skipTransition();
+    root.classList.remove('page-arrival');
+  });
+  if ('onpagereveal' in window) {
+    window.addEventListener('pagereveal', event => {
+      const transition = event.viewTransition;
+      if (!transition) return enterPage();
+      if (motionOff()) transition.skipTransition();
+      transition.ready.catch(enterPage);
+    });
+  } else enterPage();
+
   const isCover = /\/(?:index\.html)?$/.test(location.pathname);
 
   function legacyLink() {

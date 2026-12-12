@@ -81,3 +81,33 @@ body:has(dialog[open]) { overflow:hidden; }
   html:not(.js) #page-links a { font-size:.75rem; min-height:30px; border:none; }
   html:not(.js) #resume-link { display:none; }
 }
+
+
+/* Keep the masthead in place while the scene gives way to the next page. */
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.motion-off) .folio-nav { view-transition-name: folio-navigation; }
+  html:active-view-transition { background:var(--sheet); }
+  ::view-transition-group(root) { animation-duration:.5s; }
+  ::view-transition-old(root) {
+    mix-blend-mode:normal;
+    animation:folio-depart .46s cubic-bezier(.42,0,.58,1) both;
+  }
+  ::view-transition-new(root) {
+    mix-blend-mode:normal;
+    animation:folio-arrive .5s cubic-bezier(.22,.72,.21,1) both;
+  }
+  html.page-arrival:not(.motion-off) main {
+    animation:folio-arrive .42s cubic-bezier(.22,.72,.21,1) backwards;
+  }
+}
+@keyframes folio-depart {
+  from { opacity:1; transform:scale(1); }
+  to { opacity:0; transform:scale(1.015); }
+}
+@keyframes folio-arrive {
+  from { opacity:0; transform:translateY(13px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@media (prefers-reduced-motion:reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation:none; }
+}
