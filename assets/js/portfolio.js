@@ -1,8 +1,90 @@
 import { chargeFraction } from './pico-model.js';
 import { projects } from './projects.js';
+import { focusKeys, getVisit, profiles, projectURL, setFocus } from './visitor-profiles.js';
 
 const one = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
+
+const visit = getVisit();
+const focusSelect = one('#interest-focus');
+const options = focusKeys.includes(visit.focus) || !visit.profile ? focusKeys : [...focusKeys, visit.focus];
+for (const key of options) {
+  const option = document.createElement('option');
+  option.value = key;
+  option.textContent = ({hardware:'Electronics & embedded',robotics:'Robotics & mechanical',software:'Software & automation',consulting:'Consulting'})[key] ?? profiles[key].label;
+  focusSelect.append(option);
+}
+focusSelect.value = visit.focus;
+focusSelect.addEventListener('change', () => {
+  setFocus(focusSelect.value);
+});
+
+const exhibitData = {
+  utwind: { title: 'UT Wind Converter', photo: 'assets/img/quality-ut-wind.webp', bench: 'bench-utwind', category: 'Power electronics', copy: 'Archived LTspice runs show the 20 V input qualifying the load at about 9.27 ms. At 68 V, the load stays disconnected through 18 ms.' },
+  pico: { title: 'Pico 2 W Bench Tool', photo: 'assets/img/pico-2w-physical-annotated.webp', bench: 'bench-pico', category: 'Instrumentation · prototype', copy: 'I built a five-mode bench instrument around a Raspberry Pi Pico 2 W and calibrated voltage at five points. The prototype measured RC time constants of 1.076–1.079 seconds.' },
+  quality: { title: 'Power Quality Lab', photo: 'assets/img/quality-workshop-quality.webp', bench: 'bench-quality', category: 'Signal analysis', copy: 'I built a waveform lab to estimate RMS voltage and frequency, then classify sags and swells against a 120 V reference.' },
+  aries: { title: 'Aries', photo: 'assets/img/quality-workshop-aries.webp', bench: 'bench-aries', category: 'Competition robotics', copy: 'Our FTC robot carried up to three game balls. We widened the intake wheels and thinned the spoke walls so they could flex around the balls.' },
+  microgrid: { title: 'Microgrid Controller', photo: 'assets/img/quality-workshop-microgrid.webp', bench: 'bench-microgrid', category: 'Energy simulation', copy: 'I simulated how solar, storage and grid imports meet demand across eight intervals during an outage, with unserved load recorded explicitly.' },
+  safespool: { title: 'SafeSpool', photo: 'assets/img/quality-workshop-safespool.webp', bench: 'bench-safespool', category: 'Mechanical design', copy: 'Our team designed a guarded cable respooling cell in CAD. We checked the dancer pulleys, traverse carriage and guard fit. The machine remains untested.' },
+  can: { title: 'CAN Bus Anomaly Lab', photo: 'assets/img/quality-workshop-can.webp', bench: 'bench-can', category: 'Embedded networks', copy: 'I compared synthetic vehicle traffic with a baseline to flag unexpected identifiers, timing changes and counter errors.' },
+  trailhead: { title: 'Trailhead Support API', photo: 'assets/img/quality-workshop-trailhead.webp', bench: 'bench-trailhead', category: 'Backend software', copy: 'I built a FastAPI service that cites policy sources and routes billing disputes to a person for review.' },
+  utek: { title: 'UTEK Consulting', photo: 'assets/img/quality-workshop-utek.webp', bench: 'bench-utek', category: '3rd place · 2026', copy: 'Our team placed third in U of T Engineering Kompetitions Consulting with a power-supply proposal for a hypothetical 100 MW data centre.' },
+};
+
+const asPortfolioURL = href => href.startsWith('#') ? href : window.portfolioURL(href);
+
+function makeFocusLead(id) {
+  const data = exhibitData[id];
+  if (!data || ['pico', 'utwind', 'aries'].includes(id)) return null;
+  const article = document.createElement('article');
+  article.className = 'feature focus-lead';
+  article.id = 'work-focus-lead';
+  article.dataset.exhibit = id;
+  article.setAttribute('aria-labelledby', 'focus-lead-heading');
+  article.innerHTML = `<div class="feature-visual"><div class="feature-media"><img src="${data.photo}" alt="Illustrative workbench view of ${data.title}" fetchpriority="high"></div></div><div class="feature-copy"><p class="folio-label"><span>01</span> ${data.category}</p><h3 id="focus-lead-heading">${data.title}</h3><p>${data.copy}</p><div class="folio-actions"><a href="${asPortfolioURL(projectURL(id))}">Project details <span aria-hidden="true">↗</span></a><a class="open-bench" href="${asPortfolioURL('workbench.html#' + data.bench)}">Open in 3D <span aria-hidden="true">↗</span></a></div></div>`;
+  return article;
+}
+
+function configureVisit() {
+  const profile = visit.profile;
+  const summary = one('#role-summary');
+  const picksNav = one('#role-picks');
+  const picked = profile?.picks?.filter(id => exhibitData[id]).slice(0, 3) ?? [];
+  if (visit.focus && profile) {
+    const heading = one('#selected-title');
+    const label = ({power:'Power',hardware:'Electronics',robotics:'Robotics',software:'Software',consulting:'Consulting'})[visit.focus] || profile.label;
+    const emphasis = document.createElement('em');
+    emphasis.textContent = 'projects';
+    heading.replaceChildren(document.createTextNode(label + ' '), emphasis);
+    summary.textContent = profile.summary;
+    picksNav.replaceChildren(...picked.map(id => {
+      const link = document.createElement('a');
+      link.href = asPortfolioURL(projectURL(id));
+      link.textContent = exhibitData[id].title;
+      return link;
+    }));
+    picksNav.hidden = false;
+  }
+  const featureArea = one('#selected-work');
+  const featured = new Map(all('#selected-work > .feature').map(article => [article.dataset.exhibit, article]));
+  const dynamicLead = picked[0] ? makeFocusLead(picked[0]) : null;
+  const order = [...new Set([...picked, 'pico', 'utwind', 'aries'])];
+  for (const id of order) {
+    const article = featured.get(id) ?? (id === picked[0] ? dynamicLead : null);
+    if (article) featureArea.append(article);
+  }
+  const visible = all('#selected-work > .feature');
+  visible.forEach((feature, index) => {
+    feature.classList.toggle('reverse', index % 2 === 1);
+    const n = feature.querySelector('.folio-label > span');
+    if (n) n.textContent = String(index+1).padStart(2,'0');
+  });
+  if (!visit.focus) {
+    const intro = one('#role-summary');
+    intro.textContent = 'A prototype, a converter study and a robot built to solve a real intake problem.';
+  }
+}
+configureVisit();
 
 // An ideal charging circuit at the lower end of the observed time constants.
 // All controls use milliseconds so that one time constant lands on an exact step.
@@ -34,7 +116,7 @@ function viewInstrument(i) {
   views.forEach((b,n) => b.setAttribute('aria-pressed', String(n === i)));
 }
 views.forEach((button,i) => button.addEventListener('click', () => viewInstrument(i)));
-viewInstrument(0);
+viewInstrument(1);
 one('.view-switch').hidden = false;
 
 // Keep the carousel and the case study on the same set of original photographs.

@@ -555,6 +555,23 @@ export async function createShowroom({
     highlight.draw();
     projectPositions();
   };
+  // The three recommendation lights are independent of the day/night rig.
+  // Keep them in the scene so changing interests doesn't recompile materials.
+  const taskSpots = [4.2, 2.7, 2.7].map((strength, i) => {
+    const light = new THREE.SpotLight(i === 0 ? 0xffdfac : 0x90cbff, 0, 2.1, .50, .82, 2);
+    scene.add(light, light.target);
+    return {light, strength};
+  });
+  function recommend(ids) {
+    taskSpots.forEach(({light, strength}, i) => {
+      const point = targets[viewNames[ids[i]]];
+      light.intensity = point ? strength : 0;
+      if (!point) return;
+      light.target.position.copy(point);
+      light.position.copy(point).add(new THREE.Vector3(-.19, 1.06, .46));
+    });
+    render();
+  }
   const benchVisuals = createBenchVisuals({ THREE, model: gltf.scene, render, canAnimate: () => motion });
   const spoolMotion = createSpoolMotion({
     THREE, model: gltf.scene, render, canAnimate: () => motion,
@@ -899,7 +916,7 @@ export async function createShowroom({
   });
 
   return {
-    focus, reset, look, panBy, zoom, setNight, setMotion, setDisplay, renderStill, openCourt, dispose,
+    focus, reset, look, panBy, zoom, recommend, setNight, setMotion, setDisplay, renderStill, openCourt, dispose,
     hasWindBench: Boolean(windBench),
     jogSpool: spoolMotion.jog,
     scrubSpool: spoolMotion.scrub,

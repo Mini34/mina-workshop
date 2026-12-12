@@ -41,7 +41,7 @@ class Page(HTMLParser):
 root = Path(__file__).resolve().parent.parent
 pages = {}
 for name, section in [('index', 'home'), ('workbench','workshop'), ('projects','selected-work'),
-                      ('about','about'), ('contact','contact')]:
+                      ('about','about'), ('contact','contact'), ('pico','main'), ('ut-wind','main')]:
     path = name + '.html'
     page = pages[path] = Page()
     markup = (root / path).read_text(encoding='utf-8')
@@ -72,7 +72,9 @@ for entry in page.entries:
     assert entry['images'], entry
     bench, = [ref.split('#bench-')[1] for ref in entry['routes'] if ref.startswith('workbench.html#bench-')]
     listed.add(bench)
-    if bench in cases:
+    if bench in ('pico', 'utwind'):
+        assert ('pico.html' if bench == 'pico' else 'ut-wind.html') in entry['routes'], bench
+    elif bench in cases:
         assert '#project-' + bench in entry['routes'], bench
     else:
         assert bench + '-evidence' in page.ids, bench
@@ -122,4 +124,4 @@ for model in ('workshop', 'ut-wind-converter-wide', 'kinetic'):
     data = (root / f'assets/models/{model}.glb').read_bytes()
     assert data[:4] == b'glTF' and int.from_bytes(data[4:8], 'little') == 2, model
     assert int.from_bytes(data[8:12], 'little') == len(data), model
-print('Verified five pages, portfolio filters, nine indexed exhibits, case routes, project notes, modules, images, fonts and GLB headers.')
+print('Verified seven pages, portfolio filters, nine indexed exhibits, case routes, project notes, modules, images, fonts and GLB headers.')

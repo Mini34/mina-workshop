@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="assets/js/site.js"></script>
+  <meta name="theme-color" content="#04050a">
+  <meta name="description" content="How I built and calibrated a five-mode Pico 2 W bench instrument, with measured RC results and an interactive ideal response model.">
+  <title>Pico 2 W Bench Tool · Mina Soliman</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="canonical" href="https://minasoliman.ca/pico.html">
+  <meta property="og:type" content="article"><meta property="og:title" content="Pico 2 W Bench Tool · Mina Soliman"><meta property="og:description" content="How I built and calibrated a five-mode Pico 2 W bench instrument, with measured RC results and an interactive ideal response model."><meta property="og:url" content="https://minasoliman.ca/pico.html"><meta property="og:image" content="https://minasoliman.ca/assets/img/pico-2w-physical-annotated.webp"><meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="assets/css/workshop.css">
+  <link rel="stylesheet" href="assets/css/experience.css">
+  <link rel="stylesheet" href="assets/css/cover.css">
+  <link rel="stylesheet" href="assets/css/portfolio.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/case-studies.css">
+  <link rel="icon" type="image/svg+xml" href="assets/img/ms.svg">
+</head>
+<body data-page="pico">
+  <a class="skip" href="#main">Skip to content</a>
+  <nav class="folio-nav" aria-label="Portfolio sections">
+    <a class="folio-mark" href="./" aria-label="Mina Soliman home"><svg width="46" height="25" viewBox="0 0 74 36" fill="none" aria-hidden="true"><path d="M3 31 11 6h5l4 19L35 6h5l-8 25M70 6H54c-9 0-13 12-4 12h9c9 0 6 13-4 13H39" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg></a>
+    <div id="page-links"><a href="workbench.html">Workbench</a><a aria-current="page" href="projects.html">Projects</a><a href="about.html">About</a><a href="contact.html">Contact</a></div>
+    <a id="resume-link" class="folio-pdf" aria-haspopup="dialog" href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf">Résumé <span aria-hidden="true">↓</span></a>
+    <button class="site-menu" type="button" aria-expanded="false" aria-controls="page-links">Menu <span aria-hidden="true">+</span></button>
+  </nav>
+  <main id="main" class="portfolio case-study pico-case">
+    <header class="case-hero case-section">
+      <div class="case-intro">
+        <p class="folio-label"><span>01 / 02</span> &nbsp; Embedded instrumentation · 2026</p>
+        <h1>Pico 2 W<br><em>Bench Tool</em></h1>
+        <p class="case-deck">I built a five-mode instrument, calibrated it at five voltages and measured a capacitor charging.</p>
+        <div class="case-facts"><div><span>My role</span><strong>Hardware · firmware · calibration</strong></div><div><span>Measured result</span><strong>τ = 1.076–1.079 s</strong></div></div>
+        <div class="case-actions"><a class="case-button" href="workbench.html?demo=story#bench-pico">Explore the 3D bench <span aria-hidden="true">↗</span></a><a class="case-text-link" href="projects.html#work-pico">Back to selected work</a></div>
+      </div>
+      <figure class="case-hero-figure"><img src="assets/img/pico-2w-physical-annotated.webp" alt="My Raspberry Pi Pico 2 W instrument with annotated callouts for its controller, current sensor, OLED, capacitor and load resistor" width="2048" height="1152"><figcaption>Physical prototype · The callouts identify the components on my bench.</figcaption></figure>
+      <div class="case-side-note"><span>DESIGN QUESTION</span><p>Can a single tool show both a load’s power and the shape of an RC transient?</p></div>
+    </header>
+    <section class="case-section case-overview" aria-labelledby="pico-brief">
+      <p class="folio-label">01 — Built around five modes</p><h2 id="pico-brief">From bench readings<br>to <em>useful context.</em></h2>
+      <div class="case-overview-grid"><p>I brought voltage and current sensing, ADC capture, an OLED and a Wi-Fi dashboard together on a Raspberry Pi Pico 2 W. Five modes cover Power/Energy, RC Analyzer, Diode Analyzer, internal MCU Temperature and Guided Source Test.</p><div class="mode-list" aria-label="Instrument modes"><span>01 <b>Power / energy</b></span><span>02 <b>RC analyzer</b></span><span>03 <b>Diode analyzer</b></span><span>04 <b>MCU temperature</b></span><span>05 <b>Guided source test</b></span></div></div>
+    </section>
+    <section class="case-section calibration" aria-labelledby="calibration-title">
+      <div class="case-section-heading"><p class="folio-label">02 — Calibration</p><h2 id="calibration-title">Five points.<br><em>One check at a time.</em></h2></div>
+      <div class="calibration-card"><div class="calibration-mark" aria-hidden="true"><span>V</span><i></i></div><div><p class="case-number">5 voltage reference points</p><p>I calibrated the voltage measurement against five points, then checked current across the shunt independently. The prototype also measured a 1.404 W load.</p></div><div class="calibration-stamp"><span>BENCH RESULT</span><strong>1.404 <small>W</small></strong><span>MEASURED LOAD</span></div></div>
+    </section>
+    <section class="case-section rc-study" aria-labelledby="rc-title">
+      <div class="case-section-heading"><p class="folio-label">03 — RC analyzer</p><h2 id="rc-title">Measured on the bench.<br><em>Modeled on this page.</em></h2><p>My prototype measured time constants from 1.076 to 1.079 seconds, corresponding to 1076–1079 µF. Move the marker to explore an ideal capacitor response at τ = 1.076 s.</p></div>
+      <div class="rc-panel" data-rc-model>
+        <div class="chart-heading"><div><span class="folio-label">IDEAL RC MODEL</span><strong>Capacitor charge</strong></div><div class="chart-value"><output id="charge-percent" for="charge-time">63.2%</output><span>of final value</span></div></div>
+        <div class="rc-chart" role="img" aria-label="Ideal normalized RC charging response. At 1.076 seconds, the model reaches 63.2 percent."><svg viewBox="0 0 800 310" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="rc-grid" width="50" height="38" patternUnits="userSpaceOnUse"><path d="M50 0H0V38" fill="none" stroke="currentColor" stroke-opacity=".18"/></pattern></defs><path fill="url(#rc-grid)" d="M0 0h800v310H0z"/><path class="rc-target" d="M0 288H800"/><path class="rc-curve" id="rc-curve" d="M0 288 C90 232 175 166 260 105 C380 45 470 25 800 14"/><path class="rc-guide" id="rc-guide" d="M160 14V288 M0 115H800"/><circle class="rc-dot" id="rc-dot" r="7" cx="160" cy="115"/></svg><div class="chart-y"><span>100%</span><span>50%</span><span>0%</span></div><div class="chart-x"><span>0 s</span><span>1.076 s</span><span>2.152 s</span><span>3.228 s</span><span>4.304 s</span><span>5.380 s</span></div></div>
+        <div class="rc-control"><label for="charge-time">Elapsed time</label><input type="range" min="0" max="5380" step="1" value="1076" id="charge-time"><output id="charge-time-readout" for="charge-time">1.076 s</output></div>
+        <p class="model-note"><span aria-hidden="true">i</span> The curve is calculated as 1 − e<sup>−t/τ</sup>. It uses the lower end of my measured time constants. The curve is calculated from the ideal model.</p>
+      </div>
+    </section>
+    <section class="case-section case-limits" aria-labelledby="limits-title"><div><p class="folio-label">04 — Next validation</p><h2 id="limits-title">What still needs<br><em>a device check.</em></h2></div><div><p>I still need to test the updated Source Test guard and replacement OLED driver on the hardware. The monitor reports faults and leaves power connected.</p><a class="case-source" href="https://github.com/Mini34/pico-2w-power-transient-analyzer">Source, firmware and documentation <span aria-hidden="true">↗</span></a></div></section>
+    <nav class="case-next case-section" aria-label="Case study navigation"><a href="projects.html">← All projects</a><a href="ut-wind.html">Next: UT Wind <span aria-hidden="true">↗</span></a></nav>
+    <footer class="folio-end"><a href="./">© Mina Soliman</a><a href="contact.html">Contact <span aria-hidden="true">↗</span></a></footer>
+  </main>
+  <dialog class="resume-dialog" id="resume-dialog" aria-labelledby="resume-title"><header class="resume-dialog-heading"><h2 id="resume-title">Mina Soliman’s résumé</h2><div class="resume-dialog-actions"><a href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf">Download PDF <span aria-hidden="true">↓</span></a><form method="dialog"><button type="submit" aria-label="Close résumé" autofocus>×</button></form></div></header><div class="resume-page" tabindex="0" role="region" aria-label="Résumé page preview"><img src="assets/img/workshop-resume-preview.png" alt="Preview of Mina Soliman’s one-page engineering résumé. The downloadable PDF contains selectable text." width="1394" height="1804" loading="lazy" decoding="async"></div></dialog>
+  <script type="module" src="assets/js/case-studies.js"></script><script type="module" src="assets/js/analytics.js"></script>
+</body>
+</html>

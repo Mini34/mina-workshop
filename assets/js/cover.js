@@ -37,7 +37,8 @@ function setStory(mode) {
     chapter.querySelector('h2 span').textContent=name;
     chapter.querySelector('em').textContent=unit;
     chapter.querySelector('.story-copy').textContent=copy;
-    const target=i ? 'workbench.html?demo=story#bench-'+story.key : 'projects.html#'+story.note;
+    const note = {pico:'pico.html',utwind:'ut-wind.html'}[story.key] ?? 'projects.html#'+story.note;
+    const target=i ? 'workbench.html?demo=story#bench-'+story.key : note;
     chapter.querySelector('a').href=window.portfolioURL(target);
   });
 }

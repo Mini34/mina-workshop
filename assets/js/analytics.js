@@ -1,6 +1,7 @@
+import { endpointFor, requestHeaders } from './collector.js';
 // Anonymous, aggregate portfolio metrics. This module never sends URLs or identifiers.
 const EVENT_VALUES = {
-  pageview: new Set(['home', 'workbench', 'projects', 'about', 'contact', 'other']),
+  pageview: new Set(['home', 'workbench', 'projects', 'about', 'contact', 'pico', 'ut-wind', 'other']),
   resume_download: new Set(['']),
   contact_click: new Set(['']),
   entry_open: new Set(['entry-pico', 'entry-aries', 'utwind-study', 'utek', 'safespool', 'power-quality', 'work-microgrid', 'work-can', 'work-trailhead']),
@@ -11,6 +12,7 @@ const EVENT_VALUES = {
 };
 
 const pageNames = new Map([
+  ['/pico.html', 'pico'], ['/ut-wind.html','ut-wind'],
   ['/', 'home'], ['/index.html', 'home'], ['/workbench.html', 'workbench'],
   ['/projects.html', 'projects'], ['/about.html', 'about'], ['/contact.html', 'contact'],
 ]);
@@ -26,7 +28,7 @@ function endpoint() {
   if (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '[::1]') {
     return new URL('/collect', location.origin).href;
   }
-  return null;
+  return endpointFor('collect');
 }
 
 const collector = endpoint();
@@ -40,7 +42,7 @@ export function track(name, value = '') {
   try {
     const mode = new URL(collector, location.href).origin === location.origin ? 'same-origin' : 'cors';
     fetch(collector, {
-      method: 'POST', body: payload, headers: { 'Content-Type': 'application/json' }, mode,
+      method: 'POST', body: payload, headers: requestHeaders(collector), mode,
       keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer',
     }).catch(() => {});
     return true;

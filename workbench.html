@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="assets/css/portfolio.css">
   <link rel="stylesheet" href="assets/css/site.css">
   <link rel="stylesheet" href="assets/css/skyline.css">
+  <link rel="stylesheet" href="assets/css/visitor.css">
   <script type="module" src="assets/js/quality-workshop.js"></script>
   <script type="module" src="assets/js/analytics.js"></script>
   <noscript><style>.toolbar,.workshop-caption,.workshop-loading {display:none}</style></noscript>
@@ -60,6 +61,10 @@
           </summary>
           <nav class="studio-index-panel exhibits" aria-label="Exhibits by work area"></nav>
         </details>
+        <button type="button" id="visit-button" aria-controls="visitor" aria-haspopup="dialog" aria-label="Your visit and visitor pass" title="Your visit" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="M10 3h4v4h-4zM6 16q2-4 5 0M14 11h5m-5 4h4"/><circle cx="8.5" cy="11.5" r="1.5"/></svg>
+          <span>Your visit</span>
+        </button>
         </div>
         <div class="tour" hidden>
           <button type="button" id="previous" aria-label="Previous exhibit">←</button>
@@ -74,6 +79,43 @@
         </div>
       </div>
 
+      <dialog id="visitor" aria-labelledby="visit-heading">
+        <div class="visit-top">
+          <span class="visit-mark" aria-hidden="true"><svg viewBox="0 0 46 17"><path d="M1 9h8l4-6 6 12L25 1l5 11 4-3h11"/></svg></span>
+          <span id="visit-label">Toronto workshop</span>
+          <button type="button" class="visit-close" aria-label="Close welcome">×</button>
+        </div>
+        <h2 id="visit-heading" tabindex="-1"></h2>
+        <div id="visit-greeting">
+          <p>What brings you to my workshop?</p>
+          <div class="visit-choices">
+            <button type="button" data-visit="recruiter">I’m recruiting</button>
+            <button type="button" data-visit="engineer">I’m an engineer</button>
+            <button type="button" data-visit="explore">Just exploring</button>
+          </div>
+        </div>
+        <div id="visit-interests" hidden><div class="visit-choices"></div></div>
+        <div id="visit-badge" hidden>
+          <div class="pass-mount"></div>
+          <form id="badge-form" autocomplete="off">
+            <label for="first-name">First name</label>
+            <div class="pass-edit">
+              <input id="first-name" autocomplete="off" maxlength="32" spellcheck="false" required placeholder="Your first name">
+              <button type="button" id="pass-reset">Reset</button>
+            </div>
+            <div class="book-actions">
+              <button type="button" id="sign-book">Sign Mina’s visitor book</button>
+              <button type="button" id="pass-only">Badge only</button>
+            </div>
+            <p id="book-status" role="status"></p>
+          </form>
+        </div>
+        <div class="visit-footer">
+          <button type="button" id="visit-back">← Back</button>
+          <button type="button" id="pass-link">Visitor book &amp; pass <span aria-hidden="true">↗</span></button>
+          <button type="button" id="visit-skip">Skip</button>
+        </div>
+      </dialog>
       <div class="workspace-frame">
         <div class="stage" data-view="hero" data-loading aria-busy="true">
         <div class="workshop-loading" role="status"><span aria-hidden="true"></span>Loading 3D workshop…</div>

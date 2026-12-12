@@ -10,31 +10,6 @@ let activeProject;
 let projectOpener;
 let photoOpener;
 let photoButtons = [];
-const roleViews = new Map([
-  ['power', ['microgrid', 'quality', 'pico', 'Explore outage dispatch, voltage sags, and how I checked electrical measurements.']],
-  ['hardware', ['pico', 'aries', 'can', 'Start with the physical bench prototype, then see the robot and embedded-network test work.']],
-  ['buildings', ['quality', 'microgrid', 'pico', 'Start with power quality and see how a grid interruption changes modeled electrical service.']],
-  ['infrastructure', ['microgrid', 'aries', 'quality', 'Explore service continuity, materials and design changes, and the assumptions behind each project.']],
-  ['operations', ['pico', 'aries', 'microgrid', 'Start with measurement and calibration, then see how the team responded to issues in testing.']],
-  ['technical-sales', ['pico', 'microgrid', 'aries', 'Start with a bench tool and try a live demo that makes the system’s constraints visible.']],
-  ['policy', ['microgrid', 'quality', 'pico', 'Explore the trade-off between battery limits and service continuity in a transparent scenario.']],
-]);
-
-function setRoleView() {
-  const focus = new URLSearchParams(location.search).get('focus');
-  const role = roleViews.get(focus);
-  if (!role) return;
-  const [first, second, third, summary] = role;
-  const picks = document.querySelector('#role-picks');
-  for (const key of [first, second, third]) {
-    const link = document.createElement('a');
-    link.href = '#project-' + key;
-    link.textContent = projects[key].title;
-    picks.append(link);
-  }
-  document.querySelector('#role-summary').textContent = summary;
-  document.querySelector('#role-intro').hidden = false;
-}
 
 function projectFromHash(hash = location.hash) {
   const key = /^#project-([a-z]+)$/.exec(hash)?.[1];
@@ -179,5 +154,4 @@ for (const dialog of [projectDialog, photoDialog]) {
   });
 }
 
-setRoleView();
 syncRoute();

@@ -1,4 +1,4 @@
-/* The five documents share navigation and the current cover's palette. */
+/* All documents share navigation and the current cover's palette. */
 body[data-page] { background:var(--sheet); }
 .folio-nav {
   color:var(--type); z-index:25;

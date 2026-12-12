@@ -48,8 +48,12 @@
     else url.searchParams.set('cover', root.dataset.theme);
     if (root.classList.contains('motion-off')) url.searchParams.set('motion','off');
     else url.searchParams.delete('motion');
-    const role = query.get('focus');
-    if (role && /^[a-z-]{1,30}$/.test(role)) url.searchParams.set('focus', role);
+    const current = new URLSearchParams(location.search);
+    for (const name of ['focus','brief']) {
+      const key = current.get(name);
+      if (key && /^[a-z-]{1,36}$/.test(key)) url.searchParams.set(name, key);
+      else url.searchParams.delete(name);
+    }
     return url.href;
   };
 
@@ -63,6 +67,7 @@
       {stack:'#04050a',flux:'#faf6f1',bloom:'#e1eaf7'}[root.dataset.theme];
   }
 
+  document.addEventListener('portfolio:focus', updateLinks);
   function init() {
     updateLinks();
     new MutationObserver(updateLinks).observe(root,{attributes:true,attributeFilter:['data-theme','class']});

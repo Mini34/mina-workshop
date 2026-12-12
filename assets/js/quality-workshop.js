@@ -1,3 +1,5 @@
+import { mountWelcome } from './visitor.js';
+import { getVisit, tourOrder } from './visitor-profiles.js';
 import { workshopLighting, lightingKey } from './workshop-lighting.js';
 import { mountSkyline, eveningInterval } from './skyline.js';
 import { showPractice } from './aries-replay.js';
@@ -12,6 +14,7 @@ const projects = {
   ...existingProjects,
   pico: {
     ...existingProjects.pico,
+    href: 'pico.html', evidence: 'See the prototype and test results',
     description: 'I built this Pico 2 W bench tool to capture RC transients and check calibrated DC signals.',
     image: 'assets/img/quality-pico-prototype-photo.webp',
     alt: 'Annotated photograph of the Pico 2 W prototype with its breadboard, INA219, OLED, capacitor, manual switch, and load resistor',
@@ -30,7 +33,7 @@ const projects = {
     title: 'UT Wind Converter Lab', label: 'UT Wind', category: 'Power & systems',
     discipline: 'Power Systems · Converter Subteam',
     description: 'I investigated how our four-switch buck–boost converter limits inrush and connects its load during startup.',
-    evidence: 'Read my converter subteam work', href: '#utwind-evidence',
+    evidence: 'Read my converter subteam work', href: 'ut-wind.html',
   },
 };
 
@@ -51,6 +54,8 @@ const tour = document.querySelector('.tour');
 const tourStart = document.querySelector('#tour-start');
 const tourPosition = document.querySelector('#tour-position');
 const stops = ['aries', 'safespool', 'can', 'pico', 'utwind', 'microgrid', 'quality', 'trailhead', 'utek'];
+let interest = getVisit().profile;
+let route = tourOrder(stops, interest);
 const demo = document.querySelector('#exhibit-demo');
 const figure = document.querySelector('.exhibit-figure');
 const figureSummary = figure.querySelector('summary');
@@ -214,6 +219,8 @@ let openingPan;
 let spoolPart = initialSpoolPart;
 
 function placeMarkers(points, order) {
+  const overview = order === openingProjects;
+  if (interest) order = tourOrder(order, interest);
   const width = stage.clientWidth;
   const height = stage.clientHeight;
   const placed = resumeFrameAction.hidden ? [] : [{
@@ -221,7 +228,7 @@ function placeMarkers(points, order) {
     width: resumeFrameAction.offsetWidth, height: resumeFrameAction.offsetHeight,
   }];
   const small = portrait.matches;
-  const limit = placed.length + (order === openingProjects ? (small ? 4 : 9) : (small ? 3 : 6));
+  const limit = placed.length + (overview ? (small ? 4 : 9) : (small ? 3 : 6));
   for (const [id, button] of markerButtons) {
     button.hidden = !order.includes(id) || !points[id]?.visible;
   }
@@ -531,6 +538,7 @@ function loadShowroom() {
       scene = showroom;
       sceneUnavailable = false;
       scene.setMotion(!still);
+      scene.recommend(interest?.picks ?? []);
       // Apply the latest choice before revealing the WebGL canvas.
       refreshLighting();
       return scene;
@@ -597,11 +605,11 @@ function revealProject(id) {
   document.querySelector('#exhibit-description').textContent = project.description;
   document.querySelector('#exhibit-link-label').textContent = project.evidence;
   exhibitLink.href = project.href.startsWith('#')
-    ? window.portfolioURL('projects.html' + project.href) : project.href;
+    ? window.portfolioURL('projects.html' + project.href) : new URL(project.href, location.href).origin === location.origin ? window.portfolioURL(project.href) : project.href;
   exhibitLink.querySelector('[aria-hidden]').textContent = '↗';
   demo.hidden = !demoProjects.has(id);
-  const newProject = demo.dataset.project !== id;
   const fromCover = new URLSearchParams(location.search).get('demo') === 'story';
+  const newProject = fromCover || demo.dataset.project !== id;
   if (newProject) {
     demo.dataset.project = id;
     figure.open = false;
@@ -663,11 +671,13 @@ function revealProject(id) {
       const reference = demo.querySelector('[data-instrument-action="compare"]');
       if (!reference.checked) reference.click();
     } else if (id === 'utwind') {
-      windControls.activate('case:low');
+      const choice = new URLSearchParams(location.search).get('wind');
+      windControls.activate('case:' + (['nominal','high'].includes(choice) ? choice : 'low'));
       windControls.activate('step:load');
     }
     const url = new URL(location.href);
     url.searchParams.delete('demo');
+    url.searchParams.delete('wind');
     history.replaceState(history.state, '', url);
   }
   exhibit.hidden = false;
@@ -692,7 +702,7 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
   if (replay.open) replay.close();
   skyline.leave();
   const version = ++navigation;
-  const step = stops.indexOf(id);
+  const step = route.indexOf(id);
   tour.hidden = step < 0;
   tourStart.hidden = step >= 0 || Boolean(roomView);
   tourPosition.textContent = step < 0 ? '' : (step + 1) + ' / ' + stops.length;
@@ -820,12 +830,12 @@ for (const button of exhibitButtons) button.addEventListener('click', event => {
   }
   navigate(id, { opener: button, keyboard: event.detail === 0 });
 });
-tourStart.addEventListener('click', event => navigate(stops[0], { opener: tourStart, keyboard: event.detail === 0 }));
+tourStart.addEventListener('click', event => navigate(route[0], { opener: tourStart, keyboard: event.detail === 0 }));
 for (const [selector, delta] of [['#previous', -1], ['#next', 1]]) {
   document.querySelector(selector).addEventListener('click', () => {
     if (stage.hasAttribute('data-moving')) return;
-    const step = (stops.indexOf(selected) + delta + stops.length) % stops.length;
-    navigate(stops[step]);
+    const step = (route.indexOf(selected) + delta + stops.length) % stops.length;
+    navigate(route[step]);
   });
 }
 document.querySelector('.back').addEventListener('click', () => navigate(undefined, { restore: true }));
@@ -957,4 +967,37 @@ function followAnchor() {
   return true;
 }
 window.addEventListener('hashchange', followAnchor);
-if (!followAnchor()) startOpeningView();
+function recommend(profile) {
+  interest = profile;
+  route = tourOrder(stops, profile);
+  const button = document.querySelector('#visit-button');
+  button.toggleAttribute('data-focus', Boolean(profile));
+  button.title = profile ? profile.label + ' · Change interests or make a pass' : 'Your visit';
+  for (const b of exhibitButtons) {
+    const rank = profile?.picks.indexOf(b.dataset.exhibit) ?? -1;
+    if (rank < 0) delete b.dataset.pick;
+    else b.dataset.pick = String(rank + 1);
+  }
+  scene?.recommend(profile?.picks ?? []);
+}
+recommend(interest);
+function startRecommended(opener, keyboard = false) {
+  const url = new URL(location.href);
+  if (interest) url.searchParams.set('demo','story');
+  else url.searchParams.delete('demo');
+  url.searchParams.delete('wind');
+  history.replaceState(history.state, '', url);
+  navigate(interest?.picks[0], {opener, keyboard});
+}
+const welcome = mountWelcome((profile, keyboard) => {
+  recommend(profile);
+  startRecommended(document.querySelector('#visit-button'), keyboard);
+});
+if (!followAnchor()) {
+  if (interest && ['', '#workshop'].includes(location.hash)) {
+    startRecommended(indexButtons.get(route[0]));
+  } else {
+    startOpeningView();
+    welcome();
+  }
+}

@@ -25,6 +25,6 @@ def configure(directory, endpoint):
 
 if __name__ == '__main__':
     endpoint = os.environ.get('PORTFOLIO_ANALYTICS_ENDPOINT', '').strip()
-    if endpoint and configure(Path('_site'), endpoint) != 5:
-        raise SystemExit('Expected all five portfolio pages in _site.')
+    if endpoint and configure(Path('_site'), endpoint) != 7:
+        raise SystemExit('Expected all seven portfolio pages in _site.')
     print('Aggregate collector configured.' if endpoint else 'No production analytics endpoint configured.')

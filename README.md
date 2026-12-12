@@ -18,9 +18,17 @@ The three studies introduce the Pico 2 W, SafeSpool and UT Wind in turn. The fig
 
 Reviewers can filter the [project index](http://127.0.0.1:8491/projects.html#project-index), read six case studies and three shorter notes, open any station, or go directly to [experience](http://127.0.0.1:8491/about.html) and [contact](http://127.0.0.1:8491/contact.html). The portfolio uses Manrope for prose and titles, Newsreader italic for emphasis and DM Mono for measurements. The local italic face comes from @fontsource/newsreader 5.3.1. The cover palette continues into the chart, case studies and closing waveform. Edit the palettes in `assets/css/portfolio.css` and the interactions in `assets/js/portfolio.js`.
 
+## A visitor’s route through the workshop
+
+The first workshop visit offers a skippable greeting. The badge icon reopens it. Choosing an interest prioritizes three benches in the lighting, marker placement, tour and Projects links. A direct exhibit link still opens that exhibit. The two standalone studies are [Pico](https://minasoliman.ca/pico.html) and [UT Wind](https://minasoliman.ca/ut-wind.html). The Pico curve is an ideal model. The converter controls reuse archived LTspice samples and open the selected case in 3D.
+
+To prepare an internship application link, run `node tools/application-link.mjs path/to/posting.txt` locally. Preview the suggested link or use `node tools/application-link.mjs --topic converter-startup` to select a specific topic. Use `--help` for the available topics. The URL contains only the subject and a curated demonstration. Similar postings can use the same link.
+
+A visitor can enter a first name and choose **Badge only** to remember a 3D pass in this tab. The separate **Sign Mina’s visitor book** action sends the first name with a one-time entry ID. Reset clears the local pass. See [the owner guide](docs/analytics.md) for access to signed entries and aggregate counts.
+
 ## Local preview
 
-Run `python tools/preview.py` from the repository and open [the cover](http://127.0.0.1:8491/). No package installation or bundler is required. The public files are the five pages, 404.html, `assets/`, robots.txt, sitemap.xml and .nojekyll. The Pages workflow publishes from main.
+Run `python tools/preview.py` from the repository and open [the cover](http://127.0.0.1:8491/). No package installation or bundler is required. The public files are the seven pages, 404.html, `assets/`, robots.txt, sitemap.xml and .nojekyll. The Pages workflow publishes from main.
 
 Open [Signal](http://127.0.0.1:8491/#home), [Flux](http://127.0.0.1:8491/?cover=flux#home) or [Rotor](http://127.0.0.1:8491/?cover=bloom#home) directly. The arrows cycle through all three.
 
@@ -42,7 +50,7 @@ To check the interaction, click the beacon, choose **Use battery** and check tha
 
 ## Page motion
 
-The five pages opt into same-origin view transitions before the blocking scripts. The skyline and the next page crossfade over half a second while the navigation stays in place. A shorter entrance plays when a transition is unavailable. Motion preferences apply to both paths.
+The seven pages opt into same-origin view transitions before the blocking scripts. The skyline and the next page crossfade over half a second while the navigation stays in place. A shorter entrance plays when a transition is unavailable. Motion preferences apply to both paths.
 
 ## Quick verification
 
@@ -56,13 +64,16 @@ Drag the cover sculpture, cycle through the three scenes and pause motion. Resum
 4. At UT Wind choose 20 V and K2 load check. Switch to 68 V at the same timestamp. The load should change from connected to isolated. These are archived LTspice runs.
 5. Click Résumé in the top navigation and check for one PDF download and a centred preview on the same page. Only clicking the frame inside the workshop should move the camera. Test the window view and return to the benches.
 6. With the main GLB unavailable, use the stills and exhibit controls. Restore the model and choose Retry live 3D.
-7. In Selected work, move the time slider from 0 to 5.380 seconds. Check 63.2% at 1.076 seconds and 99.3% at the end. Switch to Prototype, then advance the Aries gallery.
+7. In Selected work, select Charge curve and move the time slider from 0 to 5.380 seconds. Check 63.2% at 1.076 seconds and 99.3% at the end. Switch to Prototype, then advance the Aries gallery.
 8. Follow Project index and check the Power, Hardware and Software counts of 4, 3 and 2. While Software is active, follow #utwind-evidence and verify that it reveals the converter note. Open its 3D station, then return to the note.
 9. Check the alternate palettes with `?cover=flux#about` and `?cover=bloom#contact` at desktop and phone widths.
+
+10. In a fresh tab, choose recruiting and power. Confirm the first bench opens at the 20 V load check. Open the converter study, choose 68 V and follow the bench link. K2 should stay open. Change interests, verify the tour and check Skip in another fresh tab.
+11. Make a local pass with a sample name, tilt with the arrow keys, reopen it and reset. In the loopback preview the separate signature action returns a simulated receipt and saves nothing.
 
 ## Editing
 
 - The cover is in `index.html`. Workbench, Projects, About and Contact each have their own HTML file. Legacy home page anchors route to the matching document in `assets/js/site.js`. The Rotor link retains the old `cover=bloom` parameter. The nine stops and navigation are in `assets/js/quality-workshop.js` and the room renderer is in `quality-scene.js`. The original Blender authoring files stay in the separate studio.
 - The workshop models and earlier Kinetic Study GLB are under `assets/models/`. Portrait and landscape fallbacks are under `assets/img/`. Three.js and fonts are served locally.
-- Use `#bench-utwind` to open an exhibit or `#project-aries` to open a case study. The original project dialogs and role-specific suggestions use `assets/js/workshop.js` and `projects.js`. For example, `?focus=power#projects` shows the power recommendations.
+- Use `#bench-utwind` to open an exhibit or `#project-aries` to open a case study. Legacy project dialogs use `assets/js/workshop.js` and `projects.js`. Interest choices and application topics are in `assets/js/visitor-profiles.js`. For example, `?focus=power#projects` shows the power recommendations.
 - Update the PDF in `assets/documents/` and the matching image `assets/img/workshop-resume-preview.png` together. The same image appears on the wall and in the preview.

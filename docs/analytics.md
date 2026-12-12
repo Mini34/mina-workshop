@@ -1,6 +1,14 @@
 # Portfolio analytics
 
-Each page loads `assets/js/analytics.js`. With an active collector, it sends a short event name and an optional allowlisted category. Requests omit credentials and referrers. The collector stores only a UTC day, event name, category and count. The site sets no analytics cookies and sends no visitor ID, full URL, query string or form data. Do Not Track and Global Privacy Control turn collection off.
+Each page loads `assets/js/analytics.js`. With an active collector, it sends a short event name and an optional allowlisted category. Requests omit credentials and referrers. The analytics collector stores only a UTC day, event name, category and count. Analytics sets no cookies and sends no visitor ID, full URL, query string or form data. Do Not Track and Global Privacy Control turn collection off.
+
+## Private visitor book
+
+Sign in to Supabase, select **Mina Portfolio** and open Table Editor. Only administrators can view [visitor_book](https://supabase.com/dashboard/project/amugjqxovsskufqtztml/editor/17658). Sort `signed_at` descending for the latest signatures. A signature contains a self-reported first name, a signing timestamp and a random entry ID for retry handling. It has no email, interest, analytics reference or persistent visitor identifier. Reset on the site clears a local badge only. To remove a signature, delete the corresponding row in the editor.
+
+The [portfolio_counts](https://supabase.com/dashboard/project/amugjqxovsskufqtztml/editor/17668) table contains separate daily totals. Public visitors have no read access to either table. These are raw event counts, including repeated visits. Hosting providers may keep ordinary request logs.
+
+The signed-in owner can manage the deployed `workshop` edge function in the Supabase dashboard. Its two POST routes are `/sign` and `/collect`. Its source and initial SQL are in `tools/collector/`, excluded from the public site. The function verifies the project’s publishable key and site origin and uses the server secret internally. Only a publishable key belongs in `assets/js/collector.js`. Signing is limited to 20 entries per minute across the site. Website deployments do not change the function or database.
 
 ## Local preview
 
@@ -8,15 +16,15 @@ Run `python tools/preview.py` and open [the private preview report](http://127.0
 
 The loopback preview serves the report and accepts events at `/collect`. Use `--port 8500` for another port and `--db PATH` for an isolated test database. The default file is `~/.mina-workshop/analytics.sqlite3`. The report and database are excluded from the public build.
 
-## Hosting
+## Alternative aggregate hosting
 
-GitHub Pages serves the static files. To activate public analytics, run the included collector with persistent storage on a private host. For example, this command accepts events from the portfolio’s canonical origin.
+GitHub Pages serves the static files. The canonical website uses the Supabase function by default. To override aggregate reporting only, run the included collector with persistent storage on a private host. For example, this command accepts events from the portfolio’s canonical origin.
 
 ```sh
 python tools/analytics.py --serve --host 127.0.0.1 --port 8492 --origin https://minasoliman.ca --db /private/path/analytics.sqlite3
 ```
 
-Point a rate-limited HTTPS reverse proxy at the loopback service. Expose only POST and OPTIONS at `/collect`. Disable request logging there. Set the repository variable `PORTFOLIO_ANALYTICS_ENDPOINT` to the complete public HTTPS collection URL ending in `/collect`. The Pages workflow injects the URL into the five public pages during deployment. Without that setting, the public build sends no analytics.
+Point a rate-limited HTTPS reverse proxy at the loopback service. Expose only POST and OPTIONS at `/collect`. Disable request logging there. Set the repository variable `PORTFOLIO_ANALYTICS_ENDPOINT` to the complete public HTTPS collection URL ending in `/collect`. The Pages workflow injects the URL into the seven public pages during deployment. Without that setting, only the canonical production origin uses the default collector.
 
 Run `python tools/analytics.py --report --db /private/path/analytics.sqlite3` on the collector host to read aggregate JSON. Optional `--since` and `--until` arguments use YYYY-MM-DD. For a visual report, pass a private copy of the aggregate database to the local preview with `--db`.
 

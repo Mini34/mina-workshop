@@ -37,7 +37,7 @@ class Preview(SimpleHTTPRequestHandler):
             self.end_headers()
             return BytesIO(page)
         target = Path(self.translate_path(self.path)).resolve()
-        public = {'index.html', '404.html', 'sitemap.xml', 'robots.txt', 'workbench.html', 'projects.html', 'about.html', 'contact.html'}
+        public = {'index.html', '404.html', 'sitemap.xml', 'robots.txt', 'workbench.html', 'projects.html', 'about.html', 'contact.html','pico.html','ut-wind.html'}
         if target != ROOT and not target.is_relative_to(ROOT / 'assets'):
             if target.parent != ROOT or target.name not in public:
                 return self.send_error(404)
@@ -57,7 +57,7 @@ class Preview(SimpleHTTPRequestHandler):
                               and parsed.port == self.server.server_port and not parsed.path and not parsed.query and not parsed.fragment)
         except ValueError:
             allowed_origin = False
-        if self.path != '/collect' or not allowed_origin:
+        if self.path not in ('/collect','/sign') or not allowed_origin:
             return self.send_error(403)
         if self.headers.get('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
             return self.send_error(415)
@@ -71,6 +71,13 @@ class Preview(SimpleHTTPRequestHandler):
             event = json.loads(self.rfile.read(length))
         except (json.JSONDecodeError, UnicodeDecodeError):
             return self.send_error(400)
+        if self.path == '/sign':
+            # A local preview exercises the flow without writing personal details anywhere.
+            if not isinstance(event, dict) or set(event) != {'first_name', 'entry_id'}:
+                return self.send_error(400)
+            self.send_response(204)
+            self.end_headers()
+            return
         if not accept_event(event, self.server.analytics_db):
             return self.send_error(400)
         self.send_response(204)
