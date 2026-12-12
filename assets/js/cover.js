@@ -1,3 +1,4 @@
+import { coverMotion } from './cover-motion.js';
 import { stories, composition, duration } from './cover-story.js';
 import * as T from '../vendor/three.module.min.js';
 import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
@@ -71,6 +72,7 @@ function setup() {
   const scene=new T.Scene();
   const camera=new T.PerspectiveCamera(31,1,.1,80);
   const bg=field();
+  const drive=coverMotion();
   scene.add(bg.mesh);
   const key=new T.DirectionalLight(0xfff9f5,2.35);
   const fill=new T.HemisphereLight(0xeef6ff,0xffebe2,1.12);
@@ -119,13 +121,16 @@ function setup() {
     renderer.setDrawingBufferSize(w,h,density);
     camera.aspect=w/h;
     previousProgress=undefined;
+    drive.reset();
     camera.updateProjectionMatrix();
     request();
   }
   function draw(now) {
     frame=0;
     if (stopped || !visible || document.hidden || resume.open || !h) return;
-    if (playing && !drag && now-last<1000/48) {request();return;}
+    // Allow a full 60 Hz while the visitor spins an assembly.
+    const interval=drive.state.boost>.015 ? 1000/60-1 : 1000/48;
+    if (playing && !drag && now-last<interval) {request();return;}
     const dt=Math.min(.065,(now-last)/1000);
     last=now;
     if(playing) time+=dt;
@@ -139,6 +144,7 @@ function setup() {
       if(next>=1) cancelTour();
     }
     const fraction=playing && depth>0 ? T.MathUtils.clamp(-cover.getBoundingClientRect().top/depth,0,1) : 0;
+    const response=drive.advance(fraction,depth/h,playing ? dt : 0);
     setTourLabel(fraction);
     const {title:visibility,travel,side,framed,project,result,finish,zoom}=composition(fraction);
     const narrow=small.matches || w/h<1.06;
@@ -170,11 +176,13 @@ function setup() {
     key.position.set(-4+cursor.x*3,5-cursor.y,3);
     // Once the workshop fills the frame we can suspend the GPU entirely.
     if (finish>=1 && cover.hasAttribute('data-live')) {
+      // Keep the end position as the starting point for a reverse scroll.
+      drive.reset(fraction);
       if (tour) request();
       return;
     }
     bg.update(w,h,time,cursor,index,travel);
-    active.update(time,cursor,travel,spin);
+    active.update(time,cursor,travel,spin,response);
     const intro=playing ? 1-T.MathUtils.smoothstep(now-entrance,0,640) : 0;
     active.root.scale.setScalar(1-.18*intro);
     active.root.rotation.y-=.48*intro;
@@ -209,12 +217,14 @@ function setup() {
     picker.querySelector('.scene-name').textContent=mode.name;
     entrance=performance.now();
     angle=spin=0;
+    drive.reset();
     request();
   }
   function motion(enabled) {
     cancelTour();
     playing=enabled;
     previousProgress=undefined;
+    drive.reset();
     target.set(0,0);
     pause.title=playing?'Pause motion':'Play motion';
     pause.setAttribute('aria-label',pause.title);
@@ -258,8 +268,8 @@ function setup() {
   new ResizeObserver(resize).observe(stage);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;request();}).observe(stage);
   window.addEventListener('scroll',request,{passive:true});
-  document.addEventListener('visibilitychange',()=>{cancelTour();request();});
-  resume.addEventListener('close', request);
+  document.addEventListener('visibilitychange',()=>{cancelTour();drive.reset();request();});
+  resume.addEventListener('close',()=>{drive.reset();request();});
   canvas.addEventListener('webglcontextlost',fallback,{once:true});
   motion(playing);
   resize();

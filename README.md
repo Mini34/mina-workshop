@@ -6,6 +6,8 @@ The front page introduces Mina through three interactive studies of form and mot
 - **SafeSpool** winds an orange cable across a receiving reel above ceramic tiles inspired by [Sodium](https://joyful-84thiv6s.peachworlds.com/).
 - **Rotor** uses a silver impeller with swept blades, an indigo hub and an exploded view. The pale palette and type pairing were inspired by [Nova](https://nova.peachworlds.com/).
 
+Scroll gently, flick, then stop while a project title is on screen. The turbine spins up and coasts, SafeSpool winds or rewinds with the scroll direction, and a pulse travels along the Pico trace. The 1.076 s sample stays fixed during the readout. The scroll response in `assets/js/cover-motion.js` runs independently of the camera.
+
 The three studies introduce the Pico 2 W, SafeSpool and UT Wind in turn. The figures describe Mina’s projects. The objects are original illustrations. The Three.js geometry and shaders are in `assets/js/cover-scenes.js`. The timing and copy are in `assets/js/cover-story.js`. The camera, motion preferences and scene switching are in `assets/js/cover.js`. If WebGL is unavailable, the corresponding 1200 px still replaces the live model. Add `still=1` to the query to check this view.
 
 [Leo Xu](https://leobuilds.ca/) and [Krishneet Singh](https://www.krishneet.com/) informed the workshop camera close-ups and hover outlines. The oak and steel room, exhibits, project photos and copy come from Mina’s portfolio and studio.

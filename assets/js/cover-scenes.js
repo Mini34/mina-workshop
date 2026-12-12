@@ -98,7 +98,7 @@ function plotY(u) {
   return 515-350*chargeFraction(5*tauSeconds*u);
 }
 
-function displayFace() {
+function displayFace(scan) {
   if (typeof document==='undefined') return enamel(0x051543);
   const screen=document.createElement('canvas');
   screen.width=768;
@@ -146,13 +146,25 @@ function displayFace() {
   const map=new T.CanvasTexture(screen);
   map.colorSpace=T.SRGBColorSpace;
   map.anisotropy=4;
-  return new T.MeshBasicMaterial({map});
+  // Lift a narrow band of the baked trace without redrawing its texture.
+  const glassFace=new T.MeshBasicMaterial({map});
+  glassFace.onBeforeCompile=program=>{
+    program.uniforms.scan=scan;
+    program.fragmentShader='uniform vec2 scan;\n'+program.fragmentShader.replace(
+      '#include <map_fragment>', `#include <map_fragment>
+      vec2 plot=(vMapUv*vec2(768.,576.)-vec2(54.,61.))/vec2(660.,350.);
+      float windowY=smoothstep(0.,.04,plot.y)*(1.-smoothstep(1.,1.04,plot.y));
+      float dx=abs(plot.x-scan.x);
+      float beam=.58*exp(-dx*230.)+.19*exp(-dx*21.);
+      diffuseColor.rgb+=vec3(.12,.9,1.3)*windowY*beam*scan.y;`);
+  };
+  return glassFace;
 }
 
 // The same deep-blue edge lighting on the plates and the two carrier boards.
-function cobalt() {
+function cobalt(scan) {
   const shader = new T.ShaderMaterial({
-    uniforms:{cursor:{value:new T.Vector2()}},
+    uniforms:{cursor:{value:new T.Vector2()},scan},
     vertexShader:`
       varying vec3 P,N,V,F;
       void main(){
@@ -163,6 +175,7 @@ function cobalt() {
     fragmentShader:`
       varying vec3 P,N,V,F;
       uniform vec2 cursor;
+      uniform vec2 scan;
       void main(){
         vec3 n=normalize(N), view=normalize(V), r=reflect(-view,n);
         float rim=pow(1.-max(dot(n,view),0.),3.);
@@ -181,6 +194,8 @@ function cobalt() {
         float edge=1.-pow(max(max(abs(F.x),abs(F.y)),abs(F.z)),8.);
         float spec=pow(abs(dot(r,normalize(vec3(.24+cursor.x*.18,.84,.52)))),12.);
         color+=vec3(.49,.73,1.)*(rim*.39+spec*.6+edge*(.058+.58*spec+.32*max(n.y,0.)));
+        float band=exp(-abs(P.x-1.42*(scan.x-.5))*6.);
+        color+=vec3(.045,.31,.62)*band*scan.y*(.38+.62*lamp);
         gl_FragColor=vec4(color,1.);
       }`
   });
@@ -199,7 +214,8 @@ export function signal() {
   const [base,controller,sensor,display]=plates;
   base.name='USB base';
   display.name='Pico display';
-  const blue=cobalt(), nickel=metal(0xc7dcff,.67,.21), gold=metal(0xffca73,.6);
+  const scan={value:new T.Vector2()};
+  const blue=cobalt(scan), nickel=metal(0xc7dcff,.67,.21), gold=metal(0xffca73,.6);
   const midnight=metal(0x061440,.18), chip=metal(0x102351,.28);
   const cold=enamel(0x69dfff), shadow=enamel(0x010926);
   const corners=(y,d=.922)=>[-d,d].flatMap(x=>[-d,d].map(z=>[x,y,z]));
@@ -248,7 +264,7 @@ export function signal() {
   // OLED bezel, retaining screws, pins and a live marker on the charge curve.
   part(display,billet(1.804,.069,1.457,.032),nickel,0,.13,0);
   part(display,billet(1.78,.078,1.433,.035),midnight,0,.144,0);
-  const face=part(display,new T.PlaneGeometry(1.64,1.23),displayFace(),0,.184,0);
+  const face=part(display,new T.PlaneGeometry(1.64,1.23),displayFace(scan),0,.184,0);
   face.rotation.x=-Math.PI/2;
   repeat(display,bolt,nickel,corners(.117));
   repeat(display,new T.BoxGeometry(.06,.006,.013),midnight,corners(.129));
@@ -261,7 +277,7 @@ export function signal() {
   sample.name='RC sample';
   const reticle=surface(new T.TorusGeometry(.079,.008,8,48),cold,display);
   reticle.rotation.x=-Math.PI/2;
-  return {root,update(time,{x,y},s,spin) {
+  return {root,update(time,{x,y},s,spin,motion) {
     blue.uniforms.cursor.value.set(x,y);
     const open=T.MathUtils.smoothstep(s,0,.31);
     const readout=T.MathUtils.smoothstep(s,.37,.67);
@@ -273,7 +289,10 @@ export function signal() {
       layer.position.y=(i-1.5)*(.423+.344*gap);
       layer.rotation.y=(i-1.5)*.245*gap;
     });
-    const u=T.MathUtils.lerp(.43+.38*Math.sin(time*1.46),.2,readout);
+    const sweep=.43+.38*Math.sin(motion?.sweep ?? time*1.46);
+    scan.value.set(sweep,motion?.boost ?? 0);
+    // The sweep can continue behind the fixed one-tau measurement.
+    const u=T.MathUtils.lerp(sweep,.2,readout);
     sample.position.set((54+660*u-384)*1.64/768,.198,(plotY(u)-288)*1.23/576);
     reticle.position.copy(sample.position);
     reticle.scale.setScalar(1+.12*Math.sin(4*time));
@@ -415,10 +434,11 @@ function takeUp() {
     new T.Vector3(radius,-1.39,.025),new T.Vector3(radius,-1.05,.003),
     new T.Vector3(radius,-.49,.01),new T.Vector3(radius,0,0));
   surface(new T.TubeGeometry(lead,16,.05,sides),cable,carriage);
-  return {assembly,update(t,x,y,s,spin){
+  return {assembly,update(t,x,y,s,spin,motion){
     const inspect=T.MathUtils.smoothstep(s,.015,.32);
     const feed=T.MathUtils.smoothstep(s,.32,.68);
-    const turns=5.2+.55*Math.sin(t*.38)+.85*inspect+4.85*feed;
+    const winding=motion?.reelTurns ?? (.85*inspect+4.85*feed);
+    const turns=5.2+.15*Math.sin(t*.38)+winding;
     const z=(turns-maxTurns/2)*pitch;
     helix.geometry.setDrawRange(0,Math.round(turns*segments)*6*sides);
     helix.position.z=carriage.position.z=z;
@@ -449,9 +469,9 @@ export function flux() {
     program.fragmentShader='varying vec3 tilePosition;\n'+program.fragmentShader.replace(
       '#include <opaque_fragment>', 'outgoingLight *= 1.-.38*exp(-.64*dot(tilePosition.xz,tilePosition.xz));\n#include <opaque_fragment>');
   };
-  return {root,update(t,{x,y},s,spin){
+  return {root,update(t,{x,y},s,spin,motion){
     root.rotation.set(.11+y*.04,.035*x,0);
-    reel.update(t,x,y,s,spin);
+    reel.update(t,x,y,s,spin,motion);
     let k=0;
     for(let i=-12;i<12;i++) for(let j=0;j<15;j++) {
       const d=Math.abs(i+.5);
@@ -484,6 +504,7 @@ function sweptBlade() {
 export function bloom() {
   const root=new T.Group(), wheel=new T.Group(), housing=new T.Group(), hub=new T.Group();
   root.add(wheel,housing,hub);
+  wheel.name='Turbine rotor';
   const silver=new T.MeshStandardMaterial({color:0xe1ebf9,metalness:.8,roughness:.24});
   const blue=new T.MeshStandardMaterial({color:0x185bef,metalness:.42,roughness:.2});
   const dark=new T.MeshStandardMaterial({color:0x102450,metalness:.63,roughness:.26});
@@ -557,6 +578,8 @@ export function bloom() {
   cylinder(hub,silver,.371,.066,.219);
   ring(hub,white,.353,.018,.245);
   ring(hub,dark,.30,.034,.256);
+  // A short index mark makes the rotating hub readable against identical blades.
+  part(hub, new T.TorusGeometry(.30,.035,12,16,.38), white,0,0,.257);
   const cap=surface(new T.SphereGeometry(.29,64,32),blue,hub);
   cap.position.z=.252;
   cap.scale.z=.54;
@@ -564,11 +587,11 @@ export function bloom() {
   cylinder(hub,silver,.088,.029,.411);
   cylinder(hub,dark,.057,.03,.417);
   const shaft=cylinder(root,silver,.144,.92,-.28);
-  return {root,update(t,{x,y},s,spin) {
+  return {root,update(t,{x,y},s,spin,motion) {
     const open=T.MathUtils.smoothstep(s,.06,.78);
     root.rotation.set(-.24+.12*Math.sin(t*.52)+y*.23+.35*s,
       -.4+x*.35+spin-.66*Math.sin(s*3.75),.14+.04*Math.sin(.4*t));
-    wheel.rotation.z=-t*.42-4.4*s;
+    hub.rotation.z=wheel.rotation.z=-(motion?.rotor ?? t*.42+4.4*s);
     bezel.rotation.z=t*.055+.8*s;
     bezel.position.z=.77*open;
     housing.position.z=-1.04*open;
