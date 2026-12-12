@@ -14,7 +14,7 @@ The three studies introduce the Pico 2 W, SafeSpool and UT Wind in turn. The fig
 
 ## Portfolio
 
-[Selected work](http://127.0.0.1:8491/projects.html) introduces the Pico instrument and Aries through a model, a prototype photo and a five-image gallery. The charge plot uses the ideal response 1 - exp(-t/tau) with tau = 1.076 s from the documented range. It illustrates the response without presenting the samples as recorded data.
+[Selected work](http://127.0.0.1:8491/projects.html) features the Pico instrument, the UT Wind converter study and Aries. Expand the first three index entries for field photos. The [UTWind competition archive](https://www.utwind.com/en/competition) supplied both turbine photos. They show the team’s 2025 and 2026 builds. Mina’s converter study uses archived LTspice traces. The charge plot uses the ideal response 1 - exp(-t/tau) with tau = 1.076 s from the documented range. It illustrates the response without presenting the samples as recorded data.
 
 Reviewers can filter the [project index](http://127.0.0.1:8491/projects.html#project-index), read six case studies and three shorter notes, open any station, or go directly to [experience](http://127.0.0.1:8491/about.html) and [contact](http://127.0.0.1:8491/contact.html). The portfolio uses Manrope for prose and titles, Newsreader italic for emphasis and DM Mono for measurements. The local italic face comes from @fontsource/newsreader 5.3.1. The cover palette continues into the chart, case studies and closing waveform. Edit the palettes in `assets/css/portfolio.css` and the interactions in `assets/js/portfolio.js`.
 
@@ -65,7 +65,7 @@ Drag the cover sculpture, cycle through the three scenes and pause motion. Resum
 5. Click Résumé in the top navigation and check for one PDF download and a centred preview on the same page. Only clicking the frame inside the workshop should move the camera. Test the window view and return to the benches.
 6. With the main GLB unavailable, use the stills and exhibit controls. Restore the model and choose Retry live 3D.
 7. In Selected work, select Charge curve and move the time slider from 0 to 5.380 seconds. Check 63.2% at 1.076 seconds and 99.3% at the end. Switch to Prototype, then advance the Aries gallery.
-8. Follow Project index and check the Power, Hardware and Software counts of 4, 3 and 2. While Software is active, follow #utwind-evidence and verify that it reveals the converter note. Open its 3D station, then return to the note.
+8. Expand Pico, Aries and UT Wind in the project index. Enlarge a photo, zoom in and pan to read the component labels. Fit the photo, use the arrow keys to compare the paired images and press Escape to return to the same entry. Check the Power, Hardware and Software counts of 4, 3 and 2. While Software is active, follow #utwind-evidence and verify that it reveals the converter note. Open its 3D station, then return to the note.
 9. Check the alternate palettes with `?cover=flux#about` and `?cover=bloom#contact` at desktop and phone widths.
 
 10. In a fresh tab, choose recruiting and power. Confirm the first bench opens at the 20 V load check. Open the converter study, choose 68 V and follow the bench link. K2 should stay open. Change interests, verify the tour and check Skip in another fresh tab.

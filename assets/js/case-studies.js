@@ -1,3 +1,4 @@
+import './photo-viewer.js';
 import { chargeFraction, tauSeconds } from './pico-model.js';
 import { converterCases } from './quality-ut-wind-data.js';
 import { windSample, windPhases } from './quality-ut-wind-study.js';

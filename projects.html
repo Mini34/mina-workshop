@@ -16,7 +16,7 @@
   <meta property="og:title" content="Projects · Mina Soliman">
   <meta property="og:description" content="Explore my Pico 2 W bench tool, the Aries competition robot and seven more engineering projects.">
   <meta property="og:url" content="https://minasoliman.ca/projects.html">
-  <meta property="og:image" content="https://minasoliman.ca/assets/img/cover-pico.webp">
+  <meta property="og:image" content="https://minasoliman.ca/assets/img/pico-2w-physical-annotated.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="assets/css/cases.css">
   <link rel="stylesheet" href="assets/css/experience.css">
@@ -155,8 +155,11 @@
             <details name="work-note">
               <summary><span class="entry-no">01</span><span class="entry-title">Pico 2 W Bench Tool</span><span class="entry-field">Instrumentation</span><span class="entry-toggle" aria-hidden="true"></span></summary>
               <div class="entry-content">
-                <img src="assets/img/quality-workshop-pico.webp" alt="Workshop model for Pico 2 W Bench Tool" loading="lazy">
-                <div><p>A five-mode bench instrument for power measurements, RC transients and component tests.</p>
+                <figure class="build-photos">
+                  <img src="assets/img/pico-2w-physical-annotated.webp" alt="My Pico 2 W breadboard prototype with the current sensor, OLED and test components labelled" width="2048" height="1152" loading="lazy">
+                  <figcaption>Bench prototype · Pico 2 W and INA219 current sensor</figcaption>
+                </figure>
+                <div><p>I built a five-mode instrument to measure voltage, current and RC transients. On the breadboard, I measured time constants from 1.076 to 1.079 seconds.</p>
                   <div class="folio-actions"><a href="pico.html">View case study <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-pico" aria-label="Explore Pico 2 W Bench Tool in the workshop">Open in 3D <span aria-hidden="true">↗</span></a></div>
                 </div>
               </div>
@@ -166,8 +169,14 @@
             <details name="work-note">
               <summary><span class="entry-no">02</span><span class="entry-title">Aries</span><span class="entry-field">Competition robotics</span><span class="entry-toggle" aria-hidden="true"></span></summary>
               <div class="entry-content">
-                <img src="assets/img/quality-workshop-aries.webp" alt="Workshop model for Aries" loading="lazy">
-                <div><p>Our FTC robot used flexible rollers to collect and carry up to three game balls.</p>
+                <figure class="build-photos">
+                  <div class="photo-pair">
+                    <img src="assets/img/aries/chassis.jpg" alt="Waterjet-cut aluminum chassis plates for Aries before assembly" width="548" height="731" loading="lazy">
+                    <img src="assets/img/aries/aries-front.jpg" alt="Aries at competition with rubber bands stretched across the green intake rollers" width="1200" height="1600" loading="lazy">
+                  </div>
+                  <figcaption>Aries · From waterjet-cut chassis plates to competition</figcaption>
+                </figure>
+                <div><p>Our FTC robot carried up to three game balls. We widened the intake wheels and thinned the spokes so the rollers could flex around each ball.</p>
                   <div class="folio-actions"><a href="#project-aries">See the build <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-aries" aria-label="Explore Aries in the workshop">Open in 3D <span aria-hidden="true">↗</span></a></div>
                 </div>
               </div>
@@ -177,8 +186,14 @@
             <details id="utwind-evidence" name="work-note">
               <summary><span class="entry-no">03</span><span class="entry-title">UT Wind Converter</span><span class="entry-field">Power electronics</span><span class="entry-toggle" aria-hidden="true"></span></summary>
               <div class="entry-content">
-                <img src="assets/img/quality-ut-wind.webp" alt="Workshop model for UT Wind Converter" loading="lazy">
-                <div><p>I studied when to bypass the precharge resistor and connect the load. At 20 V input, the output reaches the 60 V target. At 68 V it stays above the qualification band and the load remains isolated. The bench replays archived LTspice traces on a representative model.</p>
+                <figure class="build-photos">
+                  <div class="photo-pair">
+                    <img src="assets/img/utwind-2025.webp" alt="UT Wind’s 2025 vertical-axis turbine with red-tipped blades in the wind tunnel" width="1080" height="1455" loading="lazy">
+                    <img src="assets/img/utwind-2026.webp" alt="UT Wind’s 2026 turbine with three tiers of support arms on the test platform" width="683" height="911" loading="lazy">
+                  </div>
+                  <figcaption>2025 and 2026 turbines · <a href="https://www.utwind.com/en/competition" rel="noreferrer">Photos by UTWind ↗</a></figcaption>
+                </figure>
+                <div><p>I used LTspice to check when the converter could bypass the precharge resistor and connect the load. At 20 V input, the output reached the 60 V target. At 68 V, the output stayed too high and the load remained disconnected.</p>
                   <div class="folio-actions"><a href="ut-wind.html">View case study <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-utwind" aria-label="Explore UT Wind Converter in the workshop">Open in 3D <span aria-hidden="true">↗</span></a></div>
                 </div>
               </div>
@@ -277,12 +292,6 @@
       <h2 id="panel-title"></h2>
       <p id="panel-summary" class="panel-summary"></p>
       <div class="project-body" id="panel-body"></div>
-    </div>
-  </dialog>
-  <dialog class="photo-dialog" id="photo-dialog" aria-labelledby="photo-caption">
-    <div class="photo-wrap">
-      <form method="dialog"><button class="dialog-close" type="submit" aria-label="Close enlarged image" autofocus>Close</button></form>
-      <figure><img id="large-photo" alt=""><figcaption id="photo-caption"></figcaption></figure>
     </div>
   </dialog>
 </body>

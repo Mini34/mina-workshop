@@ -5,7 +5,7 @@
   <style>@view-transition { navigation: auto; }</style><script src="assets/js/site.js"></script>
   <meta name="theme-color" content="#04050a"><meta name="description" content="An archived LTspice study of the UT Wind converter cold-start sequence at 20, 65 and 68 volts.">
   <title>UT Wind Converter · Mina Soliman</title>
-  <meta name="referrer" content="strict-origin-when-cross-origin"><link rel="canonical" href="https://minasoliman.ca/ut-wind.html"><meta property="og:type" content="article"><meta property="og:title" content="UT Wind Converter · Mina Soliman"><meta property="og:description" content="An archived LTspice study of the UT Wind converter cold-start sequence at 20, 65 and 68 volts."><meta property="og:url" content="https://minasoliman.ca/ut-wind.html"><meta property="og:image" content="https://minasoliman.ca/assets/img/quality-ut-wind.webp"><meta name="twitter:card" content="summary_large_image">
+  <meta name="referrer" content="strict-origin-when-cross-origin"><link rel="canonical" href="https://minasoliman.ca/ut-wind.html"><meta property="og:type" content="article"><meta property="og:title" content="UT Wind Converter · Mina Soliman"><meta property="og:description" content="An archived LTspice study of the UT Wind converter cold-start sequence at 20, 65 and 68 volts."><meta property="og:url" content="https://minasoliman.ca/ut-wind.html"><meta property="og:image" content="https://minasoliman.ca/assets/img/utwind-2026.webp"><meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="assets/css/workshop.css"><link rel="stylesheet" href="assets/css/experience.css"><link rel="stylesheet" href="assets/css/cover.css"><link rel="stylesheet" href="assets/css/portfolio.css"><link rel="stylesheet" href="assets/css/site.css"><link rel="stylesheet" href="assets/css/case-studies.css"><link rel="icon" type="image/svg+xml" href="assets/img/ms.svg">
 </head>
 <body data-page="ut-wind">
@@ -14,7 +14,13 @@
   <main id="main" class="portfolio case-study wind-case">
     <header class="case-hero case-section wind-hero">
       <div class="case-intro"><p class="folio-label"><span>02 / 02</span> &nbsp; Power electronics · Cold-start study</p><h1>UT Wind<br><em>Converter</em></h1><p class="case-deck">I simulated three converter startups. At 20 V the load connected in 9.27 ms. At 68 V it stayed isolated.</p><div class="case-facts"><div><span>My work</span><strong>LTspice startup study</strong></div><div><span>Key decision</span><strong>Check voltage before connecting</strong></div></div><div class="case-actions"><a class="case-button" data-wind-link href="workbench.html?demo=story&amp;wind=nominal#bench-utwind">Explore the 3D bench <span aria-hidden="true">↗</span></a><a class="case-text-link" href="projects.html#utwind-evidence">Back to project index</a></div></div>
-      <figure class="case-hero-figure wind-photo"><img src="assets/img/quality-ut-wind.webp" alt="UT Wind converter project exhibit in Mina’s engineering workshop" loading="eager"><figcaption>UT Wind project exhibit · the sequence below is from archived LTspice runs.</figcaption></figure>
+      <figure class="case-hero-figure build-photos">
+        <div class="photo-pair">
+          <img src="assets/img/utwind-2025.webp" alt="UT Wind’s 2025 vertical-axis turbine with red-tipped blades in the wind tunnel" width="1080" height="1455" loading="eager">
+          <img src="assets/img/utwind-2026.webp" alt="UT Wind’s 2026 turbine with three tiers of support arms on the test platform" width="683" height="911" loading="eager">
+        </div>
+        <figcaption>2025 and 2026 turbines · <a href="https://www.utwind.com/en/competition" rel="noreferrer">Photos by UTWind ↗</a></figcaption>
+      </figure>
       <div class="case-side-note"><span>THE CONTROL QUESTION</span><p>When does the simulated converter reach a safe point to connect its load?</p></div>
     </header>
     <section class="case-section wind-sequence" aria-labelledby="sequence-title"><div class="case-section-heading"><p class="folio-label">01 — Start-up logic</p><h2 id="sequence-title">Check the voltage.<br><em>Then connect the load.</em></h2><p>The soft-start path ramps output with K2 open. The controller checks the voltage before it closes the load contactor, separating the converter’s start-up transient from the load step.</p></div>

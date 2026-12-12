@@ -1,4 +1,4 @@
-.project-dialog, .photo-dialog {
+.project-dialog {
   --display: Newsreader, Georgia, serif;
   --mono: ui-monospace, monospace;
   --accent: var(--blue);
@@ -8,13 +8,12 @@
   overscroll-behavior: contain;
 }
 body:has(dialog[open]) { overflow: hidden; }
-.dialog-wrap .project-body, .photo-dialog figure { margin: 0; padding: 0; }
+.dialog-wrap .project-body { margin: 0; padding: 0; }
 .dialog-wrap figure { margin-inline: 0; }
 .dialog-wrap .project-body h3 { font-size: 1.75rem; }
 .dialog-wrap .project-body .demo p { color: var(--soft); }
-.photo-dialog img { display: block; }
-:is(.project-dialog,.photo-dialog) { color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: .85rem; }
-:is(.project-dialog,.photo-dialog)::backdrop { background: #0a1016c9; }
+.project-dialog { color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: .85rem; }
+.project-dialog::backdrop { background: #0a1016c9; }
 .project-dialog { width: min(49rem, calc(100% - 1.25rem)); max-height: min(calc(100dvh - 1.5rem), 61rem); margin: auto; padding: 0; }
 .dialog-wrap { padding: clamp(1rem, 4.7vw, 2.5rem); }
 .dialog-top { display: flex; justify-content: space-between; align-items: center; gap: .65rem; margin-bottom: .5rem; color: var(--accent); font: .875rem/1.5 var(--mono); }
@@ -33,11 +32,6 @@ body:has(dialog[open]) { overflow: hidden; }
 .project-actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; margin-top: 1.05rem; }
 .project-actions a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: 700; }
 .copy-project { min-height: 44px; padding: .35rem .65rem; border: 1px solid var(--line); border-radius: .3rem; background: transparent; color: var(--soft); }
-.photo-dialog { max-height: calc(100dvh - 1.25rem); width: fit-content; max-width: calc(100% - 1.25rem); padding: .65rem; }
-.photo-dialog form { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: flex-end; margin-bottom: .45rem; }
-.photo-dialog img { max-width: min(62rem, calc(100vw - 3rem)); max-height: calc(100dvh - 10rem); object-fit: contain; margin: auto; }
-.photo-dialog figcaption { max-width: 53rem; padding: .45rem .2rem .1rem; color: var(--soft); }
-
 .demo { padding: clamp(.75rem, 2.2vw, 1.3rem); margin-top: 1.2rem; border: 1px solid #638679; border-radius: .55rem; background: #111f21; color: #fff; --accent:#89e2c3; --soft:#e0eaeb; --pink:#ffbcb2; --line:#435856; color-scheme:dark; }
 .demo h3 { margin: 0 0 .45rem; }
 .demo input { accent-color: var(--accent); }

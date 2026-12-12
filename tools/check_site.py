@@ -67,11 +67,18 @@ assert {'selected-work', 'work-pico', 'work-aries', 'project-index',
 assert len(page.entries) == len(stops)
 assert page.filters == {'all', 'power', 'hardware', 'software'}
 assert {entry['area'] for entry in page.entries} == page.filters - {'all'}
+hardware_photos = {
+    'pico': ['assets/img/pico-2w-physical-annotated.webp'],
+    'aries': ['assets/img/aries/chassis.jpg', 'assets/img/aries/aries-front.jpg'],
+    'utwind': ['assets/img/utwind-2025.webp', 'assets/img/utwind-2026.webp'],
+}
 listed = set()
 for entry in page.entries:
     assert entry['images'], entry
     bench, = [ref.split('#bench-')[1] for ref in entry['routes'] if ref.startswith('workbench.html#bench-')]
     listed.add(bench)
+    if bench in hardware_photos:
+        assert entry['images'] == hardware_photos[bench], (bench, entry['images'])
     if bench in ('pico', 'utwind'):
         assert ('pico.html' if bench == 'pico' else 'ut-wind.html') in entry['routes'], bench
     elif bench in cases:
@@ -79,6 +86,8 @@ for entry in page.entries:
     else:
         assert bench + '-evidence' in page.ids, bench
 assert listed == set(stops)
+for bench, path in [('pico', 'pico.html'), ('utwind', 'ut-wind.html')]:
+    assert set(hardware_photos[bench]) <= set(pages[path].references), path
 assert cases <= listed
 routes = {path: doc.ids.copy() for path,doc in pages.items()}
 routes['projects.html'].update('project-' + key for key in cases)

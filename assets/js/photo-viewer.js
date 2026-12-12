@@ -1,0 +1,112 @@
+// One viewer for the project index, standalone studies and the project dialog.
+export const photoDialog = document.createElement('dialog');
+photoDialog.className = 'photo-dialog';
+photoDialog.id = 'photo-dialog';
+photoDialog.setAttribute('aria-labelledby', 'photo-caption');
+photoDialog.innerHTML = `
+  <form method="dialog">
+    <button type="button" class="dialog-close" aria-label="Previous image">←</button>
+    <button type="button" class="dialog-close" aria-label="Next image">→</button>
+    <button type="button" class="dialog-close" aria-controls="large-photo">Zoom in</button>
+    <button class="dialog-close" type="submit" aria-label="Close enlarged image" autofocus>Close</button>
+  </form>
+  <figure>
+    <div class="photo-pan" role="region" aria-label="Photo"><img id="large-photo" alt="" decoding="sync"></div>
+    <figcaption id="photo-caption" aria-live="polite"></figcaption>
+  </figure>`;
+document.body.append(photoDialog);
+
+const [previous, next, zoom] = photoDialog.querySelectorAll('button');
+const pan = photoDialog.querySelector('.photo-pan');
+const photo = photoDialog.querySelector('img');
+const caption = photoDialog.querySelector('figcaption');
+let gallery = [];
+let current = 0;
+let opener;
+
+function fitPhoto() {
+  zoom.textContent = 'Zoom in';
+  pan.removeAttribute('tabindex');
+  photo.style.removeProperty('width');
+  pan.scrollTo(0, 0);
+}
+
+zoom.addEventListener('click', () => {
+  if (photo.style.width) return fitPhoto();
+  const width = photo.clientWidth;
+  if (!width) return;
+  photo.style.width = Math.min(width * 3.5, Math.max(width * 1.5, photo.naturalWidth)) + 'px';
+  zoom.textContent = 'Fit photo';
+  pan.tabIndex = 0;
+  pan.focus({ preventScroll: true });
+  // Keep diagram labels at the upper left in view. Centre portrait subjects.
+  if (photo.naturalHeight > photo.naturalWidth) {
+    pan.scrollTo((pan.scrollWidth - pan.clientWidth) / 2, (pan.scrollHeight - pan.clientHeight) / 2);
+  }
+});
+
+function showPhoto(index) {
+  fitPhoto();
+  current = (index + gallery.length) % gallery.length;
+  const button = gallery[current];
+  const source = button.querySelector('img');
+  if (source.naturalWidth) {
+    photo.width = source.naturalWidth;
+    photo.height = source.naturalHeight;
+  } else {
+    photo.removeAttribute('width');
+    photo.removeAttribute('height');
+  }
+  photo.src = button.dataset.photo || source.currentSrc || source.src;
+  photo.alt = source.alt;
+  const detail = button.closest('.build-photos') ? source.alt : button.closest('figure').querySelector('figcaption').textContent;
+  const count = gallery.length > 1 ? `${current + 1} of ${gallery.length} · ` : '';
+  caption.textContent = count + detail;
+}
+
+export function bindPhotoGallery(container) {
+  const buttons = [...container.querySelectorAll('[data-photo]')];
+  buttons.forEach((button, index) => {
+    button.setAttribute('aria-label', 'Enlarge photo · ' + button.querySelector('img').alt);
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.addEventListener('click', () => {
+      opener = button;
+      gallery = buttons;
+      previous.hidden = next.hidden = gallery.length < 2;
+      showPhoto(index);
+      photoDialog.showModal();
+    });
+  });
+}
+
+// Leave the full images and their credits readable without JavaScript.
+for (const figure of document.querySelectorAll('.build-photos')) {
+  for (const image of figure.querySelectorAll('img')) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.photo = '';
+    image.replaceWith(button);
+    button.append(image);
+  }
+  bindPhotoGallery(figure);
+}
+
+previous.addEventListener('click', () => showPhoto(current - 1));
+next.addEventListener('click', () => showPhoto(current + 1));
+photoDialog.addEventListener('keydown', event => {
+  if (event.target === pan || gallery.length < 2 || !['ArrowRight', 'ArrowLeft'].includes(event.key)) return;
+  event.preventDefault();
+  showPhoto(current + (event.key === 'ArrowRight' ? 1 : -1));
+});
+photoDialog.addEventListener('click', event => {
+  if (event.target !== photoDialog) return;
+  const bounds = photoDialog.getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right ||
+      event.clientY < bounds.top || event.clientY > bounds.bottom) photoDialog.close();
+});
+photoDialog.addEventListener('close', () => {
+  photo.removeAttribute('src');
+  opener?.focus({ preventScroll: true });
+  gallery = [];
+  opener = null;
+});

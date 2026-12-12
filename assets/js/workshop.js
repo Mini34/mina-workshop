@@ -1,61 +1,16 @@
+import { bindPhotoGallery, photoDialog } from './photo-viewer.js';
 import { projects } from './projects.js';
 import { mountMicrogrid, mountWaveform } from './demos.js';
 
 const projectDialog = document.querySelector('#project-dialog');
-const photoDialog = document.querySelector('#photo-dialog');
 const panel = document.querySelector('#panel-body');
-const photo = document.querySelector('#large-photo');
-const photoCaption = document.querySelector('#photo-caption');
 let activeProject;
 let projectOpener;
-let photoOpener;
-let photoButtons = [];
 
 function projectFromHash(hash = location.hash) {
   const key = /^#project-([a-z]+)$/.exec(hash)?.[1];
   return key && Object.hasOwn(projects, key) ? key : null;
 }
-
-function showPhoto(index) {
-  const item = photoButtons[index];
-  if (!item) return;
-  const source = item.querySelector('img');
-  photo.src = item.dataset.photo;
-  photo.alt = source.alt;
-  photoCaption.textContent = `${index + 1} of ${photoButtons.length} · ${item.closest('figure').querySelector('figcaption').textContent}`;
-  photoDialog.dataset.photoIndex = index;
-  if (!photoDialog.open) {
-    photoOpener = item;
-    photoDialog.showModal();
-  }
-}
-
-function stepPhoto(direction) {
-  const index = Number(photoDialog.dataset.photoIndex);
-  showPhoto((index + direction + photoButtons.length) % photoButtons.length);
-}
-
-const photoToolbar = photoDialog.querySelector('form');
-const backPhoto = document.createElement('button');
-const nextPhoto = document.createElement('button');
-for (const [button, direction, name] of [[backPhoto, -1, 'Previous image'], [nextPhoto, 1, 'Next image']]) {
-  button.className = 'dialog-close';
-  button.type = 'button';
-  button.textContent = name;
-  button.addEventListener('click', () => stepPhoto(direction));
-}
-photoToolbar.prepend(backPhoto, nextPhoto);
-photoDialog.addEventListener('keydown', event => {
-  if (photoButtons.length < 2) return;
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-    event.preventDefault();
-    stepPhoto(event.key === 'ArrowRight' ? 1 : -1);
-  }
-});
-photoDialog.addEventListener('close', () => {
-  photo.removeAttribute('src');
-  photoOpener?.focus({ preventScroll: true });
-});
 
 function openProject(key, origin = null) {
   const item = projects[key];
@@ -66,12 +21,7 @@ function openProject(key, origin = null) {
   document.querySelector('#panel-title').textContent = item.title;
   document.querySelector('#panel-summary').textContent = item.summary;
   panel.innerHTML = item.html;
-  photoButtons = [...panel.querySelectorAll('[data-photo]')];
-  backPhoto.hidden = nextPhoto.hidden = photoButtons.length < 2;
-  for (const [index, button] of photoButtons.entries()) {
-    button.setAttribute('aria-label', `Enlarge photo: ${button.querySelector('img').alt}`);
-    button.addEventListener('click', () => showPhoto(index));
-  }
+  bindPhotoGallery(panel);
   if (key === 'microgrid') mountMicrogrid(panel.querySelector('#microgrid-demo'));
   if (key === 'quality') mountWaveform(panel.querySelector('#waveform-demo'));
   const copy = document.createElement('button');
@@ -145,13 +95,11 @@ projectDialog.addEventListener('close', () => {
   projectOpener?.focus({ preventScroll: true });
 });
 
-for (const dialog of [projectDialog, photoDialog]) {
-  dialog.addEventListener('click', event => {
-    if (event.target !== dialog) return;
-    const bounds = dialog.getBoundingClientRect();
-    if (event.clientX < bounds.left || event.clientX > bounds.right ||
-        event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
-  });
-}
+projectDialog.addEventListener('click', event => {
+  if (event.target !== projectDialog) return;
+  const bounds = projectDialog.getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right ||
+      event.clientY < bounds.top || event.clientY > bounds.bottom) projectDialog.close();
+});
 
 syncRoute();

@@ -222,6 +222,23 @@ html[data-theme=bloom] {
   padding: .5rem 0 clamp(32px,4vw,74px) calc(8% + 14px);
 }
 .entry-content img { width: 100%; max-height: 36vh; object-fit: contain; background: var(--inset); }
+
+/* Pair two portrait photographs without cropping out the hardware. */
+.build-photos { margin: 0; min-width: 0; }
+.photo-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(6px,.8vw,14px); }
+.build-photos img { display: block; width: 100%; height: auto; max-height: none; }
+.build-photos .photo-pair img { aspect-ratio: 3/4; object-fit: cover; }
+.build-photos figcaption { margin-top: 10px; font: 400 11px/1.5 var(--code); color: var(--secondary); }
+.build-photos figcaption a { white-space: nowrap; text-decoration: underline; }
+.build-photos [data-photo] {
+  display: block; position: relative; width: 100%; padding: 0; border: 0; background: var(--inset); cursor: zoom-in;
+}
+.build-photos [data-photo]::after {
+  content: "+"; position: absolute; bottom: 9px; right: 9px; width: 29px; height: 29px;
+  display: grid; place-items: center; border-radius: 50%; font: 400 20px/1 Manrope,sans-serif;
+  background: #090b13d9; color: white; border: 1px solid #ffffff75;
+}
+.build-photos [data-photo]:is(:hover,:focus-visible)::after { background: var(--sheet); color: var(--type); }
 .portfolio .clip-link { margin-top: .75rem; color: var(--secondary); border-color: transparent; }
 .about-me .folio-head { padding-top: clamp(50px,6vw,116px); }
 .about-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 7.5vw; }
@@ -272,6 +289,23 @@ html[data-theme=bloom] {
 .dialog-close:hover, .copy-project:hover, .resume-dialog-actions a:hover, .resume-dialog-actions button:hover {
   color: var(--sheet); background: var(--type);
 }
+body:has(.photo-dialog[open]) { overflow: hidden; }
+.photo-dialog {
+  max-height: calc(100dvh - 1.25rem); width: fit-content; max-width: calc(100% - 1.25rem);
+  margin: auto; padding: .65rem; overscroll-behavior: contain;
+}
+.photo-dialog form { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .55rem; }
+.photo-dialog .dialog-close { min-width: 44px; min-height: 44px; }
+.photo-dialog button[type=button][aria-label] { font-size: 1.3rem; padding: 0; }
+.photo-dialog button[type=submit] { margin-left: auto; }
+.photo-dialog figure { margin: 0; }
+.photo-pan { max-width: min(78rem, calc(100vw - 3rem)); max-height: calc(100dvh - 11rem); overflow: auto; overscroll-behavior: contain; }
+.photo-pan img { display: block; margin: auto; object-fit: contain; width: auto; height: auto; }
+.photo-pan:not([tabindex]) img { max-width: min(78rem, calc(100vw - 3rem)); max-height: calc(100dvh - 11rem); }
+@media(max-width: 380px) {
+  .photo-dialog .dialog-close { padding-inline: 9px; }
+}
+.photo-dialog figcaption { contain: inline-size; max-width: 53rem; padding: .65rem .2rem .1rem; font: 400 .82rem/1.5 Manrope,sans-serif; color: var(--secondary); }
 .project-dialog h2 { font: 400 clamp(42px,5.4vw,78px)/1.04 Manrope,sans-serif; letter-spacing: -.068em; }
 .project-dialog .panel-summary { color: var(--accent-type); font-size: clamp(18px,2vw,25px); letter-spacing: -.032em; line-height: 1.4; margin-block: 20px 40px; }
 .project-dialog .project-body h3 { font: italic 600 clamp(26px,2.7vw,37px)/1.13 FolioReader,Georgia,serif; letter-spacing: -.036em; margin-block: 32px 11px; }
