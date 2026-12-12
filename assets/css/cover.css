@@ -63,8 +63,10 @@
   letter-spacing: -.068em; padding-right: .068em; word-spacing: .046em;
   transform: translateY(var(--lift,0)); opacity: var(--title,1);
 }
-.cover em { font-style: normal; }
-.cover[data-mode=bloom] em { font: italic 600 1.03em/.9 FolioReader, Georgia, serif; letter-spacing: -.052em; }
+.cover h1 em, .cover-base p em {
+  font: italic 600 1.03em/.9 FolioReader, Georgia, serif;
+  letter-spacing: -.052em;
+}
 .cover-nav, .cover-base {
   position: absolute; z-index: 3; left: var(--edge); right: var(--edge);
   display: grid; grid-template-columns: 1fr auto 1fr;
