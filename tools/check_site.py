@@ -41,19 +41,25 @@ class Page(HTMLParser):
 root = Path(__file__).resolve().parent.parent
 pages = {}
 for name, section in [('index', 'home'), ('workbench','workshop'), ('projects','selected-work'),
-                      ('about','about'), ('contact','contact'), ('pico','main'), ('ut-wind','main')]:
+                      ('research','research'), ('about','about'), ('contact','contact'), ('pico','main'), ('ut-wind','main')]:
     path = name + '.html'
     page = pages[path] = Page()
     markup = (root / path).read_text(encoding='utf-8')
     page.feed(markup)
     assert {section, 'main', 'resume-link', 'resume-dialog', 'page-links'} <= page.ids, path
     assert markup.count('<h1') == 1, path
-    assert {'workbench.html', 'projects.html', 'about.html', 'contact.html',
+    assert {'workbench.html', 'projects.html', 'research.html', 'about.html', 'contact.html',
             'assets/js/analytics.js','assets/js/site.js','assets/documents/mina-soliman-resume.pdf'} <= set(page.references)
     assert ('assets/js/cover.js' in page.references) == (name == 'index')
     assert ('assets/js/quality-workshop.js' in page.references) == (name == 'workbench')
     assert ('assets/js/portfolio.js' in page.references) == (name == 'projects')
     assert ('assets/js/contact.js' in page.references) == (name == 'contact')
+papers = {url for url in pages['research.html'].references if url.startswith('assets/documents/research/')}
+assert papers == {f'assets/documents/research/{name}.pdf'
+                  for name in ('math','chemistry','physics','english-hl','tok-essay','tok-exhibition')}
+for url in papers:
+    assert (root / url).read_bytes().startswith(b'%PDF-'), url
+assert 'https://doi.org/10.65161/rec6Ryx1TR7SBpnhb' in pages['research.html'].references
 page = pages['projects.html']
 js = root / 'assets/js'
 projects = (js / 'projects.js').read_text(encoding='utf-8')
@@ -133,4 +139,4 @@ for model in ('workshop', 'ut-wind-converter-wide', 'kinetic'):
     data = (root / f'assets/models/{model}.glb').read_bytes()
     assert data[:4] == b'glTF' and int.from_bytes(data[4:8], 'little') == 2, model
     assert int.from_bytes(data[8:12], 'little') == len(data), model
-print('Verified seven pages, portfolio filters, nine indexed exhibits, case routes, project notes, modules, images, fonts and GLB headers.')
+print('Verified eight pages, seven research works, portfolio filters, nine indexed exhibits, case routes, project notes, modules, images, fonts and GLB headers.')

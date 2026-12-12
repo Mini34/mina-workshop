@@ -18,6 +18,12 @@ The three studies introduce the Pico 2 W, SafeSpool and UT Wind in turn. The fig
 
 Reviewers can filter the [project index](http://127.0.0.1:8491/projects.html#project-index), read six case studies and three shorter notes, open any station, or go directly to [experience](http://127.0.0.1:8491/about.html) and [contact](http://127.0.0.1:8491/contact.html). The portfolio uses Manrope for prose and titles, Newsreader italic for emphasis and DM Mono for measurements. The local italic face comes from @fontsource/newsreader 5.3.1. The cover palette continues into the chart, case studies and closing waveform. Edit the palettes in `assets/css/portfolio.css` and the interactions in `assets/js/portfolio.js`.
 
+## Research and writing
+
+[Research](http://127.0.0.1:8491/research.html) gives a reviewer one published paper and six IB works in a short reading list. The layout pairs the existing editorial type with a graph in the active cover colour. The journal hosts the published essay. The six other PDFs are public copies, kept separate from source documents. Preserve the originals when replacing a PDF and inspect both the visible text and hyperlink destinations.
+
+The capacitor selector uses the 21 means in Table 3 and reconstructs the voltage curves using exp(−t/τ). The ideal curve uses 67.2 kΩ and nominal capacitance. Check the initial 2.2 µF case at 175.8 ms measured and 147.8 ms ideal. Use Home and End on the slider to check both extremes, then open a paper from the list. Run `node --test tools/research.test.mjs` to check the model.
+
 ## A visitor’s route through the workshop
 
 The first workshop visit offers a skippable greeting. The badge icon reopens it. Choosing an interest prioritizes three benches in the lighting, marker placement, tour and Projects links. A direct exhibit link still opens that exhibit. The two standalone studies are [Pico](https://minasoliman.ca/pico.html) and [UT Wind](https://minasoliman.ca/ut-wind.html). The Pico curve is an ideal model. The converter controls reuse archived LTspice samples and open the selected case in 3D.

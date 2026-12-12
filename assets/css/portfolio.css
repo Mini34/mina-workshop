@@ -257,6 +257,7 @@ html[data-theme=bloom] {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: 1rem; margin-top: clamp(30px,4vw,75px); border-top: 1px solid var(--rule); padding: 2.2rem 0;
 }
+.bio .research-intro a { display:flex; width:fit-content; align-items:center; min-height:44px; gap:.4em; margin-top:6px; color:var(--accent-type); text-decoration:underline; text-underline-offset:4px; }
 .toolset p { font-size: clamp(21px,2.32vw,46px); letter-spacing: -.052em; }
 .toolset b { color: var(--accent-type); padding-inline: .29em; }
 .reach { padding-top: var(--chapter-gap); background: var(--inset); }

@@ -37,7 +37,7 @@ class Preview(SimpleHTTPRequestHandler):
             self.end_headers()
             return BytesIO(page)
         target = Path(self.translate_path(self.path)).resolve()
-        public = {'index.html', '404.html', 'sitemap.xml', 'robots.txt', 'workbench.html', 'projects.html', 'about.html', 'contact.html','pico.html','ut-wind.html'}
+        public = {'index.html', '404.html', 'sitemap.xml', 'robots.txt', 'workbench.html', 'projects.html', 'research.html', 'about.html', 'contact.html','pico.html','ut-wind.html'}
         if target != ROOT and not target.is_relative_to(ROOT / 'assets'):
             if target.parent != ROOT or target.name not in public:
                 return self.send_error(404)
