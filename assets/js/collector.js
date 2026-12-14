@@ -1,7 +1,11 @@
 // Only a publishable project key is bundled. The public client cannot read entries.
 const base = 'https://amugjqxovsskufqtztml.supabase.co/functions/v1/workshop';
 const publishable = 'sb_publishable_9R3O1pZPMeEFAtNaLZRYHQ_Wk4G8hRt';
-export function endpointFor(action, origin = location.origin) {
+export function endpointFor(action, origin = location.origin, path = globalThis.location?.pathname) {
+  if (action === 'collect' && origin === 'https://mini34.github.io' &&
+      /^\/signal-and-self\/(?:research|projects|pico|ut-wind|about|contact)\.html$/.test(path)) {
+    return base + '/collect';
+  }
   if (origin === 'https://minasoliman.ca') return base + '/' + action;
   if (action === 'sign' && /^http:\/\/(?:127\.0\.0\.1|localhost):\d+$/.test(origin)) return origin + '/sign';
   return null;

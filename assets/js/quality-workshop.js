@@ -989,7 +989,7 @@ function startRecommended(opener, keyboard = false) {
   history.replaceState(history.state, '', url);
   navigate(interest?.picks[0], {opener, keyboard});
 }
-const welcome = mountWelcome((profile, keyboard) => {
+mountWelcome((profile, keyboard) => {
   recommend(profile);
   startRecommended(document.querySelector('#visit-button'), keyboard);
 });
@@ -998,6 +998,5 @@ if (!followAnchor()) {
     startRecommended(indexButtons.get(route[0]));
   } else {
     startOpeningView();
-    welcome();
   }
 }

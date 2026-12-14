@@ -9,7 +9,7 @@ import sqlite3
 
 DEFAULT_DB = Path.home() / '.mina-workshop' / 'analytics.sqlite3'
 EVENTS = {
-    'pageview': {'home', 'workbench', 'projects', 'about', 'contact', 'pico', 'ut-wind', 'other'},
+    'pageview': {'home', 'workbench', 'projects', 'research', 'about', 'contact', 'pico', 'ut-wind', 'other'},
     'resume_download': {''}, 'contact_click': {''},
     'entry_open': {'entry-pico', 'entry-aries', 'utwind-study', 'utek', 'safespool', 'power-quality', 'work-microgrid', 'work-can', 'work-trailhead'},
     'project_dialog_open': {'aries', 'pico', 'microgrid', 'quality', 'can', 'trailhead', 'other'},

@@ -2,6 +2,16 @@
 #visit-button { background:#ffffff09; border:1px solid #ffffff42; border-radius:99px; color:#fff; display:flex; align-items:center; gap:.45rem; white-space:nowrap }
 #visit-button:hover {background:#ffffff25}
 #visit-button svg { width:19px; height:19px }
+#visit-button[data-saved] svg { color:#addbff }
+.story-end #visit-button {
+  width:auto; padding:0 16px; height:42px; margin-top:clamp(16px,3svh,36px);
+  color:white; background:#09142670; border-color:#ffffff61;
+  font:600 14px Manrope,sans-serif; justify-content:center; gap:9px;
+}
+.story-end #visit-button:hover { background:#26354a }
+.story-end #visit-button span { display:inline }
+.story-end #visit-button:focus-visible {outline:3px solid #b9d9ff; outline-offset:3px}
+.story-end #visit-button:disabled { visibility:hidden; pointer-events:none }
 #visit-button[hidden],#visitor [hidden] {display:none!important}
 #visit-button[data-focus] { background:#e8f0ff; border-color:#9eb2d8; color:#15366a }
 .stage .marker[data-pick] { background:#112749; color:#fff; border:1px solid #c2dbff; box-shadow:0 0 0 4px #83b6ff4d,0 5px 24px #15335c46 }
@@ -18,7 +28,7 @@
 }
 #visitor::backdrop { background:linear-gradient(90deg,#0f1a31a6,#07112c26 76%); }
 #visitor .visit-top,#visitor .visit-footer,#visitor .pass-edit,#visitor .book-actions { display:flex; align-items:center;gap:10px }
-#visitor .visit-top { font:500 11px/1.2 'DM Mono',monospace; text-transform:uppercase;letter-spacing:.075em; color:var(--pass-accent) }
+#visitor .visit-top { font:400 11px/1.2 CoverMono,monospace; text-transform:uppercase;letter-spacing:.075em; color:var(--pass-accent) }
 .visit-mark {width:38px;display:flex}
 .visit-mark svg {width:100%;stroke:currentColor; fill:none;stroke-width:2.1;stroke-linejoin:round}
 #visitor button {font:600 14px/1.3 Manrope,sans-serif; min-height:40px; padding:0; background:none;color:inherit;border:none;cursor:pointer;letter-spacing:-.02em}
@@ -46,7 +56,18 @@
 #visitor[data-screen=badge] h2 {margin:2px 0 0;font-size:39px}
 .pass-mount {width:100%; aspect-ratio:1.38; margin:auto; max-width:min(100%,50dvh)}
 #visitor label {font-size:13px}
-#visitor .pass-edit {margin:4px 0 15px}
+#visitor .pass-edit {margin:4px 0 10px}
+#visitor .pass-hint { margin-bottom:16px; font-size:13px; line-height:1.45; }
+#visitor .book-actions { flex-wrap:wrap; }
+#visitor #pass-only, #visitor #pass-reset { min-height:44px; }
+#visitor #pass-reset:disabled { opacity:.5; }
+@media(max-width:360px) {
+  #visitor .book-actions {flex-direction:column; align-items:stretch; gap:4px}
+}
+html[data-theme=flux] #visitor:not([data-screen=badge]) {--pass-accent:#a64217; background:#fff9f3; --ink:#291c16}
+html[data-theme=bloom] #visitor:not([data-screen=badge]) {background:#f2f6fd}
+body[data-page=index] #visitor { margin:auto; }
+body[data-page=index] #visitor::backdrop {background:#050d21a3;backdrop-filter:blur(7px)}
 #visitor input {width:100%; min-width:0; background:#fff; color:#172034; border:0; border-radius:8px; font:500 16px/1.35 Manrope,sans-serif;padding:12px 14px}
 #visitor #pass-reset {color:#b4c7eb; padding:0 6px}
 #visitor #sign-book {background:#d2e5ff;color:#0a2452;border-radius:10px; padding:11px; flex:1; min-height:46px}

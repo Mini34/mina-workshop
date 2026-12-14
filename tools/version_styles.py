@@ -1,8 +1,15 @@
-"""Give local stylesheets a new URL only when their contents change."""
+"""Prepare the static portfolio for both Pages deployments."""
 from hashlib import sha256
 from pathlib import Path
 import re
 import sys
+
+
+COLLECTOR = 'https://amugjqxovsskufqtztml.supabase.co/functions/v1/workshop/'
+POLICY = ("default-src 'none'; base-uri 'none'; object-src 'none'; "
+          "form-action 'self'; frame-src 'none'; script-src 'self'; "
+          "style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; "
+          "connect-src 'self' blob: " + COLLECTOR)
 
 
 def version_styles(site):
@@ -22,8 +29,42 @@ def version_styles(site):
             page.write_text(updated, encoding='utf-8')
 
 
+def prepare_pages(site):
+    """Keep every entry point and its imports on the same JS release."""
+    version_styles(site)
+    local = re.compile(r"""(['"])(\./[\w.-]+\.js)(?:\?v=[a-f0-9]+)?\1""")
+    entry = re.compile(r'src="(assets/js/[\w.-]+\.js)(?:\?v=[a-f0-9]+)?"')
+    digest = sha256()
+    scripts = {}
+    for path in sorted((site / 'assets/js').glob('*.js')):
+        source = local.sub(r'\1\2\1', path.read_text(encoding='utf-8'))
+        digest.update(path.name.encode() + b'\0' + source.encode() + b'\0')
+        scripts[path] = source
+    release = digest.hexdigest()[:12]
+    for path, source in scripts.items():
+        updated = local.sub(rf'\1\2?v={release}\1', source)
+        path.write_text(updated, encoding='utf-8')
+
+    for path in site.glob('*.html'):
+        html = path.read_text(encoding='utf-8')
+        if not entry.search(html) and path.name != '404.html':
+            continue  # Leave the archived fieldbook as it was.
+        html = entry.sub(rf'src="\1?v={release}"', html)
+        if 'http-equiv="Content-Security-Policy"' not in html:
+            policy = POLICY
+            if path.name == '404.html':
+                policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
+                          "style-src https://minasoliman.ca; font-src https://minasoliman.ca")
+            meta = f'<meta http-equiv="Content-Security-Policy" content="{policy}">'
+            charset = '<meta charset="utf-8">'
+            if charset not in html or ('<script' in html and html.index(charset) > html.index('<script')):
+                raise ValueError(f'Check security policy placement in {path.name}')
+            html = html.replace(charset, charset + '\n  ' + meta, 1)
+        path.write_text(html, encoding='utf-8')
+
+
 if __name__ == '__main__':
     directory = Path(sys.argv[1])
-    version_styles(directory)
+    prepare_pages(directory)
     if 'href="assets/css/cover.css?v=' not in (directory / 'index.html').read_text(encoding='utf-8'):
         raise SystemExit('The published homepage is missing its versioned cover stylesheet.')

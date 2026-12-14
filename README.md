@@ -26,15 +26,15 @@ The capacitor selector uses the 21 means in Table 3 and reconstructs the voltage
 
 ## A visitor’s route through the workshop
 
-The first workshop visit offers a skippable greeting. The badge icon reopens it. Choosing an interest prioritizes three benches in the lighting, marker placement, tour and Projects links. A direct exhibit link still opens that exhibit. The two standalone studies are [Pico](https://minasoliman.ca/pico.html) and [UT Wind](https://minasoliman.ca/ut-wind.html). The Pico curve is an ideal model. The converter controls reuse archived LTspice samples and open the selected case in 3D.
+The first completed animated cover offers a skippable greeting after 650 ms at the bottom. Scrolling back cancels it. Direct workshop links, tailored routes and static covers stay uninterrupted. The final frame and the workshop toolbar both have a manual pass button. Choosing an interest prioritizes three benches in the lighting, marker placement, tour and Projects links. A direct exhibit link still opens that exhibit. The two standalone studies are [Pico](https://minasoliman.ca/pico.html) and [UT Wind](https://minasoliman.ca/ut-wind.html). The Pico curve is an ideal model. The converter controls reuse archived LTspice samples and open the selected case in 3D.
 
 To prepare an internship application link, run `node tools/application-link.mjs path/to/posting.txt` locally. Preview the suggested link or use `node tools/application-link.mjs --topic converter-startup` to select a specific topic. Use `--help` for the available topics. The URL contains only the subject and a curated demonstration. Similar postings can use the same link.
 
-A visitor can enter a first name and choose **Badge only** to remember a 3D pass in this tab. The separate **Sign Mina’s visitor book** action sends the first name with a one-time entry ID. Reset clears the local pass. See [the owner guide](docs/analytics.md) for access to signed entries and aggregate counts.
+Choose **Save on device** to keep the 3D pass in this browser. **Sign Mina’s visitor book** also sends the first name with a one-time entry ID. Clear removes the local pass. The invitation stays dismissed even after Clear or Skip. A browser that blocks persistent storage falls back to this tab or page. The legacy homepage and workbench route to the dedicated domain so the same pass works from both links. See [the owner guide](docs/analytics.md) for access to signed entries and aggregate counts.
 
 ## Local preview
 
-Run `python tools/preview.py` from the repository and open [the cover](http://127.0.0.1:8491/). No package installation or bundler is required. The public files are the seven pages, 404.html, `assets/`, robots.txt, sitemap.xml and .nojekyll. The Pages workflow publishes from main.
+Run `python tools/preview.py` from the repository and open [the cover](http://127.0.0.1:8491/). No package installation or bundler is required. The public files are the eight pages, 404.html, `assets/`, robots.txt, sitemap.xml and .nojekyll. The Pages workflow publishes from main.
 
 Open [Signal](http://127.0.0.1:8491/#home), [Flux](http://127.0.0.1:8491/?cover=flux#home) or [Rotor](http://127.0.0.1:8491/?cover=bloom#home) directly. The arrows cycle through all three.
 
@@ -56,7 +56,7 @@ To check the interaction, click the beacon, choose **Use battery** and check tha
 
 ## Page motion
 
-The seven pages opt into same-origin view transitions before the blocking scripts. The skyline and the next page crossfade over half a second while the navigation stays in place. A shorter entrance plays when a transition is unavailable. Motion preferences apply to both paths.
+The eight pages opt into same-origin view transitions before the blocking scripts. The skyline and the next page crossfade over half a second while the navigation stays in place. A shorter entrance plays when a transition is unavailable. Motion preferences apply to both paths.
 
 ## Quick verification
 
@@ -74,8 +74,8 @@ Drag the cover sculpture, cycle through the three scenes and pause motion. Resum
 8. Expand Pico, Aries and UT Wind in the project index. Enlarge a photo, zoom in and pan to read the component labels. Fit the photo, use the arrow keys to compare the paired images and press Escape to return to the same entry. Check the Power, Hardware and Software counts of 4, 3 and 2. While Software is active, follow #utwind-evidence and verify that it reveals the converter note. Open its 3D station, then return to the note.
 9. Check the alternate palettes with `?cover=flux#about` and `?cover=bloom#contact` at desktop and phone widths.
 
-10. In a fresh tab, choose recruiting and power. Confirm the first bench opens at the 20 V load check. Open the converter study, choose 68 V and follow the bench link. K2 should stay open. Change interests, verify the tour and check Skip in another fresh tab.
-11. Make a local pass with a sample name, tilt with the arrow keys, reopen it and reset. In the loopback preview the separate signature action returns a simulated receipt and saves nothing.
+10. In a fresh preview on a new port, stop halfway and confirm the pass stays hidden. Reach the bottom, choose recruiting and power. Confirm the first bench opens at the 20 V load check. Open the converter study, choose 68 V and follow the bench link. K2 should stay open. Change interests and verify the tour. Test Skip on a new preview origin, then finish the cover again in a second tab. Expect no interruption.
+11. Save a local pass with a sample name and close the tab. Revisit the cover in another tab. Check for **My pass** at the end, reopen from the workbench, tilt with the arrow keys and clear the pass. In the loopback preview the separate signature action returns a simulated receipt and saves nothing.
 
 ## Editing
 

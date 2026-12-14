@@ -1,7 +1,7 @@
 import { endpointFor, requestHeaders } from './collector.js';
 // Anonymous, aggregate portfolio metrics. This module never sends URLs or identifiers.
 const EVENT_VALUES = {
-  pageview: new Set(['home', 'workbench', 'projects', 'about', 'contact', 'pico', 'ut-wind', 'other']),
+  pageview: new Set(['home', 'workbench', 'projects', 'research', 'about', 'contact', 'pico', 'ut-wind', 'other']),
   resume_download: new Set(['']),
   contact_click: new Set(['']),
   entry_open: new Set(['entry-pico', 'entry-aries', 'utwind-study', 'utek', 'safespool', 'power-quality', 'work-microgrid', 'work-can', 'work-trailhead']),
@@ -14,7 +14,7 @@ const EVENT_VALUES = {
 const pageNames = new Map([
   ['/pico.html', 'pico'], ['/ut-wind.html','ut-wind'],
   ['/', 'home'], ['/index.html', 'home'], ['/workbench.html', 'workbench'],
-  ['/projects.html', 'projects'], ['/about.html', 'about'], ['/contact.html', 'contact'],
+  ['/research.html', 'research'], ['/projects.html', 'projects'], ['/about.html', 'about'], ['/contact.html', 'contact'],
 ]);
 
 function privacyOptOut() {
@@ -43,7 +43,7 @@ export function track(name, value = '') {
     const mode = new URL(collector, location.href).origin === location.origin ? 'same-origin' : 'cors';
     fetch(collector, {
       method: 'POST', body: payload, headers: requestHeaders(collector), mode,
-      keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer',
+      keepalive: true, redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer',
     }).catch(() => {});
     return true;
   } catch { return false; }
@@ -74,7 +74,7 @@ document.addEventListener('portfolio:analytics', event => {
 
 document.addEventListener('click', event => {
   const link = event.target instanceof Element ? event.target.closest('a') : null;
-  if (link?.hasAttribute('download')) track('resume_download');
+  if (link?.hasAttribute('download') && link.pathname.endsWith('/mina-soliman-resume.pdf')) track('resume_download');
   if (link?.closest('.contact-routes')) {
     try {
       if (new URL(link.href, location.href).origin !== location.origin) track('contact_click');
@@ -115,8 +115,8 @@ if (cover) {
   let ticking = false;
   const sampleScroll = () => {
     ticking = false;
-    const range = cover.offsetHeight - innerHeight;
-    if (range <= 0) return;
+    const range = document.documentElement.scrollHeight - innerHeight;
+    if (!cover.hasAttribute('data-animated') || range <= 0) return;
     const progress = scrollY >= range-1 ? 1 : Math.max(0,scrollY / range);
     for (const milestone of [25, 50, 75, 100]) {
       if (progress >= milestone / 100 && milestone > lastMilestone) {

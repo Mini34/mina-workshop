@@ -3,6 +3,8 @@ import { stories, composition, duration } from './cover-story.js';
 import * as T from '../vendor/three.module.min.js';
 import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
 import { signal, flux, bloom, field } from './cover-scenes.js';
+import { mountWelcome } from './visitor.js';
+import { endInvitation } from './visit-memory.js';
 
 const cover=document.querySelector('.cover');
 const stage=cover.querySelector('.cover-stage');
@@ -21,6 +23,20 @@ const chapters=[...stage.querySelectorAll('.chapter')];
 const enter=stage.querySelector('.enter');
 const endScreen=stage.querySelector('.story-end');
 const resume= document.querySelector('#resume-dialog');
+const visitButton = stage.querySelector('#visit-button');
+const welcome = mountWelcome(() => location.assign(window.portfolioURL('workbench.html')));
+const scrollRange = () => document.documentElement.scrollHeight - innerHeight;
+const reachedEnd = () => scrollY > 0 && scrollRange() - scrollY <= 1;
+const atBottom = () => cover.hasAttribute('data-animated') &&
+  stage.hasAttribute('data-ending') && reachedEnd();
+const scheduleWelcome = endInvitation(() => {
+  if (atBottom() && !stage.querySelector('#page-links.is-open')) welcome();
+});
+function updateInvitation() {
+  const complete = atBottom();
+  visitButton.disabled = !complete;
+  scheduleWelcome(complete && !document.hidden);
+}
 const motionAllowed=()=>!reduced.matches && !document.documentElement.classList.contains('motion-off');
 let frame=0, stopped=false;
 
@@ -62,6 +78,7 @@ function fallback() {
   enter.classList.remove('back-up');
   chapters.forEach(c=>setChapter(c,0));
   stage.removeAttribute('data-ending');
+  updateInvitation();
   stage.style.removeProperty('--progress');
   labelEnter('Open workbench');
   cover.style.removeProperty('--lift');
@@ -87,7 +104,7 @@ function setup() {
   function cancelTour(){ tour=null; }
   function setTourLabel(p) {
     const label = !playing || cover.offsetHeight<=h ? 'Open workbench' :
-      p>=.94 ? 'Back to top' : tour ? 'Stop scroll' : p>.01 ? 'Continue' : 'Scroll to explore';
+      reachedEnd() ? 'Back to top' : tour ? 'Stop scroll' : p>.01 ? 'Continue' : 'Scroll to explore';
     if (label===lastLabel) return;
     lastLabel=label;
     labelEnter(label,label==='Scroll to explore'?'Play six-second cover tour':label);
@@ -96,9 +113,9 @@ function setup() {
   enter.addEventListener('click',event=>{
     if(stopped || !playing || cover.offsetHeight<=h || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
     event.preventDefault();
-    if(tour && -cover.getBoundingClientRect().top < .94*(cover.offsetHeight-h)) { cancelTour(); return; }
-    const p=T.MathUtils.clamp(-cover.getBoundingClientRect().top/(cover.offsetHeight-h),0,1);
-    if (p>=.94) { cancelTour(); cover.scrollIntoView(); return; }
+    if(tour && !reachedEnd()) { cancelTour(); return; }
+    const p=T.MathUtils.clamp(-cover.getBoundingClientRect().top/scrollRange(),0,1);
+    if (reachedEnd()) { cancelTour(); cover.scrollIntoView(); return; }
     tour={time:performance.now(),from:p};
     request();
   });
@@ -126,9 +143,11 @@ function setup() {
     camera.updateProjectionMatrix();
     request();
   }
+  const visitor = document.getElementById('visitor');
+  visitor?.addEventListener('close', () => { drive.reset(); request(); });
   function draw(now) {
     frame=0;
-    if (stopped || !visible || document.hidden || resume.open || !h) return;
+    if (stopped || !visible || document.hidden || resume.open || visitor?.open || !h) return;
     // Allow a full 60 Hz while the visitor spins an assembly.
     const interval=drive.state.boost>.015 ? 1000/60-1 : 1000/48;
     if (playing && !drag && now-last<interval) {request();return;}
@@ -141,10 +160,11 @@ function setup() {
     const depth=cover.offsetHeight-h;
     if (tour && playing) {
       const next=Math.min(1,tour.from+Math.max(0,now-tour.time)/duration);
-      window.scrollTo({top:next*depth,behavior:'instant'});
+      window.scrollTo({top:next*scrollRange(),behavior:'instant'});
       if(next>=1) cancelTour();
     }
-    const fraction=playing && depth>0 ? T.MathUtils.clamp(-cover.getBoundingClientRect().top/depth,0,1) : 0;
+    const range = scrollRange();
+    const fraction=playing && depth>0 && range>0 ? T.MathUtils.clamp(-cover.getBoundingClientRect().top/range,0,1) : 0;
     const response=drive.advance(fraction,depth/h,playing ? dt : 0);
     setTourLabel(fraction);
     const {title:visibility,travel,side,framed,project,result,finish,zoom}=composition(fraction);
@@ -156,6 +176,7 @@ function setup() {
       stage.style.setProperty('--framed',framed);
       stage.style.setProperty('--object-x',(50+side*22.8)+'%');
       stage.toggleAttribute('data-ending',finish>.52);
+      updateInvitation();
       stage.toggleAttribute('data-narrow',narrow);
       setChapter(chapters[0],project);
       setChapter(chapters[1],result);
@@ -241,6 +262,7 @@ function setup() {
     request();
   }
   picker.querySelectorAll('button').forEach((button,i)=>button.addEventListener('click',()=>{
+    scheduleWelcome(false);
     // A new scene always starts with its fully assembled form.
     if (cover.getBoundingClientRect().top < -1) cover.scrollIntoView({behavior:'instant'});
     show(index+(i?1:-1));
@@ -269,7 +291,8 @@ function setup() {
   new ResizeObserver(resize).observe(stage);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;request();}).observe(stage);
   window.addEventListener('scroll',request,{passive:true});
-  document.addEventListener('visibilitychange',()=>{cancelTour();drive.reset();request();});
+  document.addEventListener('visibilitychange',()=>{cancelTour();drive.reset();updateInvitation();request();});
+  window.addEventListener('pagehide',()=>scheduleWelcome(false));
   resume.addEventListener('close',()=>{drive.reset();request();});
   canvas.addEventListener('webglcontextlost',fallback,{once:true});
   motion(playing);

@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from analytics import DEFAULT_DB, accept_event, initialize
 from dashboard import dashboard
+from version_styles import POLICY
 
 class Preview(SimpleHTTPRequestHandler):
     def end_headers(self):
@@ -19,6 +20,8 @@ class Preview(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == '/' or path.endswith(('.html', '.css', '.js')):
             self.send_header('Cache-Control', 'no-cache')
+        if path == '/' or path.endswith('.html'):
+            self.send_header('Content-Security-Policy', POLICY)
         super().end_headers()
 
     def send_head(self):

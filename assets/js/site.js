@@ -1,5 +1,12 @@
 // Apply the palette and route old bookmarks before loading the page modules.
 (() => {
+  // Keep passes on a single, dedicated origin across both public entry points.
+  if (location.origin === 'https://mini34.github.io' &&
+      /^\/signal-and-self\/(?:index\.html|workbench\.html)?$/.test(location.pathname)) {
+    const target = location.pathname.endsWith('/workbench.html') ? 'workbench.html' : '';
+    location.replace('https://minasoliman.ca/' + target + location.search + location.hash);
+    return;
+  }
   const root = document.documentElement;
   root.classList.add('js');
   const query = new URLSearchParams(location.search);

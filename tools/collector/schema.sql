@@ -27,9 +27,30 @@ begin
   insert into public.visitor_book(first_name,entry_id) values ($1,$2) on conflict do nothing;
   return true;
 end $$;
-create function public.count_portfolio_event(event text,value text)
+-- One shared write budget. No address, browser ID, name or event history.
+create schema portfolio_private;
+revoke all on schema portfolio_private from public, anon, authenticated;
+grant usage on schema portfolio_private to service_role;
+create table portfolio_private.metrics_budget (
+  singleton boolean primary key default true check (singleton),
+  bucket timestamptz not null,
+  used integer not null check (used between 1 and 600)
+);
+revoke all on portfolio_private.metrics_budget from public, anon, authenticated;
+grant select,insert,update on portfolio_private.metrics_budget to service_role;
+alter table portfolio_private.metrics_budget enable row level security;
+create policy collector_budget on portfolio_private.metrics_budget for all to service_role using (true) with check (true);
+
+create or replace function public.count_portfolio_event(event text,value text)
 returns boolean language plpgsql security invoker set search_path = '' as $$
 begin
+  insert into portfolio_private.metrics_budget as b(bucket,used)
+    values (date_trunc('minute',statement_timestamp()),1)
+    on conflict (singleton) do update
+      set bucket = greatest(b.bucket,excluded.bucket),
+          used = case when excluded.bucket > b.bucket then 1 else b.used+1 end
+      where excluded.bucket > b.bucket or b.used < 600;
+  if not found then return false; end if;
   insert into public.portfolio_counts as c(day,event,value)
   values ((now() at time zone 'UTC')::date,$1,$2)
   on conflict on constraint portfolio_counts_pkey do update set count=c.count+1;

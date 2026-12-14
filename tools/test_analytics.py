@@ -46,6 +46,8 @@ class AnalyticsTests(unittest.TestCase):
         self.assertIn(b'No activity in this period', dashboard(self.db))
         accept_event({'event': 'bench_visit', 'value':'utwind'}, self.db)
         self.assertIn(b'UT Wind', dashboard(self.db, 30))
+        self.assertTrue(accept_event({'event':'pageview', 'value':'research'}, self.db))
+        self.assertIn(b'Research</span><meter min="0" max="1" value="1">', dashboard(self.db))
 
     def test_configure_collector(self):
         folder = Path(self.temp.name)

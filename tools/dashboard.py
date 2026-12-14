@@ -30,7 +30,7 @@ def dashboard(db_path, days=7):
         for key in values or sorted(counts, key=counts.get, reverse=True):
             count = counts[key]
             label = {'stack': 'Pico 2 W', 'bloom': 'Rotor', 'flux': 'SafeSpool', 'utwind': 'UT Wind',
-                     'utwind-study': 'UT Wind', 'can': 'CAN bus', 'quality':'Power quality',
+                     'ut-wind': 'UT Wind', 'utwind-study': 'UT Wind', 'can': 'CAN bus', 'quality':'Power quality',
                      'utek':'UTEK', 'entry-pico':'Pico 2 W', 'pico':'Pico 2 W',
                      'safespool':'SafeSpool'}.get(key, key.removeprefix('work-').removeprefix('entry-').replace('-', ' ').title())
             if event == 'scroll_milestone':
@@ -52,7 +52,7 @@ def dashboard(db_path, days=7):
         ('pageview','Page views'), ('bench_visit','Bench visits'),
         ('resume_download','Résumé clicks'), ('contact_click','Contact clicks')])
     sections = ''.join(breakdown(*args) for args in [
-        ('pageview', 'Pages', ['home','workbench','projects','about','contact']),
+        ('pageview', 'Pages', ['home','workbench','projects','research','pico','ut-wind','about','contact','other']),
         ('scroll_milestone','Cover progress',['25','50','75','100']),
         ('cover_scene','Cover scenes',['stack','flux','bloom']),
         ('bench_visit','3D exhibits'), ('project_dialog_open','Case studies'), ('entry_open','Project notes')])

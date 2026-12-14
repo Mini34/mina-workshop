@@ -52,3 +52,15 @@ test('production requires explicit endpoint configuration', async () => {
   assert.equal(mod.track('pageview', 'about'), false);
   assert.equal(sent.length, 0);
 });
+
+test('both public Research pages send a bounded category and no URL or pass data', async () => {
+  for (const base of ['https://minasoliman.ca/', 'https://mini34.github.io/signal-and-self/']) {
+    const {sent} = setup();
+    Object.defineProperty(globalThis,'location',{configurable:true,value:new URL('research.html?focus=power#study',base)});
+    await import('../assets/js/analytics.js?test='+Math.random());
+    assert.equal(sent.length,1);
+    assert.ok(sent[0].url.endsWith('/functions/v1/workshop/collect'));
+    assert.deepEqual(JSON.parse(sent[0].options.body),{event:'pageview',value:'research'});
+    assert.equal(sent[0].options.redirect,'error');
+  }
+});

@@ -80,43 +80,6 @@
         </div>
       </div>
 
-      <dialog id="visitor" aria-labelledby="visit-heading">
-        <div class="visit-top">
-          <span class="visit-mark" aria-hidden="true"><svg viewBox="0 0 46 17"><path d="M1 9h8l4-6 6 12L25 1l5 11 4-3h11"/></svg></span>
-          <span id="visit-label">Toronto workshop</span>
-          <button type="button" class="visit-close" aria-label="Close welcome">×</button>
-        </div>
-        <h2 id="visit-heading" tabindex="-1"></h2>
-        <div id="visit-greeting">
-          <p>What brings you to my workshop?</p>
-          <div class="visit-choices">
-            <button type="button" data-visit="recruiter">I’m recruiting</button>
-            <button type="button" data-visit="engineer">I’m an engineer</button>
-            <button type="button" data-visit="explore">Just exploring</button>
-          </div>
-        </div>
-        <div id="visit-interests" hidden><div class="visit-choices"></div></div>
-        <div id="visit-badge" hidden>
-          <div class="pass-mount"></div>
-          <form id="badge-form" autocomplete="off">
-            <label for="first-name">First name</label>
-            <div class="pass-edit">
-              <input id="first-name" autocomplete="off" maxlength="32" spellcheck="false" required placeholder="Your first name">
-              <button type="button" id="pass-reset">Reset</button>
-            </div>
-            <div class="book-actions">
-              <button type="button" id="sign-book">Sign Mina’s visitor book</button>
-              <button type="button" id="pass-only">Badge only</button>
-            </div>
-            <p id="book-status" role="status"></p>
-          </form>
-        </div>
-        <div class="visit-footer">
-          <button type="button" id="visit-back">← Back</button>
-          <button type="button" id="pass-link">Visitor book &amp; pass <span aria-hidden="true">↗</span></button>
-          <button type="button" id="visit-skip">Skip</button>
-        </div>
-      </dialog>
       <div class="workspace-frame">
         <div class="stage" data-view="hero" data-loading aria-busy="true">
         <div class="workshop-loading" role="status"><span aria-hidden="true"></span>Loading 3D workshop…</div>

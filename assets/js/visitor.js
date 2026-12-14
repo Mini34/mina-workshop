@@ -1,16 +1,56 @@
 import { focusKeys, profiles, getVisit, setFocus } from './visitor-profiles.js';
 import { cleanName, signBook } from './collector.js';
+import { visitMemory } from './visit-memory.js';
 
-const seen = 'workshop:welcome-seen';
-const badge = 'workshop:pass';
-function read(key) {
-  try {return sessionStorage.getItem(key) || '';} catch {return '';}
-}
-function save(key, value) {
-  try {if (value) sessionStorage.setItem(key, value); else sessionStorage.removeItem(key);} catch {}
-}
+// Shared by the final frame of the cover and the workshop toolbar.
+// This template is constant. Visitor input is only rendered as text.
+const markup = `<dialog id="visitor" aria-labelledby="visit-heading">
+        <div class="visit-top">
+          <span class="visit-mark" aria-hidden="true"><svg viewBox="0 0 46 17"><path d="M1 9h8l4-6 6 12L25 1l5 11 4-3h11"/></svg></span>
+          <span id="visit-label">Toronto workshop</span>
+          <button type="button" class="visit-close" aria-label="Close welcome">×</button>
+        </div>
+        <h2 id="visit-heading" tabindex="-1"></h2>
+        <div id="visit-greeting">
+          <p>What brings you to the workshop?</p>
+          <div class="visit-choices">
+            <button type="button" data-visit="recruiter">I’m recruiting</button>
+            <button type="button" data-visit="engineer">I’m an engineer</button>
+            <button type="button" data-visit="explore">Just exploring</button>
+          </div>
+        </div>
+        <div id="visit-interests" hidden><div class="visit-choices"></div></div>
+        <div id="visit-badge" hidden>
+          <div class="pass-mount"></div>
+          <form id="badge-form" autocomplete="off">
+            <label for="first-name">First name</label>
+            <div class="pass-edit">
+              <input id="first-name" inputmode="text" autocomplete="off" maxlength="32" spellcheck="false" required placeholder="Your first name">
+              <button type="button" id="pass-reset" aria-label="Clear pass on this device">Clear</button>
+            </div>
+            <p class="pass-hint">Your pass stays in this browser. Signing also sends your first name to Mina.</p>
+            <div class="book-actions">
+              <button type="button" id="sign-book">Sign Mina’s visitor book</button>
+              <button type="button" id="pass-only">Save on device</button>
+            </div>
+            <p id="book-status" role="status"></p>
+          </form>
+        </div>
+        <div class="visit-footer">
+          <button type="button" id="visit-back">← Back</button>
+          <button type="button" id="pass-link">Visitor book &amp; pass <span aria-hidden="true">↗</span></button>
+          <button type="button" id="visit-skip">Skip</button>
+        </div>
+      </dialog>`;
 
 export function mountWelcome(onChoose) {
+  // Keep the personal pass out of embedded pages and shared hosting origins.
+  if (window.self !== window.top || location.origin === 'https://mini34.github.io') {
+    document.getElementById('visit-button').hidden = true;
+    return () => {};
+  }
+  const memory = visitMemory();
+  document.body.insertAdjacentHTML('beforeend', markup);
   const byId = id => document.getElementById(id);
   const dialog = byId('visitor');
   const openButton = byId('visit-button');
@@ -23,17 +63,30 @@ export function mountWelcome(onChoose) {
   const local = byId('pass-only');
   const pick = byId('visit-interests').querySelector('.visit-choices');
   let screen, previous, lastRole, pass, sending = false, pending;
-  let card = {};
-  try { card = JSON.parse(read(badge) || '{}') || {}; } catch {}
+  let card;
+  function refresh() {
+    card = memory.card();
+    const label = openButton.querySelector('span');
+    label.textContent = card.name ? 'My pass' : openButton.dataset.label || 'Your visit';
+    openButton.toggleAttribute('data-saved', Boolean(card.name));
+    openButton.setAttribute('aria-label', card.name ? 'View my visitor pass' : 'Your visit and visitor pass');
+  }
+  refresh();
+  window.addEventListener('pageshow', refresh);
+  window.addEventListener('storage', () => {
+    if (!dialog.open) refresh();
+  });
   const setTitle = (base, emphasis) => {
     const em = document.createElement('em');
     em.textContent = emphasis;
     heading.replaceChildren(base, em);
   };
   const finish = () => {
-    save(seen, '1');
     dialog.close();
+    if (!openButton.disabled) openButton.focus({preventScroll:true});
+    refresh();
     field.value = '';
+    if (!sending) pending = null;
     pass?.dispose();
     pass = null;
   };
@@ -45,8 +98,9 @@ export function mountWelcome(onChoose) {
     sign.disabled = sending || signed;
     sign.textContent = sending ? 'Signing…' : signed ? 'Signed ✓' : 'Sign Mina’s visitor book';
     status.textContent = signed ? 'Thanks for stopping by, ' + name + '.' : '';
-    reset.disabled = local.disabled = sending;
-    local.textContent = card.name && name === card.name ? 'Done' : 'Badge only';
+    reset.disabled = sending || (!field.value && !card.name);
+    local.disabled = sending;
+    local.textContent = card.name && name === card.name ? 'Done' : 'Save on device';
     field.readOnly = sending;
   }
   async function showBadge() {
@@ -61,7 +115,7 @@ export function mountWelcome(onChoose) {
     }
   }
   function show(next) {
-    if (next === 'badge') previous = screen;
+    if (next === 'badge') previous = dialog.open ? screen : 'greeting';
     if (screen === 'badge') { pass?.dispose(); pass = null; }
     screen = next;
     dialog.dataset.screen = next;
@@ -76,7 +130,10 @@ export function mountWelcome(onChoose) {
       if (card.name) setTitle('Welcome back, ', card.name + '.');
       else setTitle('Hey, I’m ', 'Mina.');
     } else if (next === 'badge') setTitle('Your ', 'pass.');
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      dialog.showModal();
+      memory.remember();
+    }
     dialog.scrollTop = 0;
     heading.focus({preventScroll:true});
     if (next === 'badge') showBadge();
@@ -121,7 +178,8 @@ export function mountWelcome(onChoose) {
   field.addEventListener('input', updateBadge);
   reset.addEventListener('click', () => {
     card = {}; pending = null;
-    save(badge, '');
+    memory.reset();
+    refresh();
     field.value = '';
     updateBadge();
     field.focus();
@@ -138,14 +196,20 @@ export function mountWelcome(onChoose) {
     const name = acceptedName();
     if (!name || sending) return;
     if (card.name !== name) card = {name};
-    save(badge, JSON.stringify(card));
+    memory.remember(card);
     finish();
   });
-  // Pressing Enter in the name field previews the pass. Only the signature button sends it.
+  // Enter never submits a signature. Only the signature button can do that.
   byId('badge-form').addEventListener('submit', event => event.preventDefault());
   sign.addEventListener('click', async () => {
     const name = acceptedName();
     if (!name || sending || sign.disabled) return;
+    const saved = memory.card();
+    if (saved.signed && saved.name === name) {
+      card = saved;
+      updateBadge();
+      return;
+    }
     sending = true;
     if (pending?.name !== name) pending = {name, id:crypto.randomUUID()};
     updateBadge();
@@ -153,19 +217,25 @@ export function mountWelcome(onChoose) {
     sending = false;
     if (ok) {
       card = {name, signed:true};
-      save(badge, JSON.stringify(card));
+      memory.remember(card);
+      refresh();
       pending = null;
     }
-    if (screen === 'badge') {
+    if (dialog.open && screen === 'badge') {
       if (ok) field.value = name;
       updateBadge();
-      if (!ok) status.textContent = 'Couldn’t confirm your signature. Retry or choose Badge only.';
+      if (!ok) status.textContent = 'Couldn’t confirm your signature. Retry or save on this device.';
     }
   });
   openButton.hidden = false;
-  openButton.addEventListener('click', () => show('greeting'));
+  openButton.addEventListener('click', () => {
+    refresh();
+    show(card.name ? 'badge' : 'greeting');
+  });
   return () => {
-    if (getVisit().profile || read(seen) || !['','#workshop'].includes(location.hash)) return;
+    if (memory.visited() || getVisit().profile || document.hidden ||
+        document.querySelector('dialog[open]') || !['','#home'].includes(location.hash)) return;
+    refresh();
     show('greeting');
   };
 }
