@@ -20,9 +20,11 @@ Reviewers can filter the [project index](http://127.0.0.1:8491/projects.html#pro
 
 ## Research and writing
 
-[Research](http://127.0.0.1:8491/research.html) gives a reviewer one published paper and six IB works in a short reading list. The layout pairs the existing editorial type with a graph in the active cover colour. The journal hosts the published essay. The six other PDFs are public copies, kept separate from source documents. Preserve the originals when replacing a PDF and inspect both the visible text and hyperlink destinations.
+[Research](http://127.0.0.1:8491/research.html) pairs four interactive studies with two essays and an exhibition. Readers can jump to a study using the small plots below the heading. The charts use the cover palette, editorial type, and custom vector illustrations. On phones the plot comes immediately after the title. The journal hosts the published essay. The six other PDFs are public copies, kept separate from source documents. Preserve the originals when replacing a PDF and inspect both the visible text and hyperlink destinations.
 
-The capacitor selector uses the 21 means in Table 3 and reconstructs the voltage curves using exp(−t/τ). The ideal curve uses 67.2 kΩ and nominal capacitance. Check the initial 2.2 µF case at 175.8 ms measured and 147.8 ms ideal. Use Home and End on the slider to check both extremes, then open a paper from the list. Run `node --test tools/research.test.mjs` to check the model.
+The capacitor selector uses the 21 means in Table 3 and reconstructs the voltage curves using exp(−t/τ). The ideal curve uses 67.2 kΩ and nominal capacitance. Check the initial 2.2 µF case at 175.8 ms measured and 147.8 ms ideal. Use Home and End on the slider to check both extremes, then open a paper from the list. Run `node --test tools/research.test.mjs` to check all four models and their plotting ranges.
+
+In the other studies, drag over a graph or use the slider and arrow keys. Switch measures and check that the selection stays put. The Pig recurrence matches Table 2 of the mathematics IA, including a 62.45% chance of busting at 20. The discussion on printed page 16 gives a different value. Open circles use the separate simulation columns. Chemistry uses the eight temperatures and uncertainties in Tables 4–5. Physics uses Table 3 and the fit in Figure 3, converting grams to kilograms. Keep the 14.67 g observation separate from the fit. The PDFs remain available without scripts.
 
 ## A visitor’s route through the workshop
 

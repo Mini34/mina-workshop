@@ -1,3 +1,5 @@
+import { mountInvestigations } from './investigations.js';
+
 // Table 3 of the extended essay. Each row pairs nominal capacitance (µF)
 // with the mean experimental time constant (s) from three discharges.
 export const measurements = [
@@ -50,5 +52,6 @@ function mount() {
   control.addEventListener('input', update);
   update();
   control.closest('.cap-control').hidden = false;
+  mountInvestigations();
 }
 if (typeof document !== 'undefined') mount();

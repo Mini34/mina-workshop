@@ -2,15 +2,17 @@
 .research-heading,.plot-top,.paper-links,.cap-control,.paper-tag,.plot-legend {
   display:flex; align-items:center; justify-content:space-between;
 }
-.research-heading { padding-block:clamp(32px,3.8vw,72px) clamp(24px,2.9vw,55px); gap:12px; }
+.research-heading { padding-block:clamp(32px,3.8vw,72px) clamp(16px,1.65vw,38px); gap:12px; }
 .research-heading h1 { font-size:clamp(56px,7.7vw,145px); }
 .research-heading h1 em { margin-left:.04em; }
 .research-heading .folio-label { text-align:right; }
 .publication {
   display:grid; grid-template-columns:1.05fr 1fr; align-items:center;
-  gap:clamp(32px,5.3vw,105px); border-block:1px solid var(--rule); padding-block:clamp(26px,2.8vw,55px);
+  column-gap:clamp(32px,5.3vw,105px); border-block:1px solid var(--rule); padding-block:clamp(26px,2.8vw,55px);
 }
-.paper-info { grid-column:2; }
+.paper-info { grid-column:2; min-width:0; }
+.paper-heading {grid-row:1; align-self:end}
+.paper-detail {grid-row:2; align-self:start}
 .paper-info .folio-label { display:flex; align-items:center; flex-wrap:wrap; gap:8px 18px; }
 .paper-info .folio-label span { color:var(--accent-type); }
 .paper-info .folio-label span::before {
@@ -30,10 +32,10 @@
 .paper-links a { display:inline-flex; align-items:center; min-height:46px; gap:10px; }
 .paper-links a:first-child { background:var(--type); color:var(--sheet); padding:0 20px; border-radius:30px; }
 .paper-links a:first-child:hover { background:var(--accent-type); }
-.paper-links a:last-child:hover,.journal a:hover,.reading-list a:hover { color:var(--accent-type); }
+.paper-links a+a:hover,.journal a:hover,.reading-list a:hover { color:var(--accent-type); }
 .paper-links a span,.paper-file span { font-size:1.25em; }
 .rc-plot {
-  grid-area:1/1; margin:0; min-width:0; padding:clamp(22px,2.4vw,46px);
+  grid-area:1/1/3/2; margin:0; min-width:0; padding:clamp(22px,2.4vw,46px);
   color:white; background:linear-gradient(135deg,var(--plot) 12%,var(--plot-shade));
   font:400 clamp(12px,1vw,17px)/1.45 var(--code); font-variant-numeric:tabular-nums;
   border-radius:5px;
@@ -52,6 +54,97 @@
 .cap-control input::-webkit-slider-thumb { margin-top:-6px; }
 .cap-control input:focus-visible { outline:2px solid white; outline-offset:2px; }
 .rc-plot figcaption { max-width:70ch; font:400 clamp(12px,.96vw,16px)/1.45 Manrope,sans-serif; color:#f2f5ff; margin-top:4px; }
+.research-index {
+  display:flex; flex-wrap:wrap; align-items:center; gap:0 clamp(16px,3.4vw,70px);
+  margin:0 0 clamp(12px,1.3vw,25px); font-size:clamp(14px,1.13vw,20px);
+}
+.research-index a {display:inline-flex; align-items:center; gap:10px; min-height:44px}
+.research-index a:last-child {margin-left:auto}
+.research-index svg {width:2.55em; fill:none; stroke:currentColor; stroke-width:1.85; overflow:visible}
+.research-index circle {fill:currentColor}
+.research-index svg,.research-index a:hover {color:var(--accent-type)}
+.investigation { border-top:0 }
+.investigation .paper-note + .paper-note {margin-top:12px}
+@media(hover:hover) {
+  .investigation .paper-info h2 a:hover {color:var(--accent-type)}
+}
+.investigation .paper-info h2 em {letter-spacing:-.03em}
+.paper-pages {font:400 clamp(12px,1vw,16px)/1.5 var(--code);color:var(--secondary)}
+.investigation:has([hidden].lab-plot) {display:block}
+.lab-plot {
+  --chart-start:var(--plot); --chart-end:var(--plot-shade);
+  background:linear-gradient(136deg,var(--chart-start),var(--chart-end));
+  padding-top:clamp(14px,1.48vw,30px); container-type:inline-size;
+}
+#math .lab-plot {--chart-start:#5842cf;--chart-end:#242087}
+#chemistry .lab-plot {--chart-start:#007b78;--chart-end:#003d56}
+#physics .lab-plot {--chart-start:#1263c7;--chart-end:#112569}
+html[data-theme=flux] #math .lab-plot {--chart-start:#9a4039;--chart-end:#591e35}
+html[data-theme=flux] #chemistry .lab-plot {--chart-start:#886021;--chart-end:#582711}
+html[data-theme=flux] #physics .lab-plot {--chart-start:var(--plot);--chart-end:var(--plot-shade)}
+html[data-theme=bloom] #math .lab-plot {--chart-start:#565ea5;--chart-end:#22265d}
+html[data-theme=bloom] #chemistry .lab-plot {--chart-start:#236d86;--chart-end:#123660}
+html[data-theme=bloom] #physics .lab-plot {--chart-start:var(--plot);--chart-end:var(--plot-shade)}
+.lab-plot .plot-top {padding-bottom:12px; gap:4px; flex-wrap:wrap}
+.plot-switch {
+  display:flex; background:#080d353d; padding:3px; border-radius:32px;
+  font:600 clamp(13px,1.04vw,17px)/1.2 Manrope,sans-serif; letter-spacing:normal;
+}
+.plot-switch button {background:transparent; border:0; border-radius:22px; min-height:36px; padding:0 16px; font:inherit}
+.plot-switch button:hover {background:#ffffff25}
+.plot-switch button[aria-pressed=true] {background:#fff; color:var(--chart-end)}
+.lab-plot .plot-switch button:focus-visible {outline-color:white}
+.lab-readings {display:grid; grid-template-columns:1fr 1fr auto; align-items:center; gap:12px; margin-top:14px}
+.lab-readings span {font-size:clamp(12px,2.85cqw,17px)}
+.lab-readings strong {
+  font:500 clamp(20px,6.3cqw,44px)/1.24 Manrope,sans-serif; letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums; display:block; white-space:nowrap;
+}
+.lab-art {width:clamp(47px,19cqw,125px)}
+.lab-art svg {margin:0}
+.lab-art .die-pips {fill:var(--chart-end)}
+.lab-plot .lab-chart {cursor:crosshair; touch-action:pan-y; margin:12px 0; user-select:none}
+.lab-chart .lab-axes text {font-size:14px; fill:currentColor}
+.lab-axes path {fill:none; stroke:currentColor; stroke-opacity:.24}
+.lab-axes .baseline {stroke-opacity:.66}
+.lab-series .trace,.lab-series .uncertainty,.lab-series .extension {
+  stroke:currentColor; stroke-linejoin:round; stroke-width:3; fill:none;
+}
+.lab-series .uncertainty {stroke-width:1.6}
+.lab-series .extension {stroke-dasharray:5 6;stroke-width:2}
+.lab-series .wash {fill:url(#scope-shade)}
+.lab-series .sample {fill:currentColor}
+.lab-series .trial,.lab-series .anomaly {stroke:currentColor; stroke-width:2;fill:var(--chart-end)}
+.lab-plot figcaption {min-height:3em}
+.lab-plot .cap-control input {min-height:44px}
+@container (max-width:410px) {
+  .lab-chart .lab-axes text {font-size:18.5px}
+  .lab-art {width:16cqw}
+  .lab-readings {gap:7px}
+  .plot-switch button {padding-inline:11px}
+  .lab-plot figcaption {min-height:4.4em}
+  .plot-switch button {min-height:39px}
+}
+@container (max-width:292px) {
+  .lab-readings strong {font-size:18px}
+  .lab-art {display:none}
+  .lab-readings {grid-template-columns:1fr 1fr}
+  .plot-switch button {padding-inline:9px}
+  .lab-plot .plot-top {letter-spacing:0}
+  .lab-readings {gap:12px}
+}
+@media(max-width:820px) {
+  .research-index {justify-content:space-between;gap:0 10px}
+  .research-index a {gap:6px}
+  .research-index a:last-child {margin-left:0}
+  .research-index svg {width:2em}
+}
+@media(max-width:600px) {
+  .research-index {display:flex;gap:4px;font-size:clamp(12px,3.25vw,15px)}
+  .research-index a {flex-direction:column;gap:4px;justify-content:center;min-width:35px}
+  .research-index .long-index {display:none}
+  .research-index svg {width:2.6em}
+}
 .reading-list { padding-block:clamp(48px,6.2vw,125px) clamp(36px,5vw,85px); }
 .reading-list h2 { font-size:clamp(40px,5.05vw,94px); }
 .reading-list ol { list-style:none; padding:0; border-top:1px solid var(--rule); margin:clamp(28px,3vw,56px) 0 0; }
@@ -70,7 +163,7 @@
 .paper-file { justify-self:end; text-align:right; white-space:nowrap; }
 .paper-file span { color:var(--accent-type); margin-left:6px; }
 @media (max-width:1000px) {
-  .publication { gap:3vw; grid-template-columns:1fr 1.05fr; }
+  .publication { column-gap:3vw; grid-template-columns:1fr 1.05fr; }
   .journal a { display:block; margin-left:0; }
   .paper-links { column-gap:16px; }
   .paper-links a:first-child { padding-inline:14px; }
@@ -81,8 +174,9 @@
   .research-heading .folio-label { text-align:left; }
   .research-heading br { display:none; }
   .research-heading br+span { margin-left:10px; }
-  .publication { grid-template-columns:1fr; gap:30px; }
+  .publication { grid-template-columns:1fr; }
   .paper-info,.rc-plot { grid-area:auto; }
+  .paper-detail {margin-top:20px}
   .paper-info h2 { max-width:27ch; font-size:clamp(26px,4.8vw,40px); }
   .rc-plot { padding:clamp(18px,4.8vw,34px); font-size:clamp(12px,2.1vw,15px); }
   .plot-legend strong { font-size:clamp(22px,4.5vw,36px); }
