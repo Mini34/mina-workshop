@@ -217,16 +217,48 @@
                     <img src="assets/img/research/jupiter.webp" width="1536" height="1024" loading="lazy" alt="Illustration of Jupiter and the four moons Galileo observed. Sizes and positions are illustrative.">
                   </div>
                   <div class="optic-art ledger" hidden>
-                    <img src="assets/img/research/ledger.webp" width="1320" height="880" loading="lazy" alt="An imagined ledger with a gap down the middle, representing a voice missing from an archive.">
+                    <img src="assets/img/research/ledger-seal.webp" width="1320" height="880" loading="lazy" alt="An imagined ledger with a gap down the middle, representing a voice missing from an archive.">
+                    <svg class="trace-lines" viewBox="0 0 600 400" aria-hidden="true" fill="none" stroke-linecap="round">
+                      <g class="ledger-trace">
+                        <path d="M31 117 Q130 141 220 146 M20 211 Q99 236 198 247 M328 215 Q458 223 579 239 M368 115 432 120 M528 128 562 130"/>
+                        <path stroke-width="1.8" d="M171 52 112 293 M201 52 151 302 M534 52 487 306 M558 50 510 313"/>
+                      </g>
+                      <path class="missing-lines" d="M222 146 364 115 M198 247 328 215"/>
+                    </svg>
+                  </div>
+                  <div class="optic-art stone" hidden>
+                    <img src="assets/img/research/rosetta.webp" width="1248" height="832" loading="lazy" alt="Illustration of the three scripts on the Rosetta Stone, with schematic markings.">
+                    <svg class="trace-lines" viewBox="0 0 600 400" aria-hidden="true">
+                      <path class="glyph-band" d="M25 120 105 78 307 36 550 32 558 126 24 130Z"/>
+                      <path class="demotic-band" d="M20 143 560 138 565 251 19 256Z"/>
+                      <path class="greek-band" d="M20 267 570 262 562 374 17 374Z"/>
+                      <path class="script-link" d="M480 79h41v239h-41m-18-118h59" fill="none"/>
+                      <g class="script-beads"><circle cx="480" cy="79" r="5"/><circle cx="462" cy="200" r="5"/><circle cx="480" cy="318" r="5"/></g>
+                    </svg>
+                  </div>
+                  <div class="optic-art scrolls" hidden>
+                    <div class="fragment fragment-left"><img src="assets/img/research/scroll.webp" width="1248" height="832" loading="lazy" alt="Two illustrated fragments of a manuscript, with a hole in the right piece and a tear through the rows of writing."></div>
+                    <div class="fragment fragment-right" aria-hidden="true"><img src="assets/img/research/scroll.webp" width="1248" height="832" loading="lazy" alt=""></div>
+                    <svg class="trace-lines" viewBox="0 0 600 400" aria-hidden="true">
+                      <path class="join-guides" d="M274 188H519 M274 236H519"/>
+                    </svg>
                   </div>
                   <div class="loupe" aria-hidden="true" hidden></div>
                   <div class="lens-rim" aria-hidden="true" hidden></div>
+                  <div class="detail-pins" role="group" aria-label="Inspect a detail" hidden></div>
                 </div>
                 <span class="plate-title">Illustration</span>
+                <span class="detail-count" aria-hidden="true" hidden></span>
                 <div class="optic-tools" hidden>
                   <button class="switch-night" type="button" aria-controls="optic-note">
                     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 2a8 8 0 1 0 9 10A7 7 0 0 1 9 2Z"/><path d="M15 2v6m-3-3h6"/></svg>
                     <span>Next night</span>
+                  </button>
+                  <button class="study-source" type="button" aria-controls="optic-note" hidden>
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
+                      <path d="m2 7 8-4 8 4-8 4zM2 10.5l8 4 8-4M2 14l8 4 8-4"/>
+                    </svg>
+                    <span></span>
                   </button>
                   <button class="step-lens" type="button" aria-controls="optic-note">Next detail <span aria-hidden="true">→</span></button>
                 </div>
@@ -236,12 +268,24 @@
                   <button type="button">Astronomy</button>
                   <button type="button">History</button>
                 </div>
+                <div class="source-strip" role="group" aria-label="Explore a historical source" hidden>
+                  <button type="button" data-source="history"><img src="assets/img/research/ledger-seal.webp" loading="lazy" alt="">Ledger</button>
+                  <button type="button" data-source="stone"><img src="assets/img/research/rosetta.webp" loading="lazy" alt="">Rosetta Stone</button>
+                  <button type="button" data-source="scrolls"><img src="assets/img/research/scroll.webp" loading="lazy" alt="">Scrolls</button>
+                </div>
                 <p id="optic-note" aria-live="polite" aria-atomic="true"><strong>Jupiter</strong> <span>Galileo returned to the same patch of sky and watched four points of light change position around the planet.</span></p>
+                <div class="archive-foot" hidden>
+                  <span class="wheel-hint"><span>Click the image, then scroll</span><span>Scroll the image or tap a number</span></span>
+                  <span class="touch-hint">Drag the lens or tap a number</span>
+                  <a href="https://www.facinghistory.org/ideas-week/problem-archival-silences" data-ref="history">Facing History <span aria-hidden="true">↗</span></a>
+                  <a href="https://www.britishmuseum.org/blog/everything-you-ever-wanted-know-about-rosetta-stone" data-ref="stone">British Museum <span aria-hidden="true">↗</span></a>
+                  <a href="https://www.deadseascrolls.org.il/learn-about-the-scrolls/conservation" data-ref="scrolls">Scrolls archive <span aria-hidden="true">↗</span></a>
+                </div>
               </figcaption>
             </figure>
             <div class="paper-info paper-detail">
               <p class="paper-note">Galileo could point his telescope at Jupiter again the next night. What can a historian do when the person they want to hear from left no written account?</p>
-              <p class="paper-note">In the sciences, I looked at how independent observations can expose an error. In history, I asked which gaps a second source can fill.</p>
+              <p class="paper-note">I asked which gaps a second source could fill. Trace the entries in a <a href="research.html?lens=history#tok-essay">torn ledger</a>, compare scripts on the <a href="research.html?lens=stone#tok-essay">Rosetta Stone</a> or fit fragments of the <a href="research.html?lens=scrolls#tok-essay">Dead Sea Scrolls</a> together.</p>
               <div class="paper-links">
                 <a href="assets/documents/research/tok-essay.pdf" aria-label="Read Theory of Knowledge essay, PDF, 11 pages">Read PDF <span aria-hidden="true">↗</span></a>
                 <span class="paper-pages">11 pages</span>

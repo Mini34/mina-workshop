@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { acid, sphere, fittedSquare, pig, chartData } from '../assets/js/investigations.js';
 import { focusAt, readingAt, views } from '../assets/js/essays.js';
+import { isArchive, sources, spotFor, wheelStep } from '../assets/js/archives.js';
 import { discharge, measurements } from '../assets/js/research.js';
 
 test('All 21 Table 3 cases use a 67.2 kΩ resistor and show the measured decay at 1/e', () => {
@@ -99,9 +100,83 @@ test('each detail reached by button is also reachable by lens position', () => {
       assert.ok(note.length);
     });
   }
-  assert.deepEqual([23, 47, 80].map(x => focusAt('history', x, 45)), [1, 0, 2]);
+  assert.deepEqual([23, 47, 72, 80].map(x => focusAt('history', x, 45)), [1, 0, 2, 4]);
   assert.equal(focusAt('history', 54, 15), 0);
-  assert.equal(focusAt('history', 54, 85), 2);
+  // Off the torn edge and away from handwriting, do not guess a detail.
+  assert.equal(focusAt('history', 54, 85), -1);
+});
+
+test('all historical sources have five accessible targets with distinct comparison notes', () => {
+  assert.deepEqual(Object.keys(sources), ['history', 'stone', 'scrolls']);
+  for (const key of [null, 'first', 'toString', '__proto__', 'constructor', '']) assert.equal(isArchive(key), false);
+  const readings = new Set();
+  for (const [key, { details, action }] of Object.entries(sources)) {
+    assert.ok(isArchive(key));
+    assert.equal(details.length, 5);
+    assert.equal(new Set(action).size, 2);
+    for (const [i, [, , label, note, extra]] of details.entries()) {
+      for (const reading of [note, extra]) {
+        assert.ok(reading?.trim(), label);
+        assert.ok(!readings.has(reading), label);
+        readings.add(reading);
+      }
+      for (const joined of [false, true]) {
+        const [x, y] = spotFor(key, i, joined);
+        assert.ok(x > 7 && x < 93 && y >= 12 && y < 79, label);
+        assert.equal(focusAt(key, x, y, joined), i, label);
+        assert.equal(focusAt(key, x - 2, y + 3, joined), i, label);
+        for (let j = 0; j < i; j++) {
+          const [a, b] = spotFor(key, j, joined);
+          // Allow a 34 px touch target even on a 270 px wide plate.
+          assert.ok(Math.hypot(x - a, (y - b) * 2 / 3) * 2.7 > 34, label);
+        }
+      }
+    }
+  }
+  assert.equal(readings.size, 30);
+});
+
+test('the torn edges stay central while parchment details follow each moving piece', () => {
+  const delta = i => {
+    const split = spotFor('scrolls', i);
+    return spotFor('scrolls', i, true).map((v, j) => v - split[j]);
+  };
+  assert.deepEqual(delta(0), [0, 0]);
+  assert.deepEqual(delta(1), [4.5, 4]);
+  assert.deepEqual(delta(2), [-4.5, -4]);
+  assert.deepEqual(delta(3), delta(2));
+  assert.deepEqual(delta(4), delta(1));
+});
+
+const wheel = (deltaY, timeStamp = 0, options = {}) => ({ deltaX: 0, deltaY, timeStamp, deltaMode: 0, ...options });
+
+test('wheel navigation absorbs inertia, permits reversals and releases at either end', () => {
+  assert.equal(wheelStep(wheel(-50), 0, 5), null);
+  assert.equal(wheelStep(wheel(50), 4, 5), null);
+  const start = wheelStep(wheel(16), 3, 5);
+  assert.equal(start.index, 3);
+  const end = wheelStep(wheel(20, 20), 3, 5, start);
+  assert.equal(end.index, 4);
+  const tail = wheelStep(wheel(8, 40), 4, 5, end);
+  assert.equal(tail.index, 4);
+  assert.equal(wheelStep(wheel(45, 230), 4, 5, tail), null);
+  assert.equal(wheelStep(wheel(-45, 65), 4, 5, tail).index, 3);
+  assert.equal(wheelStep(wheel(45), -1, 5).index, 0);
+  assert.equal(wheelStep(wheel(-45), -1, 5).index, 4);
+});
+
+test('continuous scrolling can advance again and browser gestures pass through', () => {
+  let state = null;
+  for (let t = 0; t <= 400; t += 50) {
+    state = wheelStep(wheel(42, t), state?.index ?? 0, 5, state);
+    assert.equal(state.index, t < 380 ? 1 : 2);
+  }
+  for (const options of [{ctrlKey: true}, {metaKey: true}, {shiftKey: true}, {deltaX: 60}]) {
+    assert.equal(wheelStep(wheel(45, 0, options), 1, 5), null);
+  }
+  assert.equal(wheelStep(wheel(0), 1, 5), null);
+  assert.equal(wheelStep(wheel(2, 0, {deltaMode: 1}), 1, 5).index, 2);
+  assert.equal(wheelStep(wheel(-1, 0, {deltaMode: 2}), 1, 5).index, 0);
 });
 
 test('the second illustrated night keeps moon identities and changes the configuration', () => {

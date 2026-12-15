@@ -81,7 +81,12 @@
 .vigil .plate-switch button[aria-pressed=true] { background:var(--pen); color:white; }
 
 /* The original and magnified prints share a coordinate system. */
-.optics { --print:#112b39; --ink:#f6f1df; }
+.optics { --print:#112b39; --ink:#f6f1df; scroll-margin-top:calc(var(--nav-h) + 10px); }
+#tok-essay .paper-note a {
+  color:var(--accent-type); font-weight:600; white-space:nowrap; text-decoration:underline;
+  text-underline-offset:.18em; text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);
+}
+#tok-essay .paper-note a:hover { text-decoration-color:currentColor; }
 .optic-frame { background:#080f1a; }
 .optic-field {
   --diameter:44cqw; position:absolute; inset:0; cursor:grab;
@@ -102,9 +107,10 @@
   content:attr(data-moon); position:absolute; top:calc(100% + .7cqw); left:50%; transform:translateX(-50%);
   color:#ffebbd; font:400 clamp(7.5px,1.6cqw,11px)/1.4 var(--code); text-shadow:0 1px 4px #111;
 }
-.loupe.in-gap .ledger::after {
-  content:"Whose\A voice?"; position:absolute; top:48%; left:46%; transform:translate(-50%,-50%) rotate(7deg);
-  white-space:pre; color:#ffe8b3; text-align:center; font:italic 600 3.7cqw/1 FolioReader,serif;
+.loupe.in-gap::after {
+  content:"Whose\A voice?"; position:absolute; top:clamp(23%,var(--y),68%); left:calc(53% - var(--y) * .14);
+  transform:translate(-50%,-50%) rotate(7deg); white-space:pre; color:#ffe8b3; text-align:center;
+  font:italic 600 5.4cqw/1 FolioReader,serif; text-shadow:0 1px .8cqw #080e17;
 }
 /* Clip the transformed layer without creating a scrollable ancestor for the controls. */
 .loupe { overflow:clip; clip-path:circle(calc(var(--diameter) / 2) at var(--x) var(--y)); }
@@ -145,6 +151,112 @@
 .optics > figcaption p { color:#d7e5ec; }
 .optics > figcaption strong { color:#fed591; }
 .optics > figcaption strong::after { content:"  /"; font-weight:400; margin:0 .25em 0 .2em; opacity:.72; }
+
+/* The archive shares the brass lens. Marks stay in the unmagnified
+   coordinate system so the visitor can tap the detail they see. */
+.optics .study-source svg { width:1.28em; }
+.optics .study-source[aria-pressed=true] { color:#20170e; background:#ffe6b3; }
+.optics .study-source[aria-pressed=true]:focus-visible { outline-color:#fff; }
+.detail-count {
+  position:absolute; pointer-events:none; top:3.6cqw; right:4cqw; color:#fff;
+  text-shadow:0 1px 5px #0e0c05; font:400 clamp(10px,2.25cqw,16px)/1.4 var(--code);
+}
+.detail-pins { position:absolute; inset:0; pointer-events:none; }
+.detail-pins button {
+  position:absolute; width:clamp(37px,8.4cqw,61px); aspect-ratio:1; border-radius:50%;
+  transform:translate(-50%,-50%); color:#ffe4ad; pointer-events:auto;
+  display:grid; place-items:center; isolation:isolate; font:400 clamp(12px,2.6cqw,20px)/1 var(--code);
+}
+.detail-pins button::before {
+  content:""; position:absolute; inset:12%; z-index:-1; background:#0b1e2bf7;
+  border:1px solid #ffdc9c; border-radius:50%; box-shadow:0 0 0 3px #10142147,0 2px 8px #080c16a1;
+}
+.detail-pins button[aria-pressed=true]:not(:focus-visible) { opacity:0; pointer-events:none; }
+.detail-pins button:is(:hover,:focus-visible) { color:#17202b; }
+.detail-pins button:is(:hover,:focus-visible)::before { background:#ffe4ad; }
+.detail-pins button:focus-visible { outline-color:white; outline-offset:0; }
+.lens-stamp {
+  pointer-events:none; user-select:none; position:absolute; left:clamp(max(17%,51px),var(--x),min(83%,100% - 51px));
+  top:clamp(22%,calc(var(--y) + 10cqw),76%); transform:translate(-50%,-50%) rotate(-3deg);
+  color:#ffe6b2; background:#0b1d2bf5; padding:.22em .5em .14em; white-space:nowrap;
+  font:italic 600 clamp(13px,3.6cqw,24px)/1.1 FolioReader,serif; border-radius:2px;
+  box-shadow:0 1px 5px #090d1390;
+}
+.lens-stamp.above { top:max(19%,calc(var(--y) - 10cqw)); }
+.optic-field:has(.detail-pins:not([hidden])) > .optic-art { filter:saturate(.82) brightness(.79) blur(.12cqw); }
+.optic-art .trace-lines { position:absolute; inset:0; width:100%; opacity:0; }
+.comparing .trace-lines { opacity:1; }
+.ledger-trace { stroke:#982408; stroke-width:3; }
+.missing-lines { stroke:#ffe5b0; stroke-width:2; stroke-dasharray:4 7; }
+.stone .trace-lines path:not(.script-link) { stroke:currentColor; fill:currentColor; fill-opacity:.2; stroke-width:1.8; }
+.glyph-band { color:#ffd071; }
+.demotic-band { color:#89deff; }
+.greek-band { color:#ff977a; }
+.script-link { stroke:#fff5d0; stroke-width:3; }
+.script-beads { fill:#fff5d0; }
+.scrolls {
+  background:radial-gradient(ellipse at 38% 37%,#264859,#132838 68%,#081a27);
+}
+.fragment {
+  position:absolute; inset:0; transform:translate(var(--dx),var(--dy));
+  filter:drop-shadow(1.2cqw 1.2cqw 1cqw #081322ce);
+}
+.fragment img { position:absolute; inset:7.5%; width:85%; }
+.comparing .fragment { transform:translate(0,0); }
+.join-guides { stroke:#892009; stroke-width:2.2; stroke-dasharray:14 3; }
+.source-strip {
+  display:grid; grid-template-columns:1fr 1.38fr 1fr; gap:1cqw; margin-top:2cqw;
+  border-bottom:1px solid #ffefcb3b;
+}
+.source-strip button {
+  display:flex; justify-content:center; align-items:center; gap:.55em; padding:.55em 0;
+  min-height:44px; border-bottom:2px solid transparent; margin-bottom:-1px;
+  font:600 clamp(12px,2.7cqw,18px)/1.25 Manrope,sans-serif;
+}
+.source-strip img { width:2em; height:2em; object-fit:cover; border-radius:3px; box-shadow:0 1px 5px #0004; }
+.source-strip button[aria-pressed=true] { color:#ffdc97; border-color:currentColor; }
+.source-strip button:hover, .archive-foot a:hover { color:#ffe0a6; }
+.archive-foot {
+  display:flex; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap;
+  font:400 clamp(11px,2.35cqw,16px)/1.35 Manrope,sans-serif; margin:1.2cqw 0 -1.8cqw; color:#b4c9d2;
+}
+.optics:has(.archive-foot:not([hidden])) > figcaption p { min-height:4.35em; }
+.touch-hint, .wheel-hint span:last-child, .optics:focus-within .wheel-hint span:first-child { display:none; }
+.optics:focus-within .wheel-hint span:last-child { display:inline; }
+.archive-foot a { display:inline-flex; align-items:center; gap:.4em; min-height:32px; color:#ffdeaa; }
+.archive-foot a span { font-size:1.2em; }
+.archive-foot a:focus-visible { outline-color:#fff; }
+@media (pointer:coarse) {
+  .wheel-hint { display:none; }
+  .touch-hint { display:block; }
+}
+@container (max-width:385px) {
+  .source-strip button { gap:.3em; }
+  .source-strip img { width:1.55em; height:1.65em; }
+  .optics:has(.archive-foot:not([hidden])) > figcaption p { min-height:5.8em; }
+}
+@container (max-width:326px) {
+  .source-strip button { flex-direction:column; padding:.55em 0; gap:5px; }
+  .source-strip img { width:3.5em; height:1.7em; }
+  .archive-foot { font-size:11px; }
+  .archive-foot > span { max-width:49%; text-wrap:balance; }
+  .optic-frame .detail-count, .optic-frame .plate-title { letter-spacing:0; font-size:9px; }
+  .optic-frame .detail-pins button { width:34px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.motion-off) .fragment, html:not(.motion-off) .trace-lines,
+  html:not(.motion-off) .source-strip button { transition:transform .62s cubic-bezier(.22,.75,.24,1),opacity .35s,border-color .25s; }
+  html:not(.motion-off) .comparing .scrolls .trace-lines { transition-delay:.26s; }
+  html:not(.motion-off) .gliding { --travel:.38s cubic-bezier(.22,.75,.24,1); }
+  html:not(.motion-off) .gliding .loupe { transition:clip-path var(--travel); }
+  html:not(.motion-off) .gliding .loupe .optic-art { transition:transform-origin var(--travel); }
+  html:not(.motion-off) .gliding :is(.lens-rim,.lens-stamp,.detail-pins button) {
+    transition:left var(--travel), top var(--travel);
+  }
+  html:not(.motion-off) .gliding .loupe.in-gap::after { animation:reveal-name .25s .14s backwards; }
+  html:not(.motion-off) .comparing .ledger-trace { animation:trace-entry .85s ease-out; }
+  @keyframes trace-entry { from { stroke-dasharray:0 340; } to { stroke-dasharray:340 0; } }
+}
 
 /* The exhibition keeps the original objects upright and their notes on the back. */
 .exhibition {
