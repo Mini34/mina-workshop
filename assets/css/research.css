@@ -1,5 +1,5 @@
 /* The research shelf uses the portfolio typography and the current cover ink. */
-.research-heading,.plot-top,.paper-links,.cap-control,.paper-tag,.plot-legend {
+.research-heading,.plot-top,.paper-links,.cap-control,.plot-legend {
   display:flex; align-items:center; justify-content:space-between;
 }
 .research-heading { padding-block:clamp(32px,3.8vw,72px) clamp(16px,1.65vw,38px); gap:12px; }
@@ -19,21 +19,20 @@
   content:""; display:inline-block; width:6px; height:6px; background:currentColor;
   vertical-align:2px; border-radius:50%; margin-right:7px;
 }
-.paper-info h2 { font-size:clamp(28px,2.55vw,48px); line-height:1.13; letter-spacing:-.048em; margin:18px 0; text-wrap:pretty; }
-.paper-info h2 span { color:var(--secondary); }
-.paper-info .paper-note,.paper-summary p {
+.paper-info :is(h2,h3) { font-size:clamp(28px,2.55vw,48px); font-weight:400; line-height:1.13; letter-spacing:-.048em; margin:18px 0; text-wrap:pretty; }
+.paper-info :is(h2,h3) span { color:var(--secondary); }
+.paper-info .paper-note {
   font-size:clamp(15px,1.12vw,20px); line-height:1.58; color:var(--secondary); max-width:67ch;
 }
 .paper-info .journal { font-size:clamp(13px,1vw,18px); margin-top:20px; line-height:1.75; }
 .journal cite { font-style:normal; font-weight:600; }
 .journal a { margin-left:12px; color:var(--secondary); text-decoration:underline; text-underline-offset:3px; }
 .paper-links { justify-content:flex-start; flex-wrap:wrap; gap:8px 24px; margin-top:22px; }
-.paper-links a,.paper-file { font-size:clamp(14px,1.05vw,18px); font-weight:600; }
-.paper-links a { display:inline-flex; align-items:center; min-height:46px; gap:10px; }
+.paper-links a { font-size:clamp(14px,1.05vw,18px); font-weight:600; display:inline-flex; align-items:center; min-height:46px; gap:10px; }
 .paper-links a:first-child { background:var(--type); color:var(--sheet); padding:0 20px; border-radius:30px; }
 .paper-links a:first-child:hover { background:var(--accent-type); }
-.paper-links a+a:hover,.journal a:hover,.reading-list a:hover { color:var(--accent-type); }
-.paper-links a span,.paper-file span { font-size:1.25em; }
+.paper-links a+a:hover,.journal a:hover { color:var(--accent-type); }
+.paper-links a span { font-size:1.25em; }
 .rc-plot {
   grid-area:1/1/3/2; margin:0; min-width:0; padding:clamp(22px,2.4vw,46px);
   color:white; background:linear-gradient(135deg,var(--plot) 12%,var(--plot-shade));
@@ -66,9 +65,9 @@
 .investigation { border-top:0 }
 .investigation .paper-note + .paper-note {margin-top:12px}
 @media(hover:hover) {
-  .investigation .paper-info h2 a:hover {color:var(--accent-type)}
+  .investigation .paper-info :is(h2,h3) a:hover {color:var(--accent-type)}
 }
-.investigation .paper-info h2 em {letter-spacing:-.03em}
+.investigation .paper-info :is(h2,h3) em {color:var(--accent-type);letter-spacing:-.03em}
 .paper-pages {font:400 clamp(12px,1vw,16px)/1.5 var(--code);color:var(--secondary)}
 .investigation:has([hidden].lab-plot) {display:block}
 .lab-plot {
@@ -147,27 +146,11 @@ html[data-theme=bloom] #physics .lab-plot {--chart-start:var(--plot);--chart-end
 }
 .reading-list { padding-block:clamp(48px,6.2vw,125px) clamp(36px,5vw,85px); }
 .reading-list h2 { font-size:clamp(40px,5.05vw,94px); }
-.reading-list ol { list-style:none; padding:0; border-top:1px solid var(--rule); margin:clamp(28px,3vw,56px) 0 0; }
-.reading-list li {
-  display:grid; grid-template-columns:1.12fr 2.65fr .55fr; align-items:baseline; column-gap:3vw;
-  padding-block:clamp(28px,3.2vw,58px); border-bottom:1px solid var(--rule);
-  scroll-margin-top:var(--nav-h);
-}
-.paper-tag { gap:clamp(12px,2vw,35px); justify-content:flex-start; align-items:baseline; }
-.paper-tag .folio-label { color:var(--accent-type); }
-.paper-summary h3 a { display:block; }
-.paper-tag strong { display:block; font-weight:600; font-size:clamp(15px,1.17vw,22px); letter-spacing:-.02em; }
-.paper-tag div span,.paper-file small { display:block; font-size:clamp(13px,.97vw,17px); font-weight:400; color:var(--secondary); }
-.paper-summary h3 { font-size:clamp(23px,2.04vw,38px); line-height:1.23; font-weight:500; letter-spacing:-.042em; text-wrap:pretty; }
-.paper-summary p { margin-top:12px; }
-.paper-file { justify-self:end; text-align:right; white-space:nowrap; }
-.paper-file span { color:var(--accent-type); margin-left:6px; }
 @media (max-width:1000px) {
   .publication { column-gap:3vw; grid-template-columns:1fr 1.05fr; }
   .journal a { display:block; margin-left:0; }
   .paper-links { column-gap:16px; }
   .paper-links a:first-child { padding-inline:14px; }
-  .reading-list li { grid-template-columns:1fr 2.25fr auto; }
 }
 @media (max-width:820px) {
   .research-heading { align-items:flex-start; flex-direction:column-reverse; gap:18px; }
@@ -177,14 +160,10 @@ html[data-theme=bloom] #physics .lab-plot {--chart-start:var(--plot);--chart-end
   .publication { grid-template-columns:1fr; }
   .paper-info,.rc-plot { grid-area:auto; }
   .paper-detail {margin-top:20px}
-  .paper-info h2 { max-width:27ch; font-size:clamp(26px,4.8vw,40px); }
+  .paper-info :is(h2,h3) { max-width:27ch; font-size:clamp(26px,4.8vw,40px); }
   .rc-plot { padding:clamp(18px,4.8vw,34px); font-size:clamp(12px,2.1vw,15px); }
   .plot-legend strong { font-size:clamp(22px,4.5vw,36px); }
   .plot-legend { gap:12vw; }
-  .reading-list li { grid-template-columns:1fr auto; gap:17px 8px; align-items:center; }
-  .paper-summary { grid-column:1/-1; grid-row:2; }
-  .paper-file { padding-block:3px; }
-  .paper-file small { font-size:12px; }
 }
 @media (max-width:560px) {
   .research-heading h1 { font-size:10.25vw; }
@@ -195,7 +174,6 @@ html[data-theme=bloom] #physics .lab-plot {--chart-start:var(--plot);--chart-end
   .paper-info .folio-label { gap:10px; }
 }
 @media (max-width:370px) {
-  .paper-tag .folio-label { display:none; }
   .plot-legend strong { font-size:19px; }
   .plot-legend div::before { width:14px; margin-right:5px; }
 }

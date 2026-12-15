@@ -1,4 +1,4 @@
-// One viewer for the project index, standalone studies and the project dialog.
+// One viewer for the project index, standalone studies, research and the project dialog.
 export const photoDialog = document.createElement('dialog');
 photoDialog.className = 'photo-dialog';
 photoDialog.id = 'photo-dialog';
@@ -11,7 +11,7 @@ photoDialog.innerHTML = `
     <button class="dialog-close" type="submit" aria-label="Close enlarged image" autofocus>Close</button>
   </form>
   <figure>
-    <div class="photo-pan" role="region" aria-label="Photo"><img id="large-photo" alt="" decoding="sync"></div>
+    <div class="photo-pan" role="region" aria-label="Enlarged image"><img id="large-photo" alt="" decoding="sync"></div>
     <figcaption id="photo-caption" aria-live="polite"></figcaption>
   </figure>`;
 document.body.append(photoDialog);
@@ -22,7 +22,7 @@ const photo = photoDialog.querySelector('img');
 const caption = photoDialog.querySelector('figcaption');
 let gallery = [];
 let current = 0;
-let opener;
+let restoreGallery;
 
 function fitPhoto() {
   zoom.textContent = 'Zoom in';
@@ -36,7 +36,7 @@ zoom.addEventListener('click', () => {
   const width = photo.clientWidth;
   if (!width) return;
   photo.style.width = Math.min(width * 3.5, Math.max(width * 1.5, photo.naturalWidth)) + 'px';
-  zoom.textContent = 'Fit photo';
+  zoom.textContent = 'Fit image';
   pan.tabIndex = 0;
   pan.focus({ preventScroll: true });
   // Keep diagram labels at the upper left in view. Centre portrait subjects.
@@ -64,19 +64,28 @@ function showPhoto(index) {
   caption.textContent = count + detail;
 }
 
-export function bindPhotoGallery(container) {
+// A gallery that displays just one object can follow the last enlarged image.
+export function bindPhotoGallery(container, onReturn) {
   const buttons = [...container.querySelectorAll('[data-photo]')];
+  function open(index, trigger = buttons[index]) {
+    gallery = buttons;
+    restoreGallery = () => {
+      onReturn?.(current);
+      const target = trigger.getClientRects().length ? trigger : buttons[current];
+      target.focus({ preventScroll: true });
+    };
+    previous.hidden = next.hidden = gallery.length < 2;
+    showPhoto(index);
+    photoDialog.showModal();
+  }
   buttons.forEach((button, index) => {
-    button.setAttribute('aria-label', 'Enlarge photo · ' + button.querySelector('img').alt);
+    if (!button.hasAttribute('aria-label')) {
+      button.setAttribute('aria-label', 'Enlarge photo · ' + button.querySelector('img').alt);
+    }
     button.setAttribute('aria-haspopup', 'dialog');
-    button.addEventListener('click', () => {
-      opener = button;
-      gallery = buttons;
-      previous.hidden = next.hidden = gallery.length < 2;
-      showPhoto(index);
-      photoDialog.showModal();
-    });
+    button.addEventListener('click', () => open(index));
   });
+  return open;
 }
 
 // Leave the full images and their credits readable without JavaScript.
@@ -106,7 +115,7 @@ photoDialog.addEventListener('click', event => {
 });
 photoDialog.addEventListener('close', () => {
   photo.removeAttribute('src');
-  opener?.focus({ preventScroll: true });
+  restoreGallery?.();
+  restoreGallery = null;
   gallery = [];
-  opener = null;
 });

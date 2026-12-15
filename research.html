@@ -6,7 +6,7 @@
   <style>@view-transition { navigation: auto; }</style>
   <script src="assets/js/site.js"></script>
   <meta name="theme-color" content="#04050a">
-  <meta name="description" content="Explore my published RC study, change a dice strategy, compare pH readings and track a falling sphere. Read the papers and my IB essays.">
+  <meta name="description" content="Explore four interactive experiments, read Camus through two perspectives and examine the evidence behind my Theory of Knowledge exhibition.">
   <title>Research &amp; writing · Mina Soliman</title>
   <link rel="stylesheet" href="assets/css/workshop.css">
   <link rel="icon" type="image/svg+xml" href="assets/img/ms.svg">
@@ -14,7 +14,7 @@
   <link rel="canonical" href="https://minasoliman.ca/research.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Research &amp; writing · Mina Soliman">
-  <meta property="og:description" content="Explore my published RC study, change a dice strategy, compare pH readings and track a falling sphere. Read the papers and my IB essays.">
+  <meta property="og:description" content="Explore four interactive experiments, read Camus through two perspectives and examine the evidence behind my Theory of Knowledge exhibition.">
   <meta property="og:url" content="https://minasoliman.ca/research.html">
   <meta property="og:image" content="https://minasoliman.ca/assets/img/cover-pico.webp">
   <meta name="twitter:card" content="summary_large_image">
@@ -24,7 +24,9 @@
   <link rel="stylesheet" href="assets/css/site.css">
   <script type="module" src="assets/js/analytics.js"></script>
   <link rel="stylesheet" href="assets/css/research.css">
+  <link rel="stylesheet" href="assets/css/essays.css">
   <script type="module" src="assets/js/research.js"></script>
+  <script type="module" src="assets/js/essays.js"></script>
 </head>
 <body data-page="research">
   <a class="skip" href="#main">Skip to content</a>
@@ -155,33 +157,163 @@
           </div>
         </article>
         <section class="reading-list" id="essays" aria-labelledby="list-title">
-          <h2 id="list-title">Essays <em>&amp; exhibition</em></h2>
-          <ol start="5">
-            <li id="english-hl">
-              <div class="paper-tag"><span class="folio-label">05</span><div><strong>English A Literature HL</strong><span>Higher level essay</span></div></div>
-              <div class="paper-summary">
-                <h3><a href="assets/documents/research/english-hl.pdf">Parataxis, Perception, and Performed Morality in Albert Camus’ <em>The Outsider</em></a></h3>
-                <p>I followed Meursault’s short, matter-of-fact sentences from the funeral to the courtroom, where the way he grieves becomes evidence against him.</p>
+          <header class="reading-heading">
+            <h2 id="list-title">Essays <em>&amp; exhibition</em></h2>
+            <nav class="essay-index" aria-label="Essays and exhibition">
+              <a href="#english-hl"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M3 7h16v6a8 7 0 0 1-16 0zM19 8h3a3.5 3.5 0 0 1 0 7h-3M1 22h21M8 4l1-3m4 3 1-3"/></svg>English HL</a>
+              <a href="#tok-essay"><svg viewBox="0 0 28 24" aria-hidden="true"><circle cx="11" cy="10" r="8.5"/><path d="M6 10a5 5 0 0 1 5-5m6 11 7 6"/></svg>TOK essay</a>
+              <a href="#tok-exhibition"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M4 15 1 6l16-5 1 4m-8 0L21 3l1 5M6 8h20v14H6zM9 16l4-3 4 3 3-2 3 2M9 19h14"/></svg>Exhibition</a>
+            </nav>
+          </header>
+          <article class="publication" id="english-hl" aria-labelledby="english-title">
+            <header class="paper-info paper-heading">
+              <p class="folio-label">05 &nbsp; English A Literature HL <span>Higher level essay</span></p>
+              <h3 id="english-title"><a href="assets/documents/research/english-hl.pdf">Parataxis, Perception, and Performed Morality in Albert Camus’ <em>The Outsider</em></a></h3>
+            </header>
+            <figure class="reading-plate vigil" aria-label="One cup, two readings">
+              <div class="vigil-picture">
+                <img src="assets/img/research/vigil.webp" width="1200" height="800" loading="lazy" alt="An empty chair and a cup of coffee in a sunlit room. In court the same cup is circled in red.">
+                <div class="vigil-text"><span>“I drank it.”</span><small>Camus, p. 8</small></div>
+                <div class="court-layer">
+                  <img src="assets/img/research/vigil.webp" width="1200" height="800" loading="lazy" alt="">
+                  <span>Indifference?</span>
+                  <svg viewBox="0 0 600 400" fill="none" aria-hidden="true">
+                    <path d="M373 114Q441 94 547 98Q495 98 428 109M493 116Q520 150 480 198M478 181l1 18 19-9"/>
+                    <path d="M481 212C330 170 244 311 352 351C451 388 571 322 528 252Q513 229 479 216C419 195 342 210 313 257"/>
+                  </svg>
+                </div>
+                <div class="vigil-line" aria-hidden="true">
+                  <svg viewBox="0 0 40 40" fill="none"><path d="m16 14-6 6 6 6m8-12 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <input id="reading-split" type="range" min="0" max="100" value="44" aria-label="Compare the vigil with the court’s reading" aria-describedby="vigil-note" hidden>
               </div>
-              <a class="paper-file" href="assets/documents/research/english-hl.pdf" aria-label="Read English A Literature HL higher level essay, PDF, 8 pages">Read PDF <span aria-hidden="true">↗</span><small>8 pages</small></a>
-            </li>
-            <li id="tok-essay">
-              <div class="paper-tag"><span class="folio-label">06</span><div><strong>Theory of Knowledge</strong><span>Essay</span></div></div>
-              <div class="paper-summary">
-                <h3><a href="assets/documents/research/tok-essay.pdf">In the production of knowledge, does it matter that observation is an essential but flawed tool?</a></h3>
-                <p>A scientist can recalibrate an instrument. What can a historian do when a voice is missing from the archive? I compared how the two disciplines deal with gaps in observation.</p>
+              <figcaption>
+                <div class="plate-switch" role="group" aria-label="Reading of the vigil" hidden>
+                  <button type="button" data-split="100">At the vigil</button>
+                  <button type="button" data-split="44">Compare</button>
+                  <button type="button" data-split="0">In court</button>
+                </div>
+                <p id="vigil-note" aria-live="polite">What can a cup of coffee tell us about grief?</p>
+              </figcaption>
+            </figure>
+            <div class="paper-info paper-detail">
+              <p class="paper-note">Meursault drinks coffee. He smokes. He falls asleep. Camus places one action beside the next and leaves the reader to supply a motive. That’s parataxis.</p>
+              <p class="paper-note">I traced those details from his mother’s vigil to the courtroom, where the prosecutor turns them into a judgment about how a son should grieve.</p>
+              <div class="paper-links">
+                <a href="assets/documents/research/english-hl.pdf" aria-label="Read English A Literature HL higher level essay, PDF, 8 pages">Read PDF <span aria-hidden="true">↗</span></a>
+                <span class="paper-pages">8 pages</span>
               </div>
-              <a class="paper-file" href="assets/documents/research/tok-essay.pdf" aria-label="Read Theory of Knowledge essay, PDF, 11 pages">Read PDF <span aria-hidden="true">↗</span><small>11 pages</small></a>
-            </li>
-            <li id="tok-exhibition">
-              <div class="paper-tag"><span class="folio-label">07</span><div><strong>Theory of Knowledge</strong><span>Exhibition</span></div></div>
-              <div class="paper-summary">
-                <h3><a href="assets/documents/research/tok-exhibition.pdf">What counts as good evidence for a claim?</a></h3>
-                <p>I put a photograph of the flag raising on Iwo Jima, a spurious correlation and a clinical trial side by side to ask which claims each could support.</p>
+            </div>
+          </article>
+          <article class="publication investigation" id="tok-essay" aria-labelledby="observation-title">
+            <header class="paper-info paper-heading">
+              <p class="folio-label">06 &nbsp; Theory of Knowledge <span>Essay</span></p>
+              <h3 id="observation-title"><a href="assets/documents/research/tok-essay.pdf">In the production of knowledge, does it matter that <em>observation</em> is an essential but flawed tool?</a></h3>
+            </header>
+            <figure class="reading-plate optics" aria-label="Two limits of observation">
+              <div class="optic-frame">
+                <div class="optic-field">
+                  <div class="optic-art">
+                    <img src="assets/img/research/jupiter.webp" width="1536" height="1024" loading="lazy" alt="Illustration of Jupiter and the four moons Galileo observed. Sizes and positions are illustrative.">
+                  </div>
+                  <div class="optic-art ledger" hidden>
+                    <img src="assets/img/research/ledger.webp" width="1320" height="880" loading="lazy" alt="An imagined ledger with a gap down the middle, representing a voice missing from an archive.">
+                  </div>
+                  <div class="loupe" aria-hidden="true" hidden></div>
+                  <div class="lens-rim" aria-hidden="true" hidden></div>
+                </div>
+                <span class="plate-title">Illustration</span>
+                <div class="optic-tools" hidden>
+                  <button class="switch-night" type="button" aria-controls="optic-note">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 2a8 8 0 1 0 9 10A7 7 0 0 1 9 2Z"/><path d="M15 2v6m-3-3h6"/></svg>
+                    <span>Next night</span>
+                  </button>
+                  <button class="step-lens" type="button" aria-controls="optic-note">Next detail <span aria-hidden="true">→</span></button>
+                </div>
               </div>
-              <a class="paper-file" href="assets/documents/research/tok-exhibition.pdf" aria-label="Read Theory of Knowledge exhibition, PDF, 5 pages">Read PDF <span aria-hidden="true">↗</span><small>5 pages</small></a>
-            </li>
-          </ol>
+              <figcaption>
+                <div class="plate-switch" role="group" aria-label="Field of observation" hidden>
+                  <button type="button">Astronomy</button>
+                  <button type="button">History</button>
+                </div>
+                <p id="optic-note" aria-live="polite" aria-atomic="true"><strong>Jupiter</strong> <span>Galileo returned to the same patch of sky and watched four points of light change position around the planet.</span></p>
+              </figcaption>
+            </figure>
+            <div class="paper-info paper-detail">
+              <p class="paper-note">Galileo could point his telescope at Jupiter again the next night. What can a historian do when the person they want to hear from left no written account?</p>
+              <p class="paper-note">In the sciences, I looked at how independent observations can expose an error. In history, I asked which gaps a second source can fill.</p>
+              <div class="paper-links">
+                <a href="assets/documents/research/tok-essay.pdf" aria-label="Read Theory of Knowledge essay, PDF, 11 pages">Read PDF <span aria-hidden="true">↗</span></a>
+                <span class="paper-pages">11 pages</span>
+              </div>
+            </div>
+          </article>
+          <article class="publication investigation" id="tok-exhibition" aria-labelledby="exhibition-title">
+            <header class="paper-info paper-heading">
+              <p class="folio-label">07 &nbsp; Theory of Knowledge <span>Exhibition</span></p>
+              <h3 id="exhibition-title"><a href="assets/documents/research/tok-exhibition.pdf">What counts as <em>good evidence</em> for a claim?</a></h3>
+            </header>
+            <div class="reading-plate exhibition" role="group" aria-label="Three objects from the exhibition">
+              <div class="plate-switch" role="group" aria-label="Exhibition object" hidden>
+                <button type="button"><span>01</span> Photo</button>
+                <button type="button"><span>02</span> Correlation</button>
+                <button type="button"><span>03</span> Trial</button>
+              </div>
+              <div class="specimens" id="exhibit-cards" aria-live="polite">
+                <figure class="specimen" aria-label="Object 1 of 3. The photograph">
+                  <div class="specimen-front">
+                    <img src="assets/img/research/iwo-jima.jpeg" width="741" height="575" loading="lazy" alt="U.S. Marines raising a flag together on Iwo Jima.">
+                  </div>
+                  <div class="specimen-back">
+                    <h4>The photograph</h4>
+                    <p><strong>What it shows</strong>Rosenthal caught the second flag going up. Film taken at the same moment confirms the scene.</p>
+                    <p><strong>Where it stops</strong>The frame cannot tell us how hard the battle was or when the island was secured.</p>
+                  </div>
+                  <figcaption>Joe Rosenthal · Iwo Jima, 1945</figcaption>
+                </figure>
+                <figure class="specimen" aria-label="Object 2 of 3. The correlation">
+                  <div class="specimen-front">
+                    <img src="assets/img/research/vigen.png" width="778" height="434" loading="lazy" alt="Tyler Vigen’s chart pairs rising US science spending with a rise in suicide deaths over the same years.">
+                  </div>
+                  <div class="specimen-back">
+                    <h4>The correlation</h4>
+                    <p><strong>What it shows</strong>Two lines rise together from 1999 to 2009. Each has its own vertical scale.</p>
+                    <p><strong>Where it stops</strong>The close fit gives us no reason to think that changes in science spending caused the other trend.</p>
+                  </div>
+                  <figcaption>Tyler Vigen · Spurious Correlations</figcaption>
+                </figure>
+                <figure class="specimen" aria-label="Object 3 of 3. The trial">
+                  <div class="specimen-front">
+                    <img src="assets/img/research/trial.jpeg" width="655" height="875" loading="lazy" alt="Journal summary of the randomized BNT162b2 vaccine trial, including the study design and limitations.">
+                  </div>
+                  <div class="specimen-back">
+                    <h4>The trial</h4>
+                    <p><strong>What it shows</strong>Researchers compared symptomatic cases in two randomly assigned groups over a defined follow-up period.</p>
+                    <p><strong>Where it stops</strong>That comparison leaves questions about longer periods and people outside the trial.</p>
+                  </div>
+                  <figcaption>F. P. Polack et al. · NEJM, 2020</figcaption>
+                </figure>
+              </div>
+              <div class="exhibit-actions" hidden>
+                <button type="button" aria-controls="exhibit-cards">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15V5h14v10M7 11c-3 .7-5 1.9-5 3.5C2 17 6.5 19 12 19s10-2 10-4.5c0-1.6-1.9-2.8-5-3.5M9 16l3.5 3L9 22"/></svg>
+                  <span>Turn over</span>
+                </button>
+                <button type="button" aria-haspopup="dialog">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+                  Enlarge
+                </button>
+              </div>
+            </div>
+            <div class="paper-info paper-detail">
+              <p class="paper-note">When I first saw Joe Rosenthal’s photograph of the flag going up on Iwo Jima, I wondered how much of the battle a single frame could prove.</p>
+              <p class="paper-note">I asked the same question of a striking correlation and a clinical trial. Turn each object over to see where I drew the line.</p>
+              <div class="paper-links">
+                <a href="assets/documents/research/tok-exhibition.pdf" aria-label="Read Theory of Knowledge exhibition, PDF, 5 pages">Read PDF <span aria-hidden="true">↗</span></a>
+                <span class="paper-pages">5 pages</span>
+              </div>
+            </div>
+          </article>
         </section>
       </section>
 
