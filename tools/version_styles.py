@@ -9,7 +9,7 @@ COLLECTOR = 'https://amugjqxovsskufqtztml.supabase.co/functions/v1/workshop/'
 POLICY = ("default-src 'none'; base-uri 'none'; object-src 'none'; "
           "form-action 'self'; frame-src 'none'; script-src 'self'; "
           "style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; "
-          "connect-src 'self' blob: " + COLLECTOR)
+          "connect-src 'self' blob: " + COLLECTOR + " " + COLLECTOR.replace("/workshop/", "/selections/"))
 
 
 def version_styles(site):

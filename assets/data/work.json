@@ -1,0 +1,525 @@
+{
+  "projects": {
+    "pico": {
+      "name": "Pico 2 W bench instrument",
+      "type": "Hardware · MicroPython",
+      "summary": "I calibrated voltage at five reference points and checked current with a separate shunt measurement. Changing the grounding reduced the reference error from about 86 mV to 0.2 mV.",
+      "figure": "86 → 0.2 mV",
+      "caption": "Ground-reference error · measured",
+      "repo": "pico-2w-power-transient-analyzer",
+      "image": "quality-pico-prototype-photo.webp",
+      "alt": "My breadboard instrument with a Pico 2 W, OLED display and current sensor.",
+      "url": "pico.html",
+      "commit": "db59b3e6ac5659593a07be67db1e3882efdefcf7",
+      "section": "measurement-integrity",
+      "tests": 6,
+      "reason": "checking an unfamiliar instrument against a reference meter"
+    },
+    "utwind": {
+      "name": "UT Wind converter",
+      "type": "Power electronics · LTspice",
+      "summary": "I simulated when a converter could connect its load. At 20 V the load connected after 9.27 ms. At 68 V it stayed isolated for the full 18 ms run.",
+      "figure": "9.27 ms",
+      "caption": "Load connection at 20 V · simulated",
+      "repo": "",
+      "image": "utwind-2026.webp",
+      "alt": "UT Wind’s 2026 competition turbine. Image from the team archive.",
+      "url": "ut-wind.html",
+      "reason": "deciding when a simulated converter can connect a load"
+    },
+    "microgrid": {
+      "name": "Microgrid controller",
+      "type": "Python · Energy simulation",
+      "summary": "I modelled how solar, storage and grid imports meet demand. In a 24-step synthetic run the controller capped grid imports at 6 kW and explicitly recorded 3 kWh of unserved demand.",
+      "figure": "3 kWh",
+      "caption": "Unserved energy · simulated day",
+      "repo": "microgrid-controller-sim",
+      "image": "quality-workshop-microgrid.webp",
+      "alt": "Illustration of the microgrid controller in my 3D workshop.",
+      "url": "projects.html#project-microgrid",
+      "commit": "61048e17bb289ee2d25c71072c4e9f59f3fa86a6",
+      "section": "example-controller-decisions",
+      "tests": 10,
+      "reason": "accounting for demand when the grid is unavailable"
+    },
+    "quality": {
+      "name": "Power Quality Lab",
+      "type": "Signal analysis · Python",
+      "summary": "I calculated RMS voltage, frequency and power from paired voltage and current samples. The same synthetic waveforms let me test how the detection rules respond to sags and swells.",
+      "figure": "120 V",
+      "caption": "Reference RMS voltage · simulated",
+      "repo": "power-quality-lab",
+      "image": "quality-workshop-quality.webp",
+      "alt": "Illustration of an oscilloscope in my 3D workshop.",
+      "url": "projects.html#project-quality",
+      "commit": "ba284bc162da5700a97a45d3ce025b245acb2cb4",
+      "section": "engineering-decisions",
+      "tests": 8,
+      "reason": "detecting a short voltage drop in a sampled waveform"
+    },
+    "can": {
+      "name": "CAN Bus Anomaly Lab",
+      "type": "Telemetry · Python",
+      "summary": "I compared simulated vehicle messages with a baseline and flagged unexpected identifiers, timing changes and counter errors. Each finding points to the value that triggered it.",
+      "figure": "28 frames",
+      "caption": "Synthetic test sequence",
+      "repo": "can-bus-anomaly-lab",
+      "image": "quality-workshop-can.webp",
+      "alt": "Illustration of the CAN bus station in my 3D workshop.",
+      "url": "projects.html#project-can",
+      "commit": "0e1b152ebf21137a785c9de65d935df243cbedad",
+      "section": "detection-signals",
+      "tests": 10,
+      "reason": "finding inconsistent timing in a stream of messages"
+    },
+    "trailhead": {
+      "name": "Trailhead Support API",
+      "type": "Backend systems · FastAPI",
+      "summary": "I kept order checks, discount calculations and refund escalation in testable Python functions. The service returns supporting sources and hands disputes to a person for review.",
+      "figure": "40 orders",
+      "caption": "Fictional test data",
+      "repo": "trailhead-claude-support-api",
+      "image": "quality-workshop-trailhead.webp",
+      "alt": "Illustration of the support console in my 3D workshop.",
+      "url": "projects.html#project-trailhead",
+      "commit": "0b3eb712bfda9b62e16fd390d18acb913ab2fe5d",
+      "section": "demo-scenarios",
+      "tests": 21,
+      "reason": "testing the boundary between a software decision and a human review"
+    },
+    "utek": {
+      "name": "Power for a data centre",
+      "type": "UTEK · Engineering consulting",
+      "summary": "Our team compared power supply, backup, costs and emissions for a hypothetical Ontario data centre. We placed third in the 2026 U of T Engineering Kompetitions consulting event.",
+      "figure": "100 MW",
+      "caption": "Proposed load · competition brief",
+      "repo": "",
+      "image": "quality-workshop-utek.webp",
+      "alt": "Illustrated consulting station for our data centre proposal.",
+      "url": "projects.html#utek-evidence",
+      "reason": "explaining a power supply recommendation under competing constraints"
+    },
+    "safespool": {
+      "name": "SafeSpool",
+      "type": "Mechanical design · CAD",
+      "summary": "Our team designed a guarded cable respooling cell. We checked the traverse carriage, pulleys and guard fit in CAD. Physical testing remains open.",
+      "figure": "2 reels",
+      "caption": "Cable path · CAD concept",
+      "repo": "",
+      "image": "cover-safespool.webp",
+      "alt": "An illustrative rendering of the SafeSpool cable path.",
+      "url": "projects.html#safespool-evidence",
+      "reason": "checking clearances before building a moving assembly"
+    },
+    "aries": {
+      "name": "Aries intake",
+      "type": "FTC robotics · Team 18444",
+      "summary": "Our intake kept catching on the holes in the game balls. We widened the rollers and thinned the spoke walls so they could flex around a ball. The robot held up to three balls.",
+      "figure": "3 balls",
+      "caption": "Capacity · competition robot",
+      "repo": "",
+      "image": "aries/aries-front.jpg",
+      "alt": "Front view of our competition robot and its intake rollers.",
+      "url": "projects.html#project-aries",
+      "reason": "revising a mechanical design after field testing"
+    }
+  },
+  "topics": {
+    "calibration": {
+      "focus": "hardware",
+      "study": "drift",
+      "picks": [
+        "pico",
+        "quality",
+        "utwind"
+      ],
+      "field": "Instrumentation",
+      "heading": "Can I trust",
+      "emphasis": "this reading?",
+      "intro": "My instrument disagreed with a multimeter. Before changing the calibration, I wanted to know how much of the error came from the wiring.",
+      "terms": [
+        "calibration",
+        "oscilloscope",
+        "test equipment",
+        "instrumentation",
+        "measurements",
+        "sensor",
+        "sensors",
+        "pcb",
+        "firmware",
+        "microcontroller",
+        "embedded",
+        "hardware validation",
+        "electronic testing",
+        "test engineering",
+        "industrial controls",
+        "control systems",
+        "plc",
+        "scada",
+        "electronic design",
+        "hardware",
+        "electronics"
+      ]
+    },
+    "backup-power": {
+      "focus": "power",
+      "study": "dispatch",
+      "picks": [
+        "microgrid",
+        "quality",
+        "utek"
+      ],
+      "field": "Power systems",
+      "heading": "When the grid",
+      "emphasis": "goes quiet.",
+      "intro": "I built a controller that accounts for every kilowatt-hour during a simulated outage, including demand the battery can’t cover.",
+      "terms": [
+        "microgrid",
+        "grid resilience",
+        "dispatch",
+        "power supply",
+        "energy storage",
+        "battery",
+        "solar",
+        "backup power",
+        "outage",
+        "electricity",
+        "grid",
+        "utility",
+        "power systems",
+        "power generation",
+        "renewable energy",
+        "electrical engineering",
+        "transmission",
+        "substation"
+      ]
+    },
+    "converter-startup": {
+      "focus": "power",
+      "study": "startup",
+      "picks": [
+        "utwind",
+        "pico",
+        "quality"
+      ],
+      "field": "Power electronics",
+      "heading": "When should the",
+      "emphasis": "load connect?",
+      "intro": "For UT Wind, I compared three converter starts in LTspice. At the highest input voltage, the simulated load stayed disconnected.",
+      "terms": [
+        "power electronics",
+        "converter",
+        "inverter",
+        "ltspice",
+        "rectifier",
+        "wind turbine",
+        "soft start",
+        "precharge",
+        "buck boost",
+        "power conversion"
+      ]
+    },
+    "power-quality": {
+      "focus": "power",
+      "study": "quality",
+      "picks": [
+        "quality",
+        "utwind",
+        "microgrid"
+      ],
+      "field": "Electrical design",
+      "heading": "Reading a",
+      "emphasis": "voltage dip.",
+      "intro": "I use paired voltage and current samples to measure a disturbance and check which rule flags it. A synthetic trace lets me repeat the same test.",
+      "terms": [
+        "power quality",
+        "voltage sag",
+        "harmonic",
+        "harmonics",
+        "power distribution",
+        "rms",
+        "waveform",
+        "building electrical",
+        "building services",
+        "lighting design",
+        "electrical design",
+        "distribution systems"
+      ]
+    },
+    "sensor-data": {
+      "focus": "hardware",
+      "study": "telemetry",
+      "picks": [
+        "can",
+        "pico",
+        "trailhead"
+      ],
+      "field": "Embedded networks",
+      "heading": "Finding the",
+      "emphasis": "late signal.",
+      "intro": "A message can carry a plausible value and still arrive too late. I tested timing, counters and payload rules against synthetic vehicle traffic.",
+      "terms": [
+        "can bus",
+        "canbus",
+        "telemetry",
+        "anomaly detection",
+        "automotive",
+        "sensor data",
+        "vehicle network",
+        "vehicle networks",
+        "automotive systems",
+        "embedded networks"
+      ]
+    },
+    "intake-design": {
+      "focus": "robotics",
+      "study": "throughput",
+      "picks": [
+        "aries",
+        "safespool",
+        "pico"
+      ],
+      "field": "Robotics",
+      "heading": "Making room",
+      "emphasis": "for three.",
+      "intro": "A roller kept catching in the holes of a game ball. Our robotics team changed its geometry and watched what happened on the field.",
+      "terms": [
+        "robotics",
+        "robot",
+        "rapid prototyping",
+        "3d printing",
+        "actuator",
+        "chassis",
+        "mechatronics"
+      ]
+    },
+    "cable-handling": {
+      "focus": "robotics",
+      "study": "throughput",
+      "picks": [
+        "safespool",
+        "aries",
+        "pico"
+      ],
+      "field": "Mechanical design",
+      "heading": "Following the",
+      "emphasis": "cable path.",
+      "intro": "Our team traced the cable from one reel to the other and checked where moving parts could interfere. The design is at the CAD stage.",
+      "terms": [
+        "cable",
+        "reel",
+        "solidworks",
+        "cad",
+        "mechanical design",
+        "mechanical engineering",
+        "manufacturing",
+        "machinery",
+        "production engineering",
+        "autocad",
+        "fabrication",
+        "process engineering",
+        "chemical engineering",
+        "industrial engineering"
+      ]
+    },
+    "support-api": {
+      "focus": "software",
+      "study": "service",
+      "picks": [
+        "trailhead",
+        "can",
+        "microgrid"
+      ],
+      "field": "Software & automation",
+      "heading": "Which calls need",
+      "emphasis": "a person?",
+      "intro": "I built a support API that shows where an answer came from and routes disputed refunds to a person. I tested the decisions with fictional orders.",
+      "terms": [
+        "api",
+        "backend",
+        "automation",
+        "python",
+        "fastapi",
+        "database",
+        "software development",
+        "unit test",
+        "software engineering",
+        "software developer",
+        "web development",
+        "software engineer",
+        "developer",
+        "cloud services",
+        "programming"
+      ]
+    },
+    "data-centre": {
+      "focus": "consulting",
+      "study": "supply",
+      "picks": [
+        "utek",
+        "microgrid",
+        "quality"
+      ],
+      "field": "Engineering consulting",
+      "heading": "Supplying a",
+      "emphasis": "100 MW load.",
+      "intro": "Our team compared cost, emissions and backup options for a hypothetical Ontario data centre. Each choice changed the case we could make to the client.",
+      "terms": [
+        "data centre",
+        "data center",
+        "consulting",
+        "cost analysis",
+        "emissions",
+        "feasibility",
+        "net zero",
+        "energy policy",
+        "regulatory",
+        "sustainability",
+        "policy analysis",
+        "business case",
+        "energy analysis"
+      ]
+    },
+    "operations": {
+      "focus": "operations",
+      "study": "throughput",
+      "picks": [
+        "pico",
+        "aries",
+        "microgrid"
+      ],
+      "field": "Operations & reliability",
+      "heading": "Tracing a fault",
+      "emphasis": "to its source.",
+      "intro": "I started with a reading that didn’t agree with a reference meter. After changing the ground connection, I repeated the measurement to check the fix.",
+      "terms": [
+        "maintenance",
+        "reliability",
+        "asset management",
+        "asset engineering",
+        "inspection",
+        "plant operations",
+        "process improvement",
+        "operations",
+        "root cause",
+        "quality assurance",
+        "process control",
+        "quality control",
+        "equipment"
+      ]
+    },
+    "technical-sales": {
+      "focus": "technical-sales",
+      "study": "supply",
+      "picks": [
+        "utek",
+        "pico",
+        "microgrid"
+      ],
+      "field": "Applications engineering",
+      "heading": "Explaining the",
+      "emphasis": "trade-offs.",
+      "intro": "A good recommendation depends on the constraints. In a student consulting competition, our team had to make the case for powering a data centre under competing priorities.",
+      "terms": [
+        "technical sales",
+        "sales engineering",
+        "sales engineer",
+        "applications engineering",
+        "applications engineer",
+        "pre sales",
+        "solutions engineering",
+        "product specialist",
+        "customer requirements"
+      ]
+    },
+    "analysis": {
+      "focus": "software",
+      "study": "telemetry",
+      "picks": [
+        "pico",
+        "can",
+        "trailhead"
+      ],
+      "field": "Data analysis",
+      "heading": "From readings",
+      "emphasis": "to records.",
+      "intro": "I built a dashboard that keeps measurement history and exports it as CSV or JSON. I also checked the readings against independent measurements before analysing them.",
+      "terms": [
+        "data analytics",
+        "data analysis",
+        "data analyst",
+        "data quality",
+        "dashboards",
+        "power bi",
+        "reporting",
+        "visualization",
+        "data collection",
+        "data science",
+        "sql",
+        "data management",
+        "excel dashboard",
+        "power query"
+      ]
+    },
+    "delivery": {
+      "focus": "infrastructure",
+      "study": "dispatch",
+      "picks": [
+        "microgrid",
+        "utek",
+        "safespool"
+      ],
+      "field": "Infrastructure & project delivery",
+      "heading": "Planning for",
+      "emphasis": "a shortfall.",
+      "intro": "I studied a supply problem at two scales, first with a dispatch model and then in a team proposal for a hypothetical data centre. Both depend on stating what the system can deliver.",
+      "terms": [
+        "project coordinator",
+        "project coordination",
+        "project controls",
+        "capital projects",
+        "infrastructure",
+        "project delivery",
+        "project management",
+        "construction management",
+        "project engineering",
+        "project engineer",
+        "construction"
+      ]
+    },
+    "documentation": {
+      "focus": "hardware",
+      "study": "drift",
+      "picks": [
+        "pico",
+        "trailhead",
+        "can"
+      ],
+      "field": "Technical communication",
+      "heading": "Showing how",
+      "emphasis": "I checked it.",
+      "intro": "I documented my prototype with annotated photographs, measured values and a record of what still needs testing. The next person can trace a reading back to the bench.",
+      "terms": [
+        "technical writing",
+        "technical writer",
+        "technical documentation",
+        "documentation specialist",
+        "technical communication"
+      ]
+    },
+    "general": {
+      "focus": "hardware",
+      "study": "drift",
+      "picks": [
+        "pico",
+        "utwind",
+        "aries"
+      ],
+      "field": "Selected engineering work",
+      "heading": "From the bench",
+      "emphasis": "to the field.",
+      "intro": "I study electrical engineering at the University of Toronto. Here are three projects where I built a prototype, tested a design in simulation or worked through a problem with a team.",
+      "terms": []
+    }
+  }
+}
