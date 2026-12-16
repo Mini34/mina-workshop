@@ -313,10 +313,11 @@
 
 .exhibit-figure figure { margin: 0; }
 
-.exhibit-figure figcaption {
+.exhibit-figure .build-photos figcaption {
+  margin-top: .55rem;
   color: var(--muted);
-  font-size: .73rem;
-  line-height: 1.45;
+  font: 400 .8rem/1.45 Manrope, sans-serif;
+  text-wrap: balance;
 }
 
 /* Keep the controls within reach while the camera crosses the room. */
@@ -423,4 +424,3 @@
 
 .exhibit-figure .build-photos [data-photo] {margin-top:.5rem}
 .exhibit-figure .build-photos img {margin:0;object-fit:contain;height:auto}
-.exhibit-figure .build-photos figcaption {margin-top:.55rem}
