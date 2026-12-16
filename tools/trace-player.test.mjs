@@ -97,7 +97,7 @@ test('certificate is shared across the portfolio and workshop without camera met
   const project=library.projects.utek;
   assert.equal(project.image,'utek-consulting-2026.webp');
   assert.match(project.alt,/Mina Soliman.*third place.*November 22, 2026/);
-  for(const path of ['projects.html','assets/js/portfolio.js','assets/js/quality-workshop.js']){
+  for(const path of ['projects.html','assets/js/portfolio.js','workbench.html']){
     assert.ok(file(path).toString().includes('assets/img/'+project.image));
   }
   const data=file('assets/img/'+project.image);

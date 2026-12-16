@@ -424,3 +424,90 @@
 
 .exhibit-figure .build-photos [data-photo] {margin-top:.5rem}
 .exhibit-figure .build-photos img {margin:0;object-fit:contain;height:auto}
+
+/* The labels sit below the two physical frames. Hit testing stays in the room. */
+#certificate-view {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  color: white; background: #ffffff09; border: 1px solid #ffffff42; border-radius: 2rem;
+}
+#certificate-view svg { width: 19px; height: 19px; }
+#certificate-view:hover { background: #ffffff25; }
+#certificate-view[aria-pressed=true] { color: #1a1436; background: #f0eaff; }
+#view-utek {
+  display: flex; gap: .38rem; align-items: center; margin-top: .5rem; min-height: 40px;
+  padding: .4rem .72rem; border-radius: 7px; border: 1px solid #9aaabb;
+  background: #fff; color: #173676; font: 700 .79rem/1.4 Manrope, sans-serif; cursor: zoom-in;
+}
+#view-utek:hover { background: #e7edf8; }
+.supply-criteria {
+  display: grid; grid-template-columns: auto 1fr; gap: .32rem .64rem;
+  font-size: .75rem; line-height: 1.4; margin: .4rem 0 0;
+}
+.supply-criteria dt { font-weight: 700; }
+.supply-criteria dd { margin: 0; }
+#certificate-frames {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none; container-type: size;
+}
+#certificate-frames button {
+  display: grid; gap: .5rem; justify-items: center; background: none; border: none; padding: 0;
+  color: white; cursor: zoom-in; pointer-events: auto;
+}
+#certificate-frames button > span {
+  display: inline-flex; justify-content: center; align-items: center; gap: .5rem; padding: .42rem .9rem;
+  font: 700 .8rem/1.3 Manrope, sans-serif; min-height: 36px; white-space: nowrap;
+  background: #191b2af5; border: 1px solid #ffffff85; border-radius: 2rem; box-shadow: 0 3px 12px #191b2a22;
+}
+#certificate-frames button > span span { color: #ffd5b8; font-size: 1rem; }
+#certificate-frames button:is(:hover,:focus-visible) > span { background: #392576; }
+#certificate-frames[data-physical] button {
+  position: absolute; top: calc(var(--frame-y) + 8px); left: clamp(5rem, var(--frame-x), 100% - 5rem);
+  transform: translateX(-50%);
+}
+#certificate-frames[data-physical] img { display: none; }
+/* The same buttons become a static, zoomable wall if the 3D model is unavailable. */
+#certificate-frames:not([data-physical]) {
+  display: flex; align-items: center; justify-content: center; gap: 4%; pointer-events: auto;
+  background: radial-gradient(ellipse at 48% 30%,#f6f1e8,#dcd3c6);
+}
+#certificate-frames:not([data-physical]) img {
+  box-sizing: border-box; width: min(42cqw, 83cqh); height: auto; aspect-ratio: 1.2;
+  object-fit: contain; padding: 3%; background: #f8f5ea; border: 7px solid #503a2c;
+  outline: 2px solid #b59a70; outline-offset: -8px; box-shadow: 1px 7px 14px #35261844;
+}
+@media(min-width:901px) {
+  .stage[data-view="utek"] #certificate-frames:not([data-physical]) { padding-right: min(23rem,32%); }
+  .stage[data-view="utek"] #certificate-frames:not([data-physical]) img { width: min(30cqw,80cqh); }
+}
+@media(max-width:1080px) {
+  #certificate-view span { display:none; }
+  #certificate-view { min-width: 36px; padding-inline: 7px; }
+}
+@media(max-width:620px) {
+  #certificate-frames:not([data-physical]) { flex-direction: column; gap: .5rem; }
+  #certificate-frames:not([data-physical]) img { width: min(74cqw,42cqh); padding: 5px; }
+  #certificate-frames button > span { padding: .23rem .6rem; font-size: .75rem; }
+  #certificate-frames[data-physical] button { top: calc(var(--frame-y) + 3px); }
+  #certificate-frames button { gap: .2rem; }
+}
+@media(max-width:440px) {
+  .workbench .toolbar .studio-nav .studio-index summary svg:first-child { display: none; }
+  .workbench .toolbar .toolbar-views :is(#tour-start,#bench-view) { padding-inline: .5rem; font-size: .75rem; }
+  #certificate-view { min-width: 32px; padding-inline: 5px; }
+}
+
+.stage:is([data-view="certificates"], [data-view="utek"]) .workshop-loading { display: none; }
+.stage[data-lighting="night"] #certificate-frames:not([data-physical]) {
+  background: radial-gradient(ellipse at 45% 20%,#544e58,#302e36);
+}
+@media(max-width:900px) {
+  .workbench .stage[data-view="certificates"] { height: max(355px,calc(100svh - var(--nav-h) - 155px)); }
+}
+@media(max-width:460px) {
+  #bench-view span { display:none; }
+  .workbench .toolbar { gap: .32rem; }
+  .workbench .tour button { min-width: 29px; padding: .2rem; }
+}
+@media(max-width:365px) {
+  .workbench .toolbar .studio-nav .studio-index summary { font-size: .7rem; padding-inline: .3rem; }
+  .workbench .toolbar #tour-start { padding-inline: .4rem; }
+}

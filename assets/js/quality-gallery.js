@@ -1,6 +1,22 @@
 const resumeImage = new URL('../img/workshop-resume-preview.png', import.meta.url).href;
 
-export async function addWorkshopGallery({ THREE, model, renderer }) {
+// A separate camera view keeps the papers inside the available area, including
+// when the consulting panel occupies the right-hand side of the workshop.
+export function certificateLayout(width, height, withPanel = false) {
+  const panel = withPanel ? Math.min(304, width * .27) + width * .04 : 0;
+  const available = width - panel;
+  // The room has one physical arrangement. The panel changes the camera only.
+  const stacked = width / height < 1.16;
+  // Coordinates are [height, depth] on the right gallery wall.
+  const utek = stacked ? [3.03, -1.35] : [2.23, -1.35];
+  const cpr = stacked ? [1.87, -1.35] : [2.23, -.15];
+  const span = Math.max(stacked ? 2.58 : 1.54, (stacked ? 1.37 : 2.62) * height / available);
+  const y = (utek[0] + cpr[0]) / 2 - .08;
+  const z = (utek[1] + cpr[1]) / 2 + panel * span / (2 * height);
+  return { utek, cpr, span, y, z };
+}
+
+export async function addWorkshopGallery({ THREE, model, renderer, certificateImages }) {
   const walnut = new THREE.MeshStandardMaterial({ color: '#503a2c', roughness: .59 });
   const brass = new THREE.MeshStandardMaterial({ color: '#b59a70', roughness: .48, metalness: .3 });
   const canvasSurface = (width, height, draw) => {
@@ -14,7 +30,7 @@ export async function addWorkshopGallery({ THREE, model, renderer }) {
     return new THREE.MeshBasicMaterial({ map, toneMapped: false });
   };
 
-  function mountFrame({ name, at, angle = 0, width, height, surface, opensResume = false }) {
+  function mountFrame({ name, at, angle = 0, width, height, surface, action }) {
     const mount = new THREE.Group();
     mount.name = name;
     mount.position.set(...at);
@@ -25,8 +41,8 @@ export async function addWorkshopGallery({ THREE, model, renderer }) {
     inset.position.z = .019;
     const face = new THREE.Mesh(new THREE.PlaneGeometry(width, height), surface);
     face.position.z = .0205;
-    if (opensResume) {
-      for (const part of [back, inset, face]) part.userData.workshopAction = 'resume';
+    if (action) {
+      for (const part of [back, inset, face]) part.userData.workshopAction = action;
     }
     mount.add(back, inset, face);
     model.add(mount);
@@ -52,7 +68,9 @@ export async function addWorkshopGallery({ THREE, model, renderer }) {
 
   const resumePage = new Image();
   resumePage.src = resumeImage;
-  const hasPreview = await resumePage.decode().then(() => true, () => false);
+  const documents = Object.entries(certificateImages);
+  const [hasPreview, ...ready] = await Promise.all([resumePage, ...documents.map(([, image]) => image)]
+    .map(image => image.decode().then(() => true, () => false)));
   const resume = canvasSurface(620, 805, (ctx, width, height) => {
     ctx.fillStyle = '#ede4d0';
     ctx.fillRect(0, 0, width, height);
@@ -67,6 +85,44 @@ export async function addWorkshopGallery({ THREE, model, renderer }) {
     ctx.stroke();
     if (hasPreview) ctx.drawImage(resumePage, 56, 119, 508, 658);
   });
-  return mountFrame({ name: 'Mina Soliman · framed résumé', at: [-4.304, 2.87, -.49], angle: Math.PI / 2,
-    width: .62, height: .805, surface: resume, opensResume: true });
+  const resumeFrame = mountFrame({ name: 'Mina Soliman · framed résumé', at: [-4.304, 2.87, -.49], angle: Math.PI / 2,
+    width: .62, height: .805, surface: resume, action: 'resume' });
+
+  // Replace the model's printed case summary, including its individual glyph
+  // meshes. The display and the enlarged view use the same decoded image.
+  const frames = {};
+  const anchors = {};
+  model.traverse(mesh => {
+    if (mesh.isMesh && /^UTEK /.test(mesh.userData.name || mesh.name.replaceAll('_', ' '))) {
+      mesh.visible = false;
+      mesh.castShadow = false;
+    }
+  });
+  for (const [index, [id, image]] of documents.entries()) {
+    if (!ready[index]) continue;
+    const surface = canvasSurface(1188, 984, (ctx, w, h) => {
+      ctx.fillStyle = '#f8f5ea';
+      ctx.fillRect(0, 0, w, h);
+      const scale = Math.min((w - 70) / image.naturalWidth, (h - 70) / image.naturalHeight);
+      const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
+      ctx.drawImage(image, (w - width) / 2, (h - height) / 2, width, height);
+    });
+    const frame = mountFrame({
+      name: id.toUpperCase() + ' certificate', at: [4.43, 2.23, -1.35], angle: -Math.PI / 2,
+      width: .99, height: .82, surface, action: 'certificate-' + id,
+    });
+    const label = new THREE.Object3D();
+    label.position.set(0, -.434, .022);
+    frame.add(label);
+    frames[id] = frame;
+    anchors[id] = label;
+  }
+
+  function arrange(layout) {
+    for (const [id, frame] of Object.entries(frames)) {
+      const [y, z] = layout[id];
+      frame.position.set(4.43, y, z);
+    }
+  }
+  return {resumeFrame, anchors, frames, arrange};
 }

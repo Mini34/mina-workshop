@@ -21,42 +21,6 @@ function softenTexture(texture, opacity) {
   return softened;
 }
 
-function mountRecognition(model) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 768;
-  canvas.height = 456;
-  const context = canvas.getContext('2d');
-  context.fillStyle = '#e9eef7';
-  context.fillRect(0, 0, 768, 456);
-  context.strokeStyle = '#a7b8d8';
-  context.lineWidth = 2;
-  context.strokeRect(22, 22, 724, 412);
-  context.fillStyle = '#274d99';
-  context.font = 'bold 38px system-ui';
-  context.fillText('UTEK  /  2026', 64, 111);
-  context.font = '116px Georgia, serif';
-  context.fillText('3rd place', 54, 267);
-  context.font = '37px system-ui';
-  context.fillText('Consulting', 64, 353);
-
-  const print = new THREE.CanvasTexture(canvas);
-  print.colorSpace = THREE.SRGBColorSpace;
-  print.anisotropy = 4;
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.54, .91),
-    new THREE.MeshBasicMaterial({ map: print, toneMapped: false }));
-  sign.name = 'UTEK wall print';
-  sign.position.set(-4.36, 2.26, -1.18);
-  sign.rotation.y = Math.PI / 2;
-  sign.userData.projectLink = 'utek';
-
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.60, .97, .025),
-    new THREE.MeshStandardMaterial({ color: '#827977', roughness: .75 }));
-  frame.position.copy(sign.position);
-  frame.position.x -= .014;
-  frame.rotation.copy(sign.rotation);
-  model.add(frame, sign);
-}
-
 function addContactShadows(scene, model) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;

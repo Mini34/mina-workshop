@@ -50,7 +50,11 @@
 
   <main id="main">
     <h1 class="scene-name">Interactive workbench</h1>
-    <noscript><a href="projects.html">Explore the project notes without 3D</a></noscript>
+    <noscript>
+      <a href="projects.html">Explore the project notes without 3D</a>
+      <a href="assets/img/utek-consulting-2026.webp">UTEK certificate</a>
+      <a href="assets/img/cpr-aed-level-c.webp">First Aid and CPR/AED certificate</a>
+    </noscript>
     <section class="workbench" id="workshop" aria-label="Interactive workshop">
       <div class="toolbar" id="stations" tabindex="-1">
         <div class="studio-nav">
@@ -62,6 +66,10 @@
           </summary>
           <nav class="studio-index-panel exhibits" aria-label="Exhibits by work area"></nav>
         </details>
+        <button type="button" id="certificate-view" aria-label="Certificates" aria-pressed="false" aria-controls="certificate-frames" title="Certificates">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18H3V4h18v9M7 8h10M7 12h4M15 17l-1 5 3-2 3 2-1-5"/><circle cx="17" cy="14" r="3.5"/></svg>
+          <span>Certificates</span>
+        </button>
         <button type="button" id="visit-button" aria-controls="visitor" aria-haspopup="dialog" aria-label="Your visit and visitor pass" title="Your visit" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="M10 3h4v4h-4zM6 16q2-4 5 0M14 11h5m-5 4h4"/><circle cx="8.5" cy="11.5" r="1.5"/></svg>
           <span>Your visit</span>
@@ -74,7 +82,7 @@
         </div>
         <div class="toolbar-views">
           <button type="button" id="tour-start">Take a tour <span aria-hidden="true">→</span></button>
-          <button type="button" id="bench-view" hidden>Back to benches</button>
+          <button type="button" id="bench-view" aria-label="Back to benches" hidden>Back<span> to benches</span></button>
           <button type="button" id="window-view" aria-pressed="false" hidden aria-label="Window view" title="Window view"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3h16v14H2zM10 3v14M2 10h16"/></svg><span>Window view</span></button>
           <button type="button" id="explore" hidden>Retry live 3D</button>
         </div>
@@ -113,6 +121,16 @@
           </div>
         </section>
         <div class="markers" aria-label="Exhibit locations" hidden></div>
+        <div id="certificate-frames" role="group" aria-label="Framed certificates" hidden>
+          <button type="button" data-photo data-certificate="utek" aria-label="Enlarge UTEK Consulting certificate">
+            <img src="assets/img/utek-consulting-2026.webp" width="1452" height="1122" decoding="async" data-center-zoom alt="Mina Soliman’s UTEK Certificate of Achievement for third place in Consulting, November 22, 2026.">
+            <span>UTEK Consulting <span aria-hidden="true">↗</span></span>
+          </button>
+          <button type="button" data-photo data-certificate="cpr" aria-label="Enlarge First Aid and CPR/AED certificate">
+            <img src="assets/img/cpr-aed-level-c.webp" width="1719" height="1182" decoding="async" data-center-zoom="0.6" alt="Mina Soliman’s Canadian Red Cross Standard First Aid and CPR/AED Level C certificate. Issued March 30, 2024. Expires March 30, 2027. Certificate number hidden for privacy.">
+            <span>First Aid &amp; CPR <span aria-hidden="true">↗</span></span>
+          </button>
+        </div>
         <a class="resume-frame-action" id="resume-frame-action" href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf" aria-label="View and download the framed résumé" aria-haspopup="dialog" hidden>Résumé <span aria-hidden="true">↓</span></a>
         <div class="bench-actions" id="pico-actions" role="group" aria-label="Pico controls on the bench" hidden>
           <button type="button" data-pico-mode="dc" aria-pressed="false">DC check</button>
@@ -155,6 +173,7 @@
             <p class="discipline" id="exhibit-discipline"></p>
             <h2 id="exhibit-title"></h2>
             <p class="description" id="exhibit-description"></p>
+            <button type="button" id="view-utek" aria-haspopup="dialog" hidden>View my UTEK certificate <span aria-hidden="true">↗</span></button>
             <div id="exhibit-demo" hidden></div>
             <a class="case-link" id="exhibit-link" href="projects.html"><span id="exhibit-link-label">Read the project</span><span aria-hidden="true">↗</span></a>
             <details class="exhibit-figure" hidden>

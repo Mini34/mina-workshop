@@ -1,4 +1,4 @@
-import './photo-viewer.js';
+import { bindPhotoGallery, photoDialog } from './photo-viewer.js';
 import { mountWelcome } from './visitor.js';
 import { getVisit, tourOrder } from './visitor-profiles.js';
 import { workshopLighting, lightingKey } from './workshop-lighting.js';
@@ -24,10 +24,6 @@ const projects = {
   },
   utek: {
     ...existingProjects.utek,
-    image: 'assets/img/utek-consulting-2026.webp',
-    alt: 'Mina Soliman’s UTEK Certificate of Achievement for third place in Consulting, November 22, 2026.',
-    figureLabel: 'View my UTEK certificate',
-    figureCaption: 'Third place in Consulting · November 22, 2026',
     description: 'Our team compared electricity supply and backup for a hypothetical 100 MW data centre in Sault Ste. Marie.',
   },
   quality: {
@@ -53,6 +49,25 @@ const viewport = document.querySelector('#viewport');
 const markers = document.querySelector('.markers');
 const resumeFrameAction = document.querySelector('#resume-frame-action');
 const resumeDialog = document.querySelector('#resume-dialog');
+const certificateView = document.querySelector('#certificate-view');
+const certificateFrames = document.querySelector('#certificate-frames');
+const viewUtek = document.querySelector('#view-utek');
+const frameButtons = [...certificateFrames.querySelectorAll('button[data-certificate]')];
+const certificateImages = Object.fromEntries(frameButtons.map(button =>
+  [button.dataset.certificate, button.querySelector('img')]));
+const inspectCertificate = bindPhotoGallery(certificateFrames);
+function openCertificate(id, trigger) {
+  const i = frameButtons.findIndex(button => button.dataset.certificate === id);
+  if (i < 0 || photoDialog.open) return;
+  hidePreview();
+  const label = frameButtons[i];
+  inspectCertificate(i, trigger ?? (label.getClientRects().length ? label : certificateView));
+}
+viewUtek.addEventListener('click', () => openCertificate('utek', viewUtek));
+certificateView.addEventListener('click', () => {
+  if (stage.dataset.view === 'certificates') navigate(undefined, { restore: true });
+  else navigate(undefined, { view: 'certificates', opener: certificateView });
+});
 const index = document.querySelector('.studio-index');
 const indexPanel = document.querySelector('.studio-index-panel');
 const tour = document.querySelector('.tour');
@@ -210,6 +225,23 @@ setInterval(() => {
 let sceneLoading;
 let livePositions = {};
 let liveResumePosition;
+let liveCertificates = {};
+function displayFrames() {
+  const wall = stage.dataset.view === 'certificates' || stage.dataset.view === 'utek';
+  const waiting = stage.hasAttribute('data-loading') && !stage.hasAttribute('data-live');
+  certificateFrames.hidden = !wall || (!waiting && stage.hasAttribute('data-moving'));
+  if (certificateFrames.hidden) return;
+  const physical = Boolean(scene?.hasCertificates && stage.hasAttribute('data-live'));
+  certificateFrames.toggleAttribute('data-physical', physical);
+  for (const button of frameButtons) {
+    const point = liveCertificates[button.dataset.certificate];
+    button.hidden = physical && (!point?.visible || point.y * stage.clientHeight + 44 > stage.clientHeight);
+    if (physical && !button.hidden) {
+      button.style.setProperty('--frame-x', point.x * 100 + '%');
+      button.style.setProperty('--frame-y', point.y * 100 + '%');
+    }
+  }
+}
 let resumeOpening = false;
 let liveSpoolPositions = {};
 let livePicoPositions = {};
@@ -423,6 +455,8 @@ function setMoving(moving, message = '') {
   stage.toggleAttribute('data-moving', moving);
   for (const button of rotationButtons) button.disabled = moving;
   windowButton.disabled = moving;
+  certificateView.disabled = moving;
+  displayFrames();
   for (const button of tour.querySelectorAll('button')) button.setAttribute('aria-disabled', String(moving));
   benchButton.disabled = moving;
   status.textContent = message;
@@ -488,16 +522,20 @@ const peekDetail = document.createElement('span');
 peek.append(peekTitle, peekDetail);
 stage.append(peek);
 
+function hidePreview() { peek.hidden = true; }
 function previewObject(id, x, y) {
   const project = projects[id];
   const lamp = id === 'light';
-  peek.hidden = !project && !lamp && id !== 'resume';
+  const certificate = id === 'certificate-utek' ? 'UTEK Consulting' :
+    id === 'certificate-cpr' ? 'First Aid & CPR/AED' : '';
+  peek.hidden = (!project && !lamp && id !== 'resume' && !certificate) || photoDialog.open;
   if (peek.hidden) return;
   const rect = stage.getBoundingClientRect();
-  const title = project?.title ?? (lamp ? 'Desk lights' : 'Résumé');
+  const title = certificate || project?.title || (lamp ? 'Desk lights' : 'Résumé');
   if (peekTitle.textContent !== title) {
     peekTitle.textContent = title;
-    peekDetail.textContent = project?.discipline ?? (lamp ? 'Switch day and night' : 'Open the PDF');
+    peekDetail.textContent = certificate ? 'Enlarge certificate' :
+      project?.discipline ?? (lamp ? 'Switch day and night' : 'Open the PDF');
   }
   peek.style.left = Math.max(8, Math.min(x - rect.left + 15, rect.width - peek.offsetWidth - 8)) + 'px';
   peek.style.top = (y - rect.top + peek.offsetHeight + 24 > rect.height ?
@@ -512,12 +550,16 @@ function loadShowroom() {
     .then(({ createShowroom }) => createShowroom({
       mount: viewport,
       url: 'assets/models/workshop.glb',
+      certificateImages,
+      onCertificatePick: openCertificate,
       onPositions(next, orientation) {
         livePositions = next;
         if (orientation?.skyline) skyline.position(orientation.skyline);
         liveSpoolPositions = orientation?.spool ?? {};
         livePicoPositions = orientation?.pico ?? {};
         liveResumePosition = orientation?.resume;
+        liveCertificates = orientation?.certificates ?? {};
+        displayFrames();
         yaw = orientation?.yaw ?? 0;
         positionResumeFrame();
         if (stage.hasAttribute('data-live') && !markers.hidden) positionLiveMarkers();
@@ -603,24 +645,13 @@ function showStill(id, animate = !still) {
   }
 }
 
-// Share the same photograph between the viewer and the live case board.
-// The selected supply option stays intact underneath the photograph.
-function syncCertificate() {
-  if (selected !== 'utek' || demo.dataset.project !== 'utek' || !demoState) return;
-  if (!figure.open) scene?.setDisplay('utek',demoState);
-  else if (figureImage.complete && figureImage.naturalWidth) {
-    scene?.setDisplay('utek',{ certificate:figureImage });
-  }
-}
-figure.addEventListener('toggle',()=>{
-  syncCertificate();
+figure.addEventListener('toggle', () => {
   if (figure.open && exhibitContent.scrollHeight > exhibitContent.clientHeight) {
     // Reveal the caption inside the station without scrolling the whole page.
     const extra = figure.getBoundingClientRect().bottom - exhibitContent.getBoundingClientRect().bottom;
     if (extra > 0) exhibitContent.scrollTop += extra + 10;
   }
 });
-figureImage.addEventListener('load',syncCertificate);
 
 function revealProject(id) {
   const project = projects[id];
@@ -631,6 +662,7 @@ function revealProject(id) {
   exhibitLink.href = project.href.startsWith('#')
     ? window.portfolioURL('projects.html' + project.href) : new URL(project.href, location.href).origin === location.origin ? window.portfolioURL(project.href) : project.href;
   exhibitLink.querySelector('[aria-hidden]').textContent = '↗';
+  viewUtek.hidden = id !== 'utek';
   demo.hidden = !demoProjects.has(id);
   const fromCover = new URLSearchParams(location.search).get('demo') === 'story';
   const newProject = fromCover || demo.dataset.project !== id;
@@ -642,17 +674,8 @@ function revealProject(id) {
     figureCaption.hidden = !project.figureCaption;
     figureCaption.textContent = project.figureCaption ?? '';
     if (project.image) {
-      // Reserve space for the photograph before lazy loading finishes.
-      if (id === 'utek') {
-        figureImage.width = 1452;
-        figureImage.height = 1122;
-      } else {
-        figureImage.removeAttribute('width');
-        figureImage.removeAttribute('height');
-      }
       figureImage.src = project.image;
       figureImage.alt = project.alt;
-      figureImage.toggleAttribute('data-center-zoom',id === 'utek');
       figure.querySelector('[data-photo]').setAttribute('aria-label','Enlarge photo · '+project.alt);
     } else {
       figureImage.removeAttribute('src');
@@ -666,7 +689,6 @@ function revealProject(id) {
         return;
       }
       demoState = state;
-      if (id === 'utek' && figure.open) figure.open = false;
       scene?.setDisplay(id, state);
       if (id === 'pico') {
         const mode = state.split(':')[1];
@@ -697,8 +719,7 @@ function revealProject(id) {
     if (id === 'utwind') windControls = mountWindControls(demo, updateState);
     else if (!demo.hidden && !mountBenchControls(demo, id, updateState, fromCover)) mountInstrumentControls(demo, id, updateState);
   } else if (demoState) {
-    if (id === 'utek' && figure.open) syncCertificate();
-    else scene?.setDisplay(id, demoState);
+    scene?.setDisplay(id, demoState);
   }
   // Match the first view to the result a visitor followed from the cover.
   if (newProject && fromCover) {
@@ -733,7 +754,9 @@ function revealProject(id) {
 async function navigate(id, { opener, keyboard = false, restore = false, requestLive = false, view } = {}) {
   const project = Object.hasOwn(projects, id) ? projects[id] : undefined;
   if (id && !project) return;
-  const roomView = view === 'window' || view === 'resume' ? view : undefined;
+  const roomView = ['window', 'resume', 'certificates'].includes(view) ? view : undefined;
+  if (photoDialog.open) photoDialog.close();
+  hidePreview();
   const replay = document.querySelector('#aries-replay');
   if (replay.open) replay.close();
   skyline.leave();
@@ -752,7 +775,9 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
     document.dispatchEvent(new CustomEvent('portfolio:route', {detail:{hash:location.hash}}));
   } else if (roomView === 'window') {
     history.replaceState(null, '', '#window');
-  } else if (!id && (location.hash.startsWith('#bench-') || location.hash === '#window')) {
+  } else if (roomView === 'certificates') {
+    if (location.hash !== '#bench-cpr') history.replaceState(null, '', '#certificates');
+  } else if (!id && (location.hash.startsWith('#bench-') || location.hash === '#window' || location.hash === '#certificates')) {
     history.replaceState(null, '', '#workshop');
   }
   cancelOpeningPan();
@@ -776,6 +801,7 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
   reset.hidden = !scene && !id;
   exhibit.hidden = true;
   markers.hidden = true;
+  certificateFrames.hidden = true;
   picoActions.hidden = true;
   scopeActions.hidden = true;
   windActions.hidden = true;
@@ -783,10 +809,17 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
   spoolMarker.hidden = true;
   if (id !== 'safespool') scene?.setDisplay('safespool', null);
 
+  // Make the papers usable immediately, even on a slow connection. The live
+  // camera takes over at the same wall when the room has finished loading.
+  if (!scene && (id === 'utek' || roomView === 'certificates')) {
+    stage.dataset.view = id ?? roomView;
+    stageInstruction.textContent = 'Select a frame to enlarge the certificate.';
+    if (id === 'utek') revealProject(id);
+  }
   const shouldOpen = scene || sceneLoading || requestLive || !sceneUnavailable;
   if (shouldOpen) {
     if (!scene) setLoading(true);
-    const destination = project?.title ?? ({ window: 'the window', resume: 'the résumé frame' })[roomView] ?? 'the workshop';
+    const destination = project?.title ?? ({ window: 'the window', resume: 'the résumé frame', certificates: 'the certificates' })[roomView] ?? 'the workshop';
     setMoving(true, scene ? 'Moving to ' + destination + '…' : 'Opening the live workshop…');
     const showroom = scene || await loadShowroom();
     if (version !== navigation) return;
@@ -803,25 +836,28 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
 
   if (!scene) {
     showFallback();
-    if (project) await loadStill(stillImage(id));
+    const stillProject = id === 'utek' ? undefined : id;
+    if (stillProject) await loadStill(stillImage(stillProject));
     if (version !== navigation) return;
-    showStill(id);
+    showStill(stillProject);
   }
 
   displayZoom();
   labels.hidden = Boolean(id || roomView || !scene);
-  stage.dataset.view = id ?? (roomView === 'window' || scene ? roomView : undefined) ?? 'hero';
+  stage.dataset.view = id ?? (roomView === 'resume' && !scene ? undefined : roomView) ?? 'hero';
+  certificateView.setAttribute('aria-pressed', String(roomView === 'certificates'));
   if (!scene) {
     explore.hidden = roomView === 'window';
   }
   benchButton.hidden = stage.dataset.view === 'hero';
   windowButton.setAttribute('aria-pressed', String(stage.dataset.view === 'window'));
-  if (project && scene) {
+  if (id === 'utek' || roomView === 'certificates') {
+    stageInstruction.textContent = 'Select a frame to enlarge the certificate.';
+  } else if (project && scene) {
     stageInstruction.textContent = ({
       pico: 'Scrub to a sample and watch the scope and OLED.',
       aries: 'Play a practice shot or inspect the robot’s parts.',
       safespool: 'Run one pass or scrub the cable along the reels and guide.',
-      utek: 'Switch supply options and compare the decision criteria.',
       quality: 'Compare the test waveform with the nominal reference on the scope.',
       can: 'Select a recorded frame to inspect it on the live monitor.',
       microgrid: 'Scrub the dispatch intervals and watch the screen and status LEDs.',
@@ -841,7 +877,7 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
     revealProject(id);
     if (keyboard && (document.activeElement === startingFocus || document.activeElement === document.body)) {
       const actions = id === 'safespool' ? [spoolButtons.get(spoolPart)] :
-        [...scopeButtons, ...demo.querySelectorAll('button')];
+        [viewUtek, ...scopeButtons, ...demo.querySelectorAll('button')];
       const firstControl = actions.find(action => action?.getClientRects().length) ?? exhibitLink;
       firstControl.focus({ preventScroll: !portrait.matches });
     }
@@ -887,7 +923,7 @@ document.addEventListener('keydown', event => {
     return;
   } else if (selected) {
     navigate(undefined, { restore: true });
-  } else if (resumeOpening || stage.dataset.view === 'window' || stage.dataset.view === 'resume') {
+  } else if (resumeOpening || ['window', 'resume', 'certificates'].includes(stage.dataset.view)) {
     navigate();
   }
 });
@@ -907,7 +943,7 @@ new ResizeObserver(() => {
 }).observe(stage);
 rotationButtons.forEach((button, index) => button.addEventListener('click', () => scene?.look(index ? 1 : -1)));
 
-explore.addEventListener('click', () => navigate(selected, { requestLive: true }));
+explore.addEventListener('click', () => navigate(selected, { requestLive: true, view: stage.dataset.view }));
 noMotion.addEventListener('change', event => {
   still = event.matches || document.documentElement.classList.contains('motion-off');
   scene?.setMotion(!still);
@@ -989,6 +1025,12 @@ async function startOpeningView() {
 }
 
 function followAnchor() {
+  if (location.hash === '#certificates' || location.hash === '#bench-cpr') {
+    const enlarge = location.hash === '#bench-cpr';
+    navigate(undefined, { view: 'certificates', opener: certificateView });
+    if (enlarge) openCertificate('cpr', certificateView);
+    return true;
+  }
   if (location.hash === '#window') {
     navigate(undefined, { view: 'window' });
     return true;

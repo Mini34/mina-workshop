@@ -44,7 +44,9 @@ zoom.addEventListener('click', () => {
   pan.focus({ preventScroll: true });
   // Keep diagram labels at the upper left in view. Centre portrait subjects.
   if (photo.naturalHeight > photo.naturalWidth || centred) {
-    pan.scrollTo((pan.scrollWidth - pan.clientWidth) / 2, (pan.scrollHeight - pan.clientHeight) / 2);
+    // The printed details on a credential may sit to one side of its logo.
+    const centerX = Number(photo.dataset.centerZoom) || .5;
+    pan.scrollTo(pan.scrollWidth * centerX - pan.clientWidth / 2, (pan.scrollHeight - pan.clientHeight) / 2);
   }
 });
 
@@ -62,8 +64,10 @@ function showPhoto(index) {
   }
   photo.src = button.dataset.photo || source.currentSrc || source.src;
   photo.alt = source.alt;
-  photo.toggleAttribute('data-center-zoom',source.hasAttribute('data-center-zoom'));
-  const detail = button.closest('.build-photos') ? source.alt : button.closest('figure').querySelector('figcaption').textContent;
+  if (source.hasAttribute('data-center-zoom')) photo.dataset.centerZoom = source.dataset.centerZoom;
+  else delete photo.dataset.centerZoom;
+  const detail = button.matches('[data-certificate]') || button.closest('.build-photos')
+    ? source.alt : button.closest('figure').querySelector('figcaption').textContent;
   const count = gallery.length > 1 ? `${current + 1} of ${gallery.length} · ` : '';
   caption.textContent = count + detail;
 }
@@ -75,8 +79,8 @@ export function bindPhotoGallery(container, onReturn) {
     gallery = buttons;
     restoreGallery = () => {
       onReturn?.(current);
-      const target = trigger.getClientRects().length ? trigger : buttons[current];
-      target.focus({ preventScroll: true });
+      const target = trigger?.getClientRects().length ? trigger : buttons[current];
+      if (target.getClientRects().length) target.focus({ preventScroll: true });
     };
     previous.hidden = next.hidden = gallery.length < 2;
     showPhoto(index);

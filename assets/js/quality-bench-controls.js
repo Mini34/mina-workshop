@@ -148,8 +148,13 @@ function mountAries(container, onState) {
   render('intake');
 }
 
-function mountUtek(container, onState) {
-  const { controls, result } = makePanel(container, 'UTEK power strategy', 'Choose a supply option and review its criteria on the case board.');
+function mountUtek(container) {
+  const { controls, result } = makePanel(container, 'UTEK power strategy', 'Compare power options for the data centre.');
+  const criteria = {
+    grid: ['Connection and energy', 'Import capacity', 'Utility generation mix'],
+    onsite: ['Equipment and fuel', 'Plant availability', 'On-site fuel use'],
+    backup: ['Standby plant and testing', 'Critical load coverage', 'Test and outage run time'],
+  };
   let selected = 'grid';
   let lens = 'overview';
   const content = {
@@ -163,13 +168,14 @@ function mountUtek(container, onState) {
   controls.after(tools);
   function refresh() {
     compareButton.setAttribute('aria-pressed', String(lens === 'compare'));
-    result.replaceChildren(
-      el('strong', {}, lens === 'compare' ? 'Cost, reliability, and emissions' : content[selected][0]),
-      el('p', {}, lens === 'compare'
-        ? 'The board shows what the team would compare for the selected supply option.'
-        : content[selected][1]),
-    );
-    onState(`utek:${selected}:lens=${lens}`);
+    result.replaceChildren(el('strong', {}, content[selected][0]));
+    if (lens === 'compare') {
+      const list = el('dl', { class: 'supply-criteria' });
+      ['Cost', 'Reliability', 'Emissions'].forEach((label, i) => {
+        list.append(el('dt', {}, label), el('dd', {}, criteria[selected][i]));
+      });
+      result.append(list);
+    } else result.append(el('p', {}, content[selected][1]));
   }
   addButtons(controls, 'utek', [['grid', 'Grid'], ['onsite', 'On-site generation'], ['backup', 'Emergency backup']], 'grid', state => {
     selected = state;
@@ -186,7 +192,7 @@ export function mountBenchControls(container, id, onState = () => {}, showSample
   if (!container) return false;
   if (id === 'pico') mountPico(container, onState, showSample);
   else if (id === 'aries') mountAries(container, onState);
-  else if (id === 'utek') mountUtek(container, onState);
+  else if (id === 'utek') mountUtek(container);
   else return false;
   return true;
 }

@@ -9,7 +9,7 @@ import { simulateMicrogrid } from './studio-demos.js';
 import { spoolParts } from './studio-safespool.js';
 import { styleWorkshop } from './studio-lighting-staging.js';
 import { styleQualityInterior } from './quality-interior.js';
-import { addWorkshopGallery } from './quality-gallery.js';
+import { addWorkshopGallery, certificateLayout } from './quality-gallery.js';
 import { improveWorkshopOutdoors } from './quality-outdoors.js';
 import { createBenchVisuals } from './quality-bench-visuals.js';
 import { planCameraTravel } from './quality-camera-motion.js';
@@ -40,7 +40,7 @@ const ANCHORS = [
  * or the named camera view. `look(-1|1|'left'|'right')` pans one small step.
  */
 export async function createShowroom({
-  mount, url, onPositions = () => {}, onPick = () => {}, onBenchControl = () => {},
+  mount, url, certificateImages = {}, onCertificatePick = () => {}, onPositions = () => {}, onPick = () => {}, onBenchControl = () => {},
   onSpoolProgress = () => {}, onResumePick = () => {}, onLightPick = () => {}, onHover = () => {}, portrait, capture = false,
 } = {}) {
   if (!mount) throw new Error('createShowroom requires a mount element.');
@@ -169,8 +169,8 @@ export async function createShowroom({
   continueBox('Runtime left wall skirting', [0.055, 0.19, 10.48], [-4.35, 0.10, 2.55], trimContinuation);
   continueBox('Runtime right wall skirting', [0.055, 0.19, 6.91], [4.49, 0.10, 4.345], trimContinuation);
   styleQualityInterior({ THREE, renderer, scene, lights: { hemi, warmKey, taskLight, cyanPractical } });
-  const [resumeFrame, windBench] = await Promise.all([
-    addWorkshopGallery({ THREE, model: gltf.scene, renderer }).catch(error => {
+  const [gallery, windBench] = await Promise.all([
+    addWorkshopGallery({ THREE, model: gltf.scene, renderer, certificateImages }).catch(error => {
       console.warn('Workshop gallery unavailable', error);
       return undefined;
     }),
@@ -383,7 +383,7 @@ export async function createShowroom({
       if (updated) render();
       return updated;
     }
-    if (id === 'pico' || id === 'aries' || id === 'utek') {
+    if (id === 'pico' || id === 'aries') {
       const updated = benchVisuals.set(id, state);
       if (updated) render();
       return updated;
@@ -399,6 +399,10 @@ export async function createShowroom({
   viewNames.grid = 'Microgrid';
   viewNames.window = 'Window';
   viewNames.resume = 'Resume';
+  viewNames.certificates = 'Certificates';
+  const resumeFrame = gallery?.resumeFrame;
+  const hasCertificates = Boolean(gallery?.frames.utek && gallery.frames.cpr);
+  const isWall = name => name === 'UTEK' || name === 'Certificates';
   // Authored interior eye points keep the camera inside the gallery; Blender's
   // camera objects remain useful framing references but sit outside the room.
   // workshop.py uses Blender Z-up coordinates; glTF presents them as Three.js Y-up.
@@ -437,7 +441,6 @@ export async function createShowroom({
     Quality: { eye: [2.62, -1.16, 1.67], fov: 41 },
     CAN: { eye: [-2.14, -.26, 1.51], fov: 32 },
     SafeSpool: { eye: [-2.65, -1.55, 1.68], fov: 40 },
-    UTEK: { eye: [2.37, 1.07, 2.26], fov: 44 },
     Trailhead: { eye: [3.33, -3.22, 1.74], fov: 48 },
   };
   const makePose = (name, eye = routeSpecs[name].eye, fov = routeSpecs[name].fov, aimAt = targets[name]) => {
@@ -485,11 +488,18 @@ export async function createShowroom({
       roomPoint([-2.60, 1.23, 1.34])),
     SafeSpool: makePose('SafeSpool', [-2.81, -1.58, 1.76], 48,
       targets.SafeSpool.clone().add(new THREE.Vector3(0, .015, 0))),
-    UTEK: makePose('UTEK', [2.12, 1.34, 2.3], 54, roomPoint([4.43, 1.35, 2.22])),
     Trailhead: makePose('Trailhead', [3.57, -2.77, 1.50], 46, roomPoint([3.72, -1.45, 1.25])),
   };
-  const viewPose = name => (narrow.matches && narrowViews[name]) || authoredViews[name] || authoredViews.Hero;
+  const viewPose = name => {
+    if (!isWall(name)) return (narrow.matches && narrowViews[name]) || authoredViews[name] || authoredViews.Hero;
+    const { y, z, span } = certificateLayout(width, height,
+      name === 'UTEK' && matchMedia('(min-width: 901px)').matches);
+    const distance = 2.05;
+    const fov = THREE.MathUtils.radToDeg(2 * Math.atan(span / (2 * distance)));
+    return makePose(name, [4.41 - distance, -z, y], fov, roomPoint([4.41, -z, y]));
+  };
   const aspectFov = (pose, aspect, view) => {
+    if (isWall(view)) return pose;
     if (narrow.matches && view === 'Window') {
       // Keep the tower and constellation on opposite sides of the centre post.
       return Math.max(pose, THREE.MathUtils.radToDeg(2 * Math.atan(.218 / aspect)));
@@ -545,7 +555,24 @@ export async function createShowroom({
       ? Object.fromEntries(Object.entries(benchVisuals.anchors).map(([mode, part]) => [mode, projectPoint(part)]))
       : undefined;
     const skyline = currentView === 'Window' ? outdoors?.project(camera, width, height) : undefined;
-    onPositions(out, { yaw: panYaw, spool, pico, resume: projectPoint(resumeFrame), skyline });
+    const certificates = {};
+    if (hasCertificates) {
+      // Keep the project marker above the frame so the photograph itself is clickable.
+      if (currentView === 'Hero') {
+        let top = -Infinity;
+        for (const frame of Object.values(gallery.frames)) {
+          for (const x of [-.519, .519]) {
+            const p = frame.localToWorld(worldPoint.set(x, .434, .022)).project(camera);
+            if (p.z >= -1 && p.z <= 1) top = Math.max(top, p.y);
+          }
+        }
+        if (Number.isFinite(top)) out.utek = { ...projectPoint(gallery.frames.utek), y: (1 - top) / 2 };
+      }
+      if (isWall(currentView)) {
+        for (const [id, anchor] of Object.entries(gallery.anchors)) certificates[id] = projectPoint(anchor);
+      }
+    }
+    onPositions(out, { yaw: panYaw, spool, pico, certificates, resume: projectPoint(resumeFrame), skyline });
   };
 
   let onCourt = false;
@@ -600,9 +627,10 @@ export async function createShowroom({
     }
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
+    gallery?.arrange(certificateLayout(width, height));
     const pose = viewPose(currentView);
     const fov = aspectFov(pose.fov, camera.aspect, currentView);
-    if (portraitLayout !== narrow.matches) {
+    if (portraitLayout !== narrow.matches || isWall(currentView)) {
       portraitLayout = narrow.matches;
       cancelTween();
       panYaw = panPitch = 0;
@@ -724,8 +752,9 @@ export async function createShowroom({
   }
   function preview() {
     hoverFrame = 0;
-    if (disposed || down || tween || currentView !== 'Hero') return;
-    const {id} = pick(latest);
+    if (disposed || down || tween) return;
+    let {id} = pick(latest);
+    if (currentView !== 'Hero' && !id?.startsWith('certificate-')) id = undefined;
     renderer.domElement.style.cursor = id ? 'pointer' : 'grab';
     if (highlight.set(id)) render();
     onHover(id, latest.clientX, latest.clientY);
@@ -739,7 +768,7 @@ export async function createShowroom({
   };
   const onPointerMove = (event) => {
     if (!down) {
-      if (event.pointerType !== 'touch' && currentView === 'Hero') {
+      if (event.pointerType !== 'touch' && (currentView === 'Hero' || isWall(currentView))) {
         latest = event;
         if (!hoverFrame) hoverFrame = requestAnimationFrame(preview);
       }
@@ -759,6 +788,7 @@ export async function createShowroom({
       const {id, action} = pick(event);
       if (id === 'light') onLightPick();
       else if (id === 'resume') onResumePick();
+      else if (id?.startsWith('certificate-')) onCertificatePick(id.slice('certificate-'.length));
       else if (action) onBenchControl(action.id, action.state);
       else if (id) onPick(id);
     }
@@ -917,6 +947,7 @@ export async function createShowroom({
 
   return {
     focus, reset, look, panBy, zoom, recommend, setNight, setMotion, setDisplay, renderStill, openCourt, dispose,
+    hasCertificates,
     hasWindBench: Boolean(windBench),
     jogSpool: spoolMotion.jog,
     scrubSpool: spoolMotion.scrub,

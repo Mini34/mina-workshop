@@ -1,16 +1,5 @@
 import { picoBenchStates, picoLevel } from './quality-bench-controls.js';
 
-const reportModes = {
-  grid: { label: 'Grid supply', subhead: 'Normal operation', source: 'UTILITY GRID', note: 'Connection, cost and emissions', accent: '#276c87' },
-  onsite: { label: 'On-site generation', subhead: 'Local production', source: 'LOCAL GENERATION', note: 'Imports and local emissions', accent: '#347b71' },
-  backup: { label: 'Emergency backup', subhead: 'During an outage', source: 'STANDBY SUPPLY', note: 'Continuity for critical loads', accent: '#ad6a35' },
-};
-const supplyCriteria = {
-  grid: ['Connection and energy', 'Import capacity', 'Utility generation mix'],
-  onsite: ['Equipment and fuel', 'Plant availability', 'On-site fuel use'],
-  backup: ['Standby plant and testing', 'Critical load coverage', 'Test and outage run time'],
-};
-
 const ariesFeatures = {
   intake: /green intake (?:roller|cheek)|intake roller shaft/,
   chassis: /6061 lower longitudinal rail|lower chassis center tray|vertical chassis spacer/,
@@ -65,7 +54,7 @@ export function createBenchVisuals({ THREE, model, render, canAnimate }) {
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 6;
     const material = new THREE.MeshBasicMaterial({ map, toneMapped: false });
-    const geometry = new THREE.PlaneGeometry(face === 'left' ? size.z : size.x, face === 'top' ? size.z : size.y);
+    const geometry = new THREE.PlaneGeometry(size.x, face === 'top' ? size.z : size.y);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = name + ' · interactive display';
     mesh.position.copy(bounds.getCenter(new THREE.Vector3()));
@@ -73,15 +62,11 @@ export function createBenchVisuals({ THREE, model, render, canAnimate }) {
     if (face === 'top') {
       mesh.position.y = bounds.max.y + margin;
       mesh.rotation.x = -Math.PI / 2;
-    } else if (face === 'left') {
-      mesh.position.x = bounds.min.x - margin;
-      mesh.rotation.y = -Math.PI / 2;
     } else {
       mesh.position.z = bounds.max.z + margin;
     }
-    const id = picoMode ? 'pico' : 'utek';
-    mesh.userData.projectLink = id;
-    mesh.userData.benchAction = { id, state: picoMode ? 'pico:' + picoMode : undefined };
+    mesh.userData.projectLink = 'pico';
+    mesh.userData.benchAction = { id: 'pico', state: 'pico:' + picoMode };
     model.add(mesh);
     const result = { mesh, canvas, ctx, map };
     surfaces.push(result);
@@ -90,9 +75,6 @@ export function createBenchVisuals({ THREE, model, render, canAnimate }) {
 
   const scope = screen('Oscilloscope phosphor screen', 720, 392, 'front', .009, 'discharge');
   const oled = screen('OLED face-up glass', 360, 216, 'top', .005, 'discharge');
-  const report = screen('UTEK presentation paper', 820, 692, 'left', .021);
-  const paper = nodes.get('UTEK presentation paper');
-  if (paper) paper.userData.benchAction = { id: 'utek' };
   let effectFrame = 0;
   let settleEffect;
 
@@ -257,75 +239,9 @@ export function createBenchVisuals({ THREE, model, render, canAnimate }) {
     return true;
   }
 
-  function showCertificate(image) {
-    if (!report || !image?.naturalWidth) return false;
-    const { ctx, canvas, mesh, map } = report;
-    const { width, height } = mesh.geometry.parameters;
-    // Fit the sheet to the physical plane, including the outer signed margin.
-    const aspect = image.naturalWidth / image.naturalHeight * height / width;
-    const w = canvas.width * Math.min(1,aspect);
-    const h = canvas.height * Math.min(1,1/aspect);
-    ctx.fillStyle = '#f6f0e4';
-    ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.drawImage(image,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
-    mesh.visible = true;
-    map.needsUpdate = true;
-    return true;
-  }
-
-  function setUtek(mode, lens = 'overview') {
-    const data = reportModes[mode];
-    if (!report || !data) return false;
-    const { ctx, canvas, mesh, map } = report;
-    ctx.fillStyle = '#f6f0e4';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = data.accent;
-    ctx.fillRect(0, 0, 18, canvas.height);
-    ctx.font = '700 35px system-ui, sans-serif';
-    ctx.fillText('UTEK CONSULTING · 3RD PLACE', 57, 87);
-    ctx.fillStyle = '#1f3944';
-    ctx.font = '700 66px Georgia, serif';
-    ctx.fillText(data.label, 54, 211);
-    ctx.font = '32px system-ui, sans-serif';
-    ctx.fillText(data.subhead, 58, 272);
-    ctx.fillStyle = data.accent;
-    ctx.fillRect(55, 340, 710, 119);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 34px system-ui, sans-serif';
-    ctx.fillText(data.source + '  →  FACILITY', 80, 413);
-    const comparison = lens === 'compare';
-    ctx.fillStyle = '#36515b';
-    ctx.font = '700 24px system-ui, sans-serif';
-    if (comparison) {
-      ctx.fillText('WHAT TO COMPARE', 58, 524);
-      for (const [index, heading] of ['COST', 'RELIABILITY', 'EMISSIONS'].entries()) {
-        const x = 58 + index * 235;
-        ctx.fillStyle = '#e7eee9';
-        ctx.fillRect(x, 548, 218, 92);
-        ctx.fillStyle = data.accent;
-        ctx.font = '700 20px system-ui, sans-serif';
-        ctx.fillText(heading, x + 12, 576);
-        ctx.fillStyle = '#36515b';
-        ctx.font = '17px system-ui, sans-serif';
-        ctx.fillText(supplyCriteria[mode][index], x + 12, 606, 194);
-      }
-    } else {
-      ctx.font = '34px system-ui, sans-serif';
-      ctx.fillText(data.note, 58, 532);
-    }
-    ctx.font = '19px system-ui, sans-serif';
-    ctx.fillStyle = '#52676b';
-    ctx.fillText('100 MW data-centre case · Sault Ste. Marie', 58, 671);
-    mesh.visible = true;
-    map.needsUpdate = true;
-    return true;
-  }
-
-  const handlers = { pico: setPico, aries: setAries, utek: setUtek };
   return {
     anchors, aries,
     set(id, state) {
-      if (id === 'utek' && state?.certificate) return showCertificate(state.certificate);
       if (typeof state !== 'string') return false;
       const [project, mode, ...parts] = state.split(':');
       if (project !== id) return false;
@@ -334,12 +250,7 @@ export function createBenchVisuals({ THREE, model, render, canAnimate }) {
         const seconds = time ? Number(time.slice(2)) : undefined;
         return Boolean(picoBenchStates[mode] && (seconds === undefined || (Number.isFinite(seconds) && seconds >= 0 && seconds <= 4)) && setPico(mode, seconds));
       }
-      if (id === 'aries') return Boolean(handlers[id]?.(mode, parts[0]));
-      if (id === 'utek') {
-        const lens = parts.find(part => part.startsWith('lens='))?.slice(5) ?? 'overview';
-        return Boolean(['overview', 'compare'].includes(lens) && handlers[id]?.(mode, lens));
-      }
-      return Boolean(handlers[id]?.(mode));
+      return id === 'aries' && Boolean(setAries(mode, parts[0]));
     },
     leave() {
       cancelEffect(true);

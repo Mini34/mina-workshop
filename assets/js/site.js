@@ -41,7 +41,7 @@
     if (!isCover || !location.hash) return;
     const key = location.hash.slice(1);
     if (['home', 'main'].includes(key)) return;
-    const page = /^(?:workshop|stations|bench-\w+)$/.test(key) ? 'workbench'
+    const page = /^(?:workshop|stations|certificates|bench-\w+)$/.test(key) ? 'workbench'
       : /^(?:about|contact|research)$/.test(key) ? key
       : /^(?:projects|selected-work|study|project-.+|work-.+|entry-.+|utwind-.+|utek.*|safespool.*|power-quality)$/.test(key) ? 'projects' : '';
     if (page) location.replace(page + '.html' + location.search + location.hash);
