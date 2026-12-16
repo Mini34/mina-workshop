@@ -90,3 +90,39 @@ test('the real Three.js face, brass inset and wood all open the matching origina
     }
   }
 });
+
+test('a delayed close event from one frame cannot erase the next certificate', async t => {
+  const original = globalThis.document;
+  t.after(() => { globalThis.document = original; });
+  const element = properties => Object.assign(new EventTarget(), {
+    dataset: {}, setAttribute() {}, hasAttribute() { return false; },
+    removeAttribute(key) { delete this[key]; }, ...properties,
+  });
+  const image = element({ style: { removeProperty() {} } });
+  const parts = { img: image, '.photo-pan': element({ scrollTo() {} }), figcaption: element() };
+  const controls = [element(), element(), element(), element()];
+  const dialog = element({
+    querySelector: selector => parts[selector], querySelectorAll: () => controls,
+    showModal() { this.open = true; },
+  });
+  globalThis.document = { createElement: () => dialog, body: { append() {} }, querySelectorAll: () => [] };
+  const { bindPhotoGallery } = await import('../assets/js/photo-viewer.js');
+  let focus;
+  const buttons = Object.entries(papers).map(([id, paper]) => element({
+    querySelector: () => element(paper), matches: selector => selector === '[data-certificate]',
+    getClientRects: () => [{}], focus() { focus = id; },
+  }));
+  const open = bindPhotoGallery({ querySelectorAll: () => buttons });
+  open(0);
+  dialog.open = false; // The browser queues the close event for a later frame.
+  open(1);
+  dialog.dispatchEvent(new Event('close'));
+  assert.equal(image.src, papers.cpr.src);
+  assert.equal(focus, undefined);
+  controls[0].dispatchEvent(new Event('click'));
+  assert.equal(image.src, papers.utek.src);
+  dialog.open = false;
+  dialog.dispatchEvent(new Event('close'));
+  assert.equal(image.src, undefined);
+  assert.equal(focus, 'cpr');
+});

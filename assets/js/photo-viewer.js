@@ -123,6 +123,8 @@ photoDialog.addEventListener('click', event => {
       event.clientY < bounds.top || event.clientY > bounds.bottom) photoDialog.close();
 });
 photoDialog.addEventListener('close', () => {
+  // A new image may already be open when the previous close event arrives.
+  if (photoDialog.open) return;
   photo.removeAttribute('src');
   restoreGallery?.();
   restoreGallery = null;
