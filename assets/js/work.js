@@ -109,13 +109,14 @@ function study(data,track) {
   byId('reset').addEventListener('click',()=>{draw(model.initial);range.focus({preventScroll:true});});
   new ResizeObserver(()=>chart(model)).observe(byId('chart'));
 }
-async function render() {
-  const lib=await (await fetch('assets/data/work.json',{referrerPolicy:'no-referrer'})).json();
-  const locationURL = new URL(location.href);
-  const data=await selection(lib,locationURL);
+function show(lib,data) {
   const {topic,picks}=data;
   const def=lib.topics[topic], item=lib.projects[picks[0]], urls=linksFor(picks[0],topic,lib);
   write('field',def.field);
+  if (data.unavailable) {
+    write('for','Showing the topic collection');
+    byId('retry').hidden=false;
+  }
   byId('title').replaceChildren(el('span',def.heading),' ',el('em',def.emphasis));
   write('intro',def.intro);
   if (data.employer) {
@@ -125,7 +126,7 @@ async function render() {
     document.title=def.field+' · Mina Soliman';
   }
   for(const key of ['visual','lead']) byId(key).href=urls.page;
-  byId('photo').src='assets/img/'+item.image;
+  if (byId('photo').getAttribute('src')!=='assets/img/'+item.image) byId('photo').src='assets/img/'+item.image;
   byId('photo').alt=item.alt;
   byId('code').hidden=!urls.github;
   if (urls.github) { byId('code').href=urls.github; write('code','GitHub notes ↗'); } else byId('code').removeAttribute('href');
@@ -140,7 +141,22 @@ async function render() {
   byId('others').replaceChildren(...picks.slice(1).map((id,i)=>projectRow(id,i+2,lib,topic)));
   const track=counters(data.ref);
   if(data.level==='priority') study(data,track);
-  document.body.dataset.ready='true';
+  document.body.dataset.ready=data.unavailable?'fallback':'true';
   if (location.hash==='#study' || location.hash==='#related') byId(location.hash.slice(1)).scrollIntoView();
 }
-render().catch(()=>{document.body.dataset.ready='fallback';});
+async function render() {
+  const lib=await (await fetch('assets/data/work.json',{referrerPolicy:'no-referrer'})).json();
+  const locationURL=new URL(location.href);
+  const resolve=selection(lib,locationURL);
+  // Render the right subject immediately, even during an edge cold start.
+  if (locationURL.searchParams.has('v')) {
+    const topic=locationURL.searchParams.get('topic');
+    if (Object.hasOwn(lib.topics,topic)) {
+      show(lib,{topic,picks:lib.topics[topic].picks,level:'standard'});
+      document.body.dataset.ready='loading';
+    }
+  }
+  show(lib,await resolve);
+}
+byId('retry-link').addEventListener('click',()=>location.reload());
+render().catch(()=>{document.body.dataset.ready='fallback';byId('retry').hidden=false;});

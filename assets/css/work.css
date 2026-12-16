@@ -26,6 +26,8 @@ nav{gap:clamp(20px,3vw,52px);font-size:15px;font-weight:700}
 .byline,.mono,.tag,figcaption span{font:400 12px/1.5 var(--mono);letter-spacing:.055em;text-transform:uppercase}
 .byline{align-items:start;margin-top:17px;color:var(--light)}
 #for{color:var(--blue);text-align:right;overflow-wrap:anywhere;max-width:60%}
+#retry{padding:15px 0 0;font-size:15px;color:var(--light)}
+#retry-link{color:var(--blue);text-decoration:underline}
 #for strong{font:700 clamp(16px,1.45vw,22px)/1.35 Manrope,sans-serif;text-transform:none;letter-spacing:-.025em;margin-left:5px}
 #related:has(#why:not([hidden])) #more-title{margin-bottom:15px}
 #why{max-width:70ch;margin:0 0 30px;color:var(--light)}

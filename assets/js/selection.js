@@ -57,7 +57,9 @@ export async function selection(library,url) {
   const token = url.searchParams.get('v');
   const example = url.searchParams.has('topic') && topic !== 'general' && !url.searchParams.has('v');
   const fallback = {topic,picks:def.picks,study:def.study,seed:6712,level:example?'priority':'standard',employer:''};
-  if (url.origin !== site || !token) return fallback;
+  if (url.origin !== site || !url.searchParams.has('v')) return fallback;
+  const unavailable={...fallback,unavailable:true};
+  if (!token || url.searchParams.getAll('v').length!==1 || url.searchParams.getAll('topic').length!==1) return unavailable;
   try {
     const {ref,data} = await unlock(token,async p_ref => {
       const res = await request('get',{p_ref});
@@ -65,7 +67,7 @@ export async function selection(library,url) {
     });
     if (validSelection(data,topic,library)) return {...data,ref};
   } catch { /* The topic view and project links work without the private service. */ }
-  return fallback;
+  return unavailable;
 }
 export function optOut(nav,win) {
   return ['1','yes'].includes(nav.doNotTrack) || ['1','yes'].includes(win.doNotTrack) ||
