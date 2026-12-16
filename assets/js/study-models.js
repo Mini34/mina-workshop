@@ -56,7 +56,7 @@ export function studyModel(kind, seed = 0, setting) {
       }
       return finish('Outage dispatch','How much demand remains unmet during a 12-hour outage?','Initial battery energy','kWh',
         [line('Solar energy per hour',solar),line('Battery draw per hour',used),line('Battery remaining',remaining)],
-        'Hour of outage (starts at 0)','Energy (kWh)',[metric('Unmet demand',round(unmet)+' kWh'),metric('Battery left',round(battery)+' kWh')],
+        'Hour ending (1–12)','Energy (kWh)',[metric('Unmet demand',round(unmet)+' kWh'),metric('Battery left',round(battery)+' kWh')],
         unmet>0 ? 'Some demand remains after solar and available battery energy.' : 'The modeled supply covers all demand.',
         'Synthetic hourly solar profile with a constant '+load+' kW load. No charging, losses or power limits.',
         'Solar serves load first. Battery supplies the remaining hourly demand until depleted. Remaining energy is measured at each hour end.');
@@ -103,7 +103,7 @@ export function studyModel(kind, seed = 0, setting) {
         queue.push(backlog); output.push(done);
       }
       return finish('Handling bottleneck','When does incoming feed build a handling queue?','Feed rate','items/min',
-        [line('Waiting items',queue),line('Processed this minute',output)],'Minute index','Items at minute end',
+        [line('Waiting items',queue),line('Processed this minute',output)],'Minute ending','Items at minute end',
         [metric('Handling capacity',capacity+' items/min'),metric('Final queue',backlog+' items')],
         backlog ? 'Feed exceeds handling capacity and the queue grows.' : 'Handling keeps up with the selected feed.',
         'Synthetic fixed handling capacity and uniform arrivals. No breakdowns or scrap.',
@@ -119,7 +119,7 @@ export function studyModel(kind, seed = 0, setting) {
         queue.push(backlog); served.push(done);
       }
       return finish('Request queue','How does worker capacity affect the request backlog?','Worker capacity','requests/min',
-        [line('Queued requests',queue),line('Served this minute',served)],'Minute index','Requests at minute end',
+        [line('Queued requests',queue),line('Served this minute',served)],'Minute ending','Requests at minute end',
         [metric('Incoming rate',arrivals+' requests/min'),metric('Final backlog',backlog+' requests')],
         backlog ? 'Requests accumulate because arrivals exceed service capacity.' : 'Service capacity keeps up with arrivals.',
         'Synthetic constant arrivals and aggregate worker capacity. No retries or variable service times.',

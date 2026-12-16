@@ -43,7 +43,7 @@
     if (['home', 'main'].includes(key)) return;
     const page = /^(?:workshop|stations|bench-\w+)$/.test(key) ? 'workbench'
       : /^(?:about|contact|research)$/.test(key) ? key
-      : /^(?:projects|selected-work|project-.+|work-.+|entry-.+|utwind-.+|utek.*|safespool.*|power-quality)$/.test(key) ? 'projects' : '';
+      : /^(?:projects|selected-work|study|project-.+|work-.+|entry-.+|utwind-.+|utek.*|safespool.*|power-quality)$/.test(key) ? 'projects' : '';
     if (page) location.replace(page + '.html' + location.search + location.hash);
   }
   legacyLink();

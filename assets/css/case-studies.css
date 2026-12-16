@@ -62,7 +62,8 @@
 .rc-control output,.wind-time-label output { font:400 13px var(--code); color:var(--accent-type); font-variant-numeric:tabular-nums; }
 .rc-control input,.wind-lab input[type=range] { width:100%; accent-color:var(--plot); min-height:26px; touch-action:pan-y; }
 .model-note { display:flex; gap:10px; border-top:1px solid var(--rule); padding-top:16px; margin-top:19px!important; color:var(--secondary); font-size:12px; line-height:1.6; }
-.model-note>span { width:18px; height:18px; flex:0 0 18px; border:1px solid var(--accent-type); border-radius:50%; display:grid; place-items:center; color:var(--accent-type); font:600 11px Manrope; }
+.rc-equation {white-space:nowrap}
+.model-note>span[aria-hidden] { width:18px; height:18px; flex:0 0 18px; border:1px solid var(--accent-type); border-radius:50%; display:grid; place-items:center; color:var(--accent-type); font:600 11px Manrope; }
 .case-limits,.wind-findings { display:grid; grid-template-columns:.85fr 1.15fr; gap:clamp(30px,8vw,140px); align-items:start; padding-block:clamp(70px,10vw,140px); border-top:1px solid var(--rule); }
 .case-limits>div:last-child,.wind-findings>div:last-child { display:grid; gap:22px; }
 .case-source { display:inline-flex; gap:12px; align-items:center; font-size:14px; width:max-content; max-width:100%; }
@@ -216,3 +217,30 @@
 .wind-legend [hidden] {display:none!important}
 .wind-grid text {font-size:13px}
 @media(max-width:740px) { .wind-grid text {font-size:19px} .wind-lab {padding:14px} .wind-current {min-width:76px} }
+
+#charge,#startup{scroll-margin-top:calc(var(--nav-h) + 18px)}
+.trace-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px;margin-top:16px}
+.trace-controls .trace-play{color:var(--type)}
+.trace-controls .trace-cue{background:none;color:var(--accent-type);font:400 13px var(--code);cursor:pointer;border:0;padding:8px 0;min-height:42px}
+.trace-cue:hover{text-decoration:underline;text-underline-offset:5px}
+.trace-cue:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:620px){
+  .rc-chart svg{height:clamp(118px,36vw,180px)}
+  .chart-x,.chart-y{font-size:10px}
+  .rc-dot, .wind-plot circle{r:12px}
+  .wind-lab .wind-grid text{font-size:21px}
+  .wind-lab .wind-legend{font-size:10px}
+  .case-options small{font-size:9px}
+  .case-options span{height:100%;align-content:center}
+  .chart-x {position:relative}
+  .chart-x span:nth-child(3),.chart-x span:nth-child(5){display:none}
+  .chart-x span:nth-child(2),.chart-x span:nth-child(4){position:absolute;left:20%;transform:translateX(-48%)}
+  .chart-x span:nth-child(4){left:60%}
+  .wind-lab{gap:12px}
+  .wind-lab .wind-plot-heading{flex-wrap:wrap;align-items:center}
+  .wind-lab .wind-plot-heading>div:first-child{flex:1;min-width:126px}
+  .wind-lab .wind-plot-heading strong{font-size:15px}
+  .wind-controls:has(.wind-time-label){grid-template-columns:1fr;gap:12px}
+  .wind-controls .signal-options{display:grid;grid-template-columns:repeat(2,1fr)}
+}
+@media print{.trace-controls{display:none}}

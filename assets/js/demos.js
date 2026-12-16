@@ -1,3 +1,33 @@
+import {attachTracePlayer,playControl} from './trace-player.js';
+
+function demoPlayer(root, surface, subject, max, initial, render, valueAt) {
+  const bar = document.createElement('div');
+  bar.className='trace-demo-controls';
+  const button=playControl(subject);
+  const input=document.createElement('input');
+  input.type='range';
+  input.min=0;
+  input.max=max;
+  input.step=1;
+  input.value=initial;
+  input.setAttribute('aria-label','Inspect '+subject);
+  const readout=document.createElement('span');
+  bar.append(button,input,readout);
+  surface.nextElementSibling.after(bar);
+  function show(value) {
+    const description=render(value);
+    readout.textContent=description;
+    input.setAttribute('aria-valuetext',description);
+  }
+  const player=attachTracePlayer({input, surface, button, render:show, valueAt});
+  return { ...player, update(){show(input.valueAsNumber);} };
+}
+
+export function acSample(rms, index) {
+  // 400 intervals across two complete cycles at 60 Hz.
+  return {ms:index/12,volts:Math.SQRT2*rms*Math.sin(index*Math.PI/100)};
+}
+
 const intervalHours = .25;
 const load = [6, 6, 7, 7, 7, 8, 8, 7];
 const series = ['solar', 'battery', 'grid', 'short'];
@@ -46,8 +76,18 @@ export function mountMicrogrid(root) {
   const bars = root.querySelector('.dispatch-bars');
   const rows = root.querySelector('tbody');
 
+  let intervals;
+  const player=demoPlayer(root,bars,'dispatch interval',7,4,index=>{
+    const item=intervals[index];
+    for (const [i,bar] of [...bars.children].entries()) {
+      bar.classList.toggle('active',i===index);
+      rows.children[i].classList.toggle('selected-interval',i===index);
+    }
+    return rows.children[index].cells[0].textContent+' · Battery '+item.battery.toFixed(2)+'\u00a0kW · Unserved '+item.short.toFixed(2)+'\u00a0kW';
+  },ratio=>Math.min(7,Math.floor(8*ratio)));
   function update() {
-    const intervals = dispatchEvening(slider.valueAsNumber, online.checked);
+    player.stop();
+    intervals = dispatchEvening(slider.valueAsNumber, online.checked);
     const demand = intervals.reduce((sum, row) => sum + row.demand * intervalHours, 0);
     const unserved = intervals.reduce((sum, row) => sum + row.short * intervalHours, 0);
     const charge = intervals.at(-1).charge;
@@ -81,9 +121,12 @@ export function mountMicrogrid(root) {
         row.insertCell().textContent = interval[key].toFixed(2);
       }
     });
+    player.update();
   }
-  root.addEventListener('input', update);
+  slider.addEventListener('input',update);
+  root.querySelector('fieldset').addEventListener('change',update);
   update();
+  return player;
 }
 
 export function mountWaveform(root) {
@@ -116,8 +159,24 @@ export function mountWaveform(root) {
     ctx.stroke();
   }
 
+  let selected=120;
+  const player=demoPlayer(root,canvas,'AC waveform',400,50,index=>{
+    const {ms,volts}=acSample(selected,index);
+    const marker=canvas.parentElement.querySelector('.ac-cursor');
+    marker.style.left=index/4+'%';
+    marker.style.top=(50-volts*.35/canvas.height*100)+'%';
+    return ms.toFixed(2)+' ms · '+(Math.abs(volts)<.005?'0.0':volts.toFixed(1))+'\u00a0V';
+  });
+  const frame=document.createElement('div');
+  frame.className='ac-frame';
+  canvas.replaceWith(frame);
+  const cursor=document.createElement('span');
+  cursor.className='ac-cursor';
+  frame.append(canvas,cursor);
   function update() {
-    const voltage = Number(root.querySelector('input:checked').value);
+    player.stop();
+    const voltage = selected = Number(root.querySelector('input:checked').value);
+    player.update();
     root.querySelector('#wave-rms').textContent = `${voltage} V`;
     root.querySelector('#wave-peak').textContent = `${(voltage * Math.SQRT2).toFixed(1)} V`;
     if (!ctx) return;
@@ -131,6 +190,7 @@ export function mountWaveform(root) {
     plot(120, '#a4afb1', [5, 5]);
     plot(voltage, voltage === 120 ? '#bcf4ce' : '#ffa789', []);
   }
-  root.addEventListener('input', update);
+  root.querySelector('fieldset').addEventListener('change',update);
   update();
+  return player;
 }

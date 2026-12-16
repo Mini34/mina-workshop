@@ -47,7 +47,12 @@
 .plot-legend div+div::before { border-top-style:dashed; }
 .rc-plot svg { display:block; width:100%; height:auto; margin-block:1.15rem .8rem; overflow:visible; }
 .rc-plot .cap-control[hidden] { display:none; }
-.cap-control { flex-wrap:wrap; font-size:1.06em; }
+.cap-control {
+  display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 16px;
+  font-size:1.06em;
+}
+.cap-control output {text-align:right;white-space:nowrap}
+.cap-control input[type=range] {min-width:0}
 .cap-control input { color-scheme:light; width:100%; min-height:38px; margin:0; accent-color:#fff; cursor:ew-resize; background:none; }
 .cap-control input::-webkit-slider-runnable-track { height:4px; border-radius:3px; background:#ffffff70; }
 .cap-control input::-webkit-slider-thumb { margin-top:-6px; }
@@ -116,6 +121,8 @@ html[data-theme=bloom] #physics .lab-plot {--chart-start:var(--plot);--chart-end
 .lab-series .trial,.lab-series .anomaly {stroke:currentColor; stroke-width:2;fill:var(--chart-end)}
 .lab-plot figcaption {min-height:3em}
 .lab-plot .cap-control input {min-height:44px}
+.cap-control .trace-play[hidden] {display:none}
+.cap-control .trace-play {justify-self:start}
 @container (max-width:410px) {
   .lab-chart .lab-axes text {font-size:18.5px}
   .lab-art {width:16cqw}

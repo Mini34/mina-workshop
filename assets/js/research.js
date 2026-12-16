@@ -1,3 +1,4 @@
+import { attachTracePlayer } from './trace-player.js';
 import { mountInvestigations } from './investigations.js';
 
 // Table 3 of the extended essay. Each row pairs nominal capacitance (µF)
@@ -49,7 +50,10 @@ function mount() {
       byId('t' + i).textContent = tick + (i === 4 ? ' ' + unit : '');
     }
   };
-  control.addEventListener('input', update);
+  const button = byId('rc-play');
+  button.dataset.subject = 'RC comparisons';
+  button.hidden = false;
+  attachTracePlayer({ input: control, surface: byId('fitted').ownerSVGElement, scrub: false, button, render: update });
   update();
   control.closest('.cap-control').hidden = false;
   mountInvestigations();

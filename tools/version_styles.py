@@ -34,10 +34,16 @@ def prepare_pages(site):
     version_styles(site)
     local = re.compile(r"""(['"])(\./[\w.-]+\.js)(?:\?v=[a-f0-9]+)?\1""")
     entry = re.compile(r'src="(assets/js/[\w.-]+\.js)(?:\?v=[a-f0-9]+)?"')
+    # Keep the public catalogue and its renderer together across cache refreshes.
+    catalogue = site / 'assets/data/work.json'
+    data_ref = re.compile(r"""(['"])(assets/data/work\.json)(?:\?v=[a-f0-9]+)?\1""")
+    data_hash = sha256(catalogue.read_bytes()).hexdigest()[:12] if catalogue.is_file() else None
     digest = sha256()
     scripts = {}
     for path in sorted((site / 'assets/js').glob('*.js')):
         source = local.sub(r'\1\2\1', path.read_text(encoding='utf-8'))
+        if data_hash:
+            source = data_ref.sub(rf'\1\2?v={data_hash}\1', source)
         digest.update(path.name.encode() + b'\0' + source.encode() + b'\0')
         scripts[path] = source
     release = digest.hexdigest()[:12]

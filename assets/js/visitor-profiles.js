@@ -39,6 +39,7 @@ export function getVisit(search = location.search) {
 export function setFocus(key, reload = true) {
   const url = new URL(location.href);
   url.searchParams.delete('brief');
+  url.searchParams.delete('model');
   if (Object.hasOwn(profiles, key)) url.searchParams.set('focus', key);
   else url.searchParams.delete('focus');
   if (reload) {

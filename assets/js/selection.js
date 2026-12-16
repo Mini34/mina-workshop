@@ -8,15 +8,19 @@ const decode = s => Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_','
 
 export function linksFor(id,topic,library) {
   const item = library.projects[id];
-  const {focus} = library.topics[topic];
+  const {focus,study} = library.topics[topic];
   const params = new URLSearchParams({focus});
   if (Object.hasOwn(briefs,topic) && briefs[topic].label === profiles[focus]?.label) params.set('brief',topic);
   const [page,anchor] = item.url.split('#');
+  // Keep the chosen exercise when several topics share the same broad focus.
+  // Only public catalogue keys travel to the Projects page.
+  const portfolio = new URLSearchParams(params);
+  portfolio.set('model',study);
   return {
-    page:page+'?'+params+(anchor ? '#'+anchor : ''),
+    page:page+'?'+(page==='projects.html'?portfolio:params)+(anchor ? '#'+anchor : ''),
     bench:'workbench.html?'+params+'#bench-'+id,
     github:item.repo ? 'https://github.com/Mini34/'+item.repo+'/tree/'+item.commit+'#'+item.section : '',
-    all:'projects.html?'+params,
+    all:'projects.html?'+portfolio,
   };
 }
 export function validSelection(data,topic,library) {

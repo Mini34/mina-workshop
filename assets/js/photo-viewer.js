@@ -35,12 +35,15 @@ zoom.addEventListener('click', () => {
   if (photo.style.width) return fitPhoto();
   const width = photo.clientWidth;
   if (!width) return;
-  photo.style.width = Math.min(width * 3.5, Math.max(width * 1.5, photo.naturalWidth)) + 'px';
+  // Leave both ends of the handwritten name visible on narrow screens.
+  const centred = photo.hasAttribute('data-center-zoom');
+  const maxZoom = centred ? 2.12 : 3.5;
+  photo.style.width = Math.min(width * maxZoom, Math.max(width * 1.5, photo.naturalWidth)) + 'px';
   zoom.textContent = 'Fit image';
   pan.tabIndex = 0;
   pan.focus({ preventScroll: true });
   // Keep diagram labels at the upper left in view. Centre portrait subjects.
-  if (photo.naturalHeight > photo.naturalWidth) {
+  if (photo.naturalHeight > photo.naturalWidth || centred) {
     pan.scrollTo((pan.scrollWidth - pan.clientWidth) / 2, (pan.scrollHeight - pan.clientHeight) / 2);
   }
 });
@@ -59,6 +62,7 @@ function showPhoto(index) {
   }
   photo.src = button.dataset.photo || source.currentSrc || source.src;
   photo.alt = source.alt;
+  photo.toggleAttribute('data-center-zoom',source.hasAttribute('data-center-zoom'));
   const detail = button.closest('.build-photos') ? source.alt : button.closest('figure').querySelector('figcaption').textContent;
   const count = gallery.length > 1 ? `${current + 1} of ${gallery.length} · ` : '';
   caption.textContent = count + detail;
@@ -89,7 +93,7 @@ export function bindPhotoGallery(container, onReturn) {
 }
 
 // Leave the full images and their credits readable without JavaScript.
-for (const figure of document.querySelectorAll('.build-photos')) {
+export function enhancePhotos(figure) {
   for (const image of figure.querySelectorAll('img')) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -99,6 +103,7 @@ for (const figure of document.querySelectorAll('.build-photos')) {
   }
   bindPhotoGallery(figure);
 }
+for (const figure of document.querySelectorAll('.build-photos')) enhancePhotos(figure);
 
 previous.addEventListener('click', () => showPhoto(current - 1));
 next.addEventListener('click', () => showPhoto(current + 1));

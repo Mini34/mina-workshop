@@ -1,0 +1,31 @@
+/* A common transport for simulations, research and archived measurements. */
+.trace-surface { cursor:crosshair; touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none; }
+.trace-play {
+  appearance:none; display:inline-flex; align-items:center; justify-content:center;
+  gap:9px; padding:8px 14px; min-height:40px; min-width:6.7rem; flex:none;
+  border:1px solid color-mix(in srgb,currentColor 44%,transparent);
+  border-radius:99px; background:transparent; color:inherit;
+  font:700 14px/1.2 Manrope, sans-serif; letter-spacing:0; text-transform:none;
+  cursor:pointer; white-space:nowrap; text-decoration:none;
+}
+.trace-play::before {content:""; box-sizing:border-box; display:inline-block; width:10px; height:12px;
+  background:currentColor; clip-path:polygon(0 0,100% 50%,0 100%);}
+.trace-play[data-playing=true]::before {clip-path:polygon(0 0,36% 0,36% 100%,64% 100%,64% 0,100% 0,100% 100%,0 100%);}
+.trace-play:hover {border-color:currentColor; background:color-mix(in srgb,currentColor 10%,transparent);text-decoration:none}
+.trace-play:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.trace-play[hidden] {display:none}
+@media (max-width:540px){.trace-play{min-height:44px;padding:8px 12px;min-width:5.8rem;font-size:13px}}
+@media print{.trace-play{display:none!important}}
+
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.motion-off) .trace-intro :is(.trace-line,.curve,.rc-curve,.wind-trace,.lab-series,#fitted,#envelope,.graphic-line) {
+    animation:plot-reveal .95s cubic-bezier(.18,.65,.25,1) both;
+  }
+  @keyframes plot-reveal {
+    from {clip-path:inset(-20% 100% -20% -20%)}
+    to {clip-path:inset(-20% -10% -20% -20%)}
+  }
+}
+
+/* Keep controls still during the initial jump to a deep-linked graph. */
+html:has(:is(#charge, #startup, #study):target) { scroll-behavior:auto; }

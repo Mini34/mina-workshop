@@ -10,6 +10,8 @@
   <title>Selected work · Mina Soliman</title>
   <link rel="icon" type="image/svg+xml" href="assets/img/ms.svg">
   <link rel="stylesheet" href="assets/css/work.css">
+  <link rel="stylesheet" href="assets/css/trace-player.css">
+  <link rel="stylesheet" href="assets/css/study-view.css">
   <link rel="preload" href="assets/fonts/newsreader-600-italic.woff2" as="font" type="font/woff2" crossorigin>
   <script type="module" src="assets/js/work.js"></script>
 </head>
@@ -38,27 +40,11 @@
       <section class="primary-note" aria-labelledby="project">
         <div><span id="category" class="mono">01 / Instrumentation</span><h2 id="project">Pico 2 W bench instrument</h2></div>
         <div><p id="evidence">I calibrated my instrument at five reference voltages and checked the current independently.</p>
-          <div class="links"><a data-event="workbench" id="bench" href="workbench.html#bench-pico">Open in 3D ↗</a><a href="projects.html" id="more">More projects ↓</a></div>
+          <div class="links"><a data-event="workbench" id="bench" href="workbench.html#bench-pico">Open in 3D ↗</a><a id="certificate" data-event="case" hidden>View certificate ↗</a><a href="projects.html" id="more">More projects ↓</a></div>
         </div>
       </section>
     </div>
-    <section id="study" aria-labelledby="question" hidden>
-      <div class="wrap">
-        <div class="mono" id="exercise">Independent study · Synthetic data</div>
-        <h2 id="question">Interactive model</h2>
-        <div class="instrument">
-          <div class="plot"><div id="legend"></div><div id="chart"></div><div id="xaxis" class="mono"></div></div>
-          <div class="settings">
-            <div class="reading"><label for="setting" id="parameter">Input</label><output id="amount" for="setting"></output></div>
-            <input id="setting" type="range" min="0" max="1" step="0.1">
-            <div id="limits" class="mono"></div>
-            <div aria-live="polite" aria-atomic="true"><dl id="metrics"></dl><p id="finding"></p></div>
-            <button type="button" id="reset">Reset model ↺</button>
-          </div>
-        </div>
-        <details><summary>Method and assumptions</summary><p id="method"></p><p id="limits-note"></p><p>This exercise uses synthetic inputs. It represents my own study, independent of any employer’s systems or data.</p></details>
-      </div>
-    </section>
+    <section id="study" aria-labelledby="question" hidden></section>
     <section id="related" class="wrap" aria-labelledby="more-title">
       <h2 id="more-title">Related <em>work</em></h2>
       <p id="why" hidden></p>

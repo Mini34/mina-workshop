@@ -28,6 +28,27 @@ class StyleVersions(unittest.TestCase):
             version_styles(site)
             self.assertEqual(home.read_text().split('><'), after)
 
+    def test_public_catalogue_changes_invalidate_work_page(self):
+        with TemporaryDirectory() as directory:
+            site = Path(directory)
+            data = site / 'assets/data/work.json'
+            data.parent.mkdir(parents=True)
+            data.write_text('{"revision":1}')
+            script = site / 'assets/js/work.js'
+            script.parent.mkdir()
+            script.write_text("fetch('assets/data/work.json')")
+            page = site / 'work.html'
+            page.write_text('<meta charset="utf-8"><script src="assets/js/work.js"></script>')
+            prepare_pages(site)
+            before = (script.read_text(), page.read_text())
+            self.assertRegex(before[0], r'work\.json\?v=[a-f0-9]{12}')
+            prepare_pages(site)
+            self.assertEqual((script.read_text(), page.read_text()), before)
+            data.write_text('{"revision":2}')
+            prepare_pages(site)
+            self.assertNotEqual(script.read_text(), before[0])
+            self.assertNotEqual(page.read_text(), before[1])
+
     def test_policy_and_same_release_for_dynamic_imports(self):
         with TemporaryDirectory() as directory:
             site = Path(directory)

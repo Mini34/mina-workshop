@@ -257,6 +257,22 @@ export function createBenchVisuals({ THREE, model, render, canAnimate }) {
     return true;
   }
 
+  function showCertificate(image) {
+    if (!report || !image?.naturalWidth) return false;
+    const { ctx, canvas, mesh, map } = report;
+    const { width, height } = mesh.geometry.parameters;
+    // Fit the sheet to the physical plane, including the outer signed margin.
+    const aspect = image.naturalWidth / image.naturalHeight * height / width;
+    const w = canvas.width * Math.min(1,aspect);
+    const h = canvas.height * Math.min(1,1/aspect);
+    ctx.fillStyle = '#f6f0e4';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(image,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+    mesh.visible = true;
+    map.needsUpdate = true;
+    return true;
+  }
+
   function setUtek(mode, lens = 'overview') {
     const data = reportModes[mode];
     if (!report || !data) return false;
@@ -309,7 +325,9 @@ export function createBenchVisuals({ THREE, model, render, canAnimate }) {
   return {
     anchors, aries,
     set(id, state) {
-      const [project, mode, ...parts] = state?.split(':') ?? [];
+      if (id === 'utek' && state?.certificate) return showCertificate(state.certificate);
+      if (typeof state !== 'string') return false;
+      const [project, mode, ...parts] = state.split(':');
       if (project !== id) return false;
       if (id === 'pico') {
         const time = parts.find(part => part.startsWith('t='));

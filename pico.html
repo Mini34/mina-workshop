@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="assets/css/cover.css">
   <link rel="stylesheet" href="assets/css/portfolio.css">
   <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/trace-player.css">
   <link rel="stylesheet" href="assets/css/case-studies.css">
   <link rel="icon" type="image/svg+xml" href="assets/img/ms.svg">
 </head>
@@ -48,12 +49,12 @@
       <div class="calibration-card"><div class="calibration-mark" aria-hidden="true"><span>V</span><i></i></div><div><p class="case-number">5 voltage reference points</p><p>I calibrated the voltage measurement against five points, then checked current across the shunt independently. The prototype also measured a 1.404 W load.</p></div><div class="calibration-stamp"><span>BENCH RESULT</span><strong>1.404 <small>W</small></strong><span>MEASURED LOAD</span></div></div>
     </section>
     <section class="case-section rc-study" aria-labelledby="rc-title">
-      <div class="case-section-heading"><p class="folio-label">03 — RC analyzer</p><h2 id="rc-title">Measured on the bench.<br><em>Modeled on this page.</em></h2><p>My prototype measured time constants from 1.076 to 1.079 seconds, corresponding to 1076–1079 µF. Move the marker to explore an ideal capacitor response at τ = 1.076 s.</p></div>
-      <div class="rc-panel" data-rc-model>
-        <div class="chart-heading"><div><span class="folio-label">IDEAL RC MODEL</span><strong>Capacitor charge</strong></div><div class="chart-value"><output id="charge-percent" for="charge-time">63.2%</output><span>of final value</span></div></div>
+      <div class="case-section-heading"><p class="folio-label">03 — RC analyzer</p><h2 id="rc-title">Measured on the bench.<br><em>Modeled on this page.</em></h2><p>My prototype measured time constants from 1.076 to 1.079 seconds, corresponding to 1076–1079 µF. Play the charge curve or drag the marker to see how voltage changes over time.</p></div>
+      <div id="charge" class="rc-panel" data-rc-model>
+        <div class="chart-heading"><div><span class="folio-label">IDEAL RC MODEL</span><strong>Capacitor charge</strong></div><div class="chart-value"><output aria-live="off" id="charge-percent" for="charge-time">63.2%</output><span>of final value</span></div></div>
         <div class="rc-chart" role="img" aria-label="Ideal normalized RC charging response. At 1.076 seconds, the model reaches 63.2 percent."><svg viewBox="0 0 800 310" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="rc-grid" width="50" height="38" patternUnits="userSpaceOnUse"><path d="M50 0H0V38" fill="none" stroke="currentColor" stroke-opacity=".18"/></pattern></defs><path fill="url(#rc-grid)" d="M0 0h800v310H0z"/><path class="rc-target" d="M0 288H800"/><path class="rc-curve" id="rc-curve" d="M0 288 C90 232 175 166 260 105 C380 45 470 25 800 14"/><path class="rc-guide" id="rc-guide" d="M160 14V288 M0 115H800"/><circle class="rc-dot" id="rc-dot" r="7" cx="160" cy="115"/></svg><div class="chart-y"><span>100%</span><span>50%</span><span>0%</span></div><div class="chart-x"><span>0 s</span><span>1.076 s</span><span>2.152 s</span><span>3.228 s</span><span>4.304 s</span><span>5.380 s</span></div></div>
-        <div class="rc-control"><label for="charge-time">Elapsed time</label><input type="range" min="0" max="5380" step="1" value="1076" id="charge-time"><output id="charge-time-readout" for="charge-time">1.076 s</output></div>
-        <p class="model-note"><span aria-hidden="true">i</span> The curve is calculated as 1 − e<sup>−t/τ</sup>. It uses the lower end of my measured time constants. The curve is calculated from the ideal model.</p>
+        <div class="rc-control"><label for="charge-time">Elapsed time</label><input type="range" min="0" max="5380" step="1" value="1076" id="charge-time"><output aria-live="off" id="charge-time-readout" for="charge-time">1.076 s</output></div>
+        <p class="model-note"><span aria-hidden="true">i</span><span>The ideal response is <span class="rc-equation">1 − e<sup>−t/τ</sup></span>. I used τ = 1.076 s, the lower end of my measured range.</span></p>
       </div>
     </section>
     <section class="case-section case-limits" aria-labelledby="limits-title"><div><p class="folio-label">04 — Next validation</p><h2 id="limits-title">What still needs<br><em>a device check.</em></h2></div><div><p>I still need to test the updated Source Test guard and replacement OLED driver on the hardware. The monitor reports faults and leaves power connected.</p><a class="case-source" href="https://github.com/Mini34/pico-2w-power-transient-analyzer">Source, firmware and documentation <span aria-hidden="true">↗</span></a></div></section>

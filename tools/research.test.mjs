@@ -1,9 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { acid, sphere, fittedSquare, pig, chartData } from '../assets/js/investigations.js';
+import { acid, sphere, fittedSquare, pig, chartData, nearestReading } from '../assets/js/investigations.js';
 import { focusAt, readingAt, views } from '../assets/js/essays.js';
 import { isArchive, sources, spotFor, wheelStep } from '../assets/js/archives.js';
 import { discharge, measurements } from '../assets/js/research.js';
+
+test('graph scrubbing snaps to each actual reading on uneven axes', () => {
+  for (const key of ['math', 'chemistry', 'physics']) {
+    for (const mode of [0, 1]) {
+      const { points } = chartData(key, mode);
+      points.forEach((point, i) => assert.equal(nearestReading(points, point.x / 510), i));
+      assert.equal(nearestReading(points, 0), 0);
+      assert.equal(nearestReading(points, 1), points.length - 1);
+    }
+  }
+});
 
 test('All 21 Table 3 cases use a 67.2 kΩ resistor and show the measured decay at 1/e', () => {
   assert.equal(measurements.length, 21);

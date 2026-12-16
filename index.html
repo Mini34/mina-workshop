@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="assets/css/site.css">
   <link rel="stylesheet" href="assets/css/visitor.css">
   <script type="module" src="assets/js/cover.js"></script>
+  <script type="module" src="assets/js/trace-previews.js"></script>
   <script type="module" src="assets/js/analytics.js"></script>
 </head>
 <body data-page="index">
@@ -67,7 +68,11 @@
           <p class="eyeline"></p>
           <h2><span></span> <em></em></h2>
           <p class="story-copy"></p>
-          <a href="workbench.html">Try it in 3D <span aria-hidden="true">↗</span></a>
+          <div class="result-actions">
+            <a href="workbench.html">Try it in 3D <span aria-hidden="true">↗</span></a>
+            <a data-curve="pico" href="pico.html#charge">Charge curve <span aria-hidden="true">↗</span></a>
+            <a data-curve="utwind" href="ut-wind.html?wind=low#startup">Startup <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
         <div class="chapter story-end" inert aria-hidden="true">
           <picture>

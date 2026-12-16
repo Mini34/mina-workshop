@@ -2,9 +2,13 @@
 
 Recruiters should be able to identify one relevant result before opening a demonstration. Engineers should be able to inspect the assumptions, try a changed input and reach the exact repository. Use the portfolio's Manrope, Newsreader italic and DM Mono, a warm paper background, cobalt ink, project photography or a labelled workshop illustration, and a contrasting instrument panel for the model. Keep the technical narrative readable without 3D.
 
-Run `python tools/preview.py` and open `/work.html?topic=calibration` or `/work.html?topic=backup-power`. These topic examples include the interactive study without making a remote request. Use the slider with the keyboard or a pointer, inspect both endpoints and reset. Check the selected project, source and 3D links. Run `node --test tools/selection*.test.mjs tools/study-models.test.mjs`. The link without a query and the HTML without scripts both offer usable work samples.
+Run `python tools/preview.py` and open `/work.html?topic=calibration` or `/work.html?topic=backup-power`. These topic examples include the interactive study without making a remote request. Use Play, Pause and Resume, drag across the graph, or inspect both ends with Home and End. Adjust the model parameter independently, then reset. With reduced motion the curves are immediately visible and Play remains available. Check the selected project, source and 3D links. Run `node --test tools/selection*.test.mjs tools/study-models.test.mjs tools/trace-player.test.mjs`. The link without a query and the HTML without scripts both offer usable work samples.
 
 The catalogue in `assets/data/work.json` maps 15 engineering subjects to nine project records and eight independent models. The figures describe the named project. The optional simplified exercises use synthetic data and are separate from those results. Keep existing topic and project identifiers stable for issued links.
+
+The Projects page offers the same eight models at `projects.html#study`. Each topic carries its public model key when linking to Projects, even when several topics share an interest. Selecting a new interest clears that override. The time labels identify the end of each interval for battery and queue balances. The other graphs retain the sample timing of the model.
+
+The consulting and technical sales selections show the original third-place UTEK certificate. Keep its entire border and signature in view at phone and desktop widths. The photograph has been straightened and corrected for uneven light. Only the corrected copy without camera metadata is published.
 
 ## Delivery and privacy
 

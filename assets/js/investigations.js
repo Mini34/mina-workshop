@@ -1,3 +1,5 @@
+import { attachTracePlayer } from './trace-player.js';
+
 // Table 2, Mathematics AA HL. Simulations contain 100,000 turns per threshold.
 // Each row gives the hold score, simulated mean and simulated bust probability.
 const simulations = [
@@ -153,6 +155,12 @@ function draw(chart, key, mode, data) {
   });
 }
 
+export function nearestReading(points, fraction) {
+  const pos = fraction * 510;
+  return points.reduce((best, point, i) =>
+    Math.abs(point.x-pos) < Math.abs(points[best].x-pos) ? i : best, 0);
+}
+
 function mountChart(key, study) {
   const figure = document.querySelector('#'+key+' .lab-plot');
   figure.append(document.getElementById('lab-template').content.cloneNode(true));
@@ -178,10 +186,13 @@ function mountChart(key, study) {
   output.setAttribute('for',input.id);
   caption.id = key+'-caption';
   input.setAttribute('aria-describedby',caption.id);
-  let mode, data;
-  function selectPoint() {
+  let mode, data, player;
+  function selectPoint(_value, playing = false) {
     const {row,x,y} = data.points[input.valueAsNumber];
     const value = study.formatX(row.x);
+    // Reveal the series up to the selected observation during playback.
+    chart.querySelector('.lab-series').style.clipPath = playing
+      ? 'inset(0 '+Math.max(0, 100 - x / 510 * 100)+'% 0 0)' : '';
     output.textContent = value;
     const details = study.measures.map((measure,i) => {
       const reading = measure.format(row.values[i]);
@@ -195,6 +206,7 @@ function mountChart(key, study) {
     chart.setAttribute('aria-label',data.measure.label+' by '+study.input.toLowerCase()+'. At '+value+', '+details[mode]+'. '+caption.textContent);
   }
   function switchPlot(next) {
+    player?.stop();
     mode = next;
     data = chartData(key, mode);
     controls.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===mode)));
@@ -206,28 +218,14 @@ function mountChart(key, study) {
     readings[i].previousElementSibling.textContent = study.measures[i].label;
     button.addEventListener('click',()=>switchPlot(i));
   });
-  input.addEventListener('input',selectPoint);
-  // The slider uses discrete readings. On the graph, distances are physical
-  // and different between observations, so always snap to the nearest x.
-  function pointAt(event) {
-    const rect = chart.getBoundingClientRect();
-    const pos = (event.clientX-rect.left)*510/rect.width;
-    const index = data.points.reduce((closest,p,i) =>
-      Math.abs(p.x-pos) < Math.abs(data.points[closest].x-pos) ? i : closest,0);
-    if (index !== input.valueAsNumber) {
-      input.value = index;
-      selectPoint();
-    }
-  }
-  chart.addEventListener('pointerdown',event=>{
-    if (!event.isPrimary || event.button !== 0) return;
-    chart.setPointerCapture(event.pointerId);
-    pointAt(event);
-  });
-  chart.addEventListener('pointermove',event=>{
-    if (chart.hasPointerCapture(event.pointerId)) pointAt(event);
-  });
+  const button = find('.trace-play');
+  button.dataset.subject = study.name+' readings';
+  button.hidden = false;
   switchPlot(0);
+  player = attachTracePlayer({
+    input, surface: chart, button, render: selectPoint,
+    valueAt: fraction => nearestReading(data.points, fraction),
+  });
   figure.hidden = false;
 }
 

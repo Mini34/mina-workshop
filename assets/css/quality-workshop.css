@@ -420,3 +420,7 @@
   #shot-caption,.shot-team { display:none; }
   .shot-time { order:0; flex-basis:0; }
 }
+
+.exhibit-figure .build-photos [data-photo] {margin-top:.5rem}
+.exhibit-figure .build-photos img {margin:0;object-fit:contain;height:auto}
+.exhibit-figure .build-photos figcaption {margin-top:.55rem}

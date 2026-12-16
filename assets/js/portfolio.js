@@ -1,3 +1,8 @@
+import { attachTracePlayer, playControl, revealTraces } from './trace-player.js';
+import { previewPath } from './trace-previews.js';
+import { mountStudy } from './study-view.js';
+import { modelFor } from './plot-data.js';
+import { enhancePhotos } from './photo-viewer.js';
 import { chargeFraction } from './pico-model.js';
 import { projects } from './projects.js';
 import { focusKeys, getVisit, profiles, projectURL, setFocus } from './visitor-profiles.js';
@@ -28,7 +33,7 @@ const exhibitData = {
   safespool: { title: 'SafeSpool', photo: 'assets/img/quality-workshop-safespool.webp', bench: 'bench-safespool', category: 'Mechanical design', copy: 'Our team designed a guarded cable respooling cell in CAD. We checked the dancer pulleys, traverse carriage and guard fit. The machine remains untested.' },
   can: { title: 'CAN Bus Anomaly Lab', photo: 'assets/img/quality-workshop-can.webp', bench: 'bench-can', category: 'Embedded networks', copy: 'I compared synthetic vehicle traffic with a baseline to flag unexpected identifiers, timing changes and counter errors.' },
   trailhead: { title: 'Trailhead Support API', photo: 'assets/img/quality-workshop-trailhead.webp', bench: 'bench-trailhead', category: 'Backend software', copy: 'I built a FastAPI service that cites policy sources and routes billing disputes to a person for review.' },
-  utek: { title: 'UTEK Consulting', photo: 'assets/img/quality-workshop-utek.webp', bench: 'bench-utek', category: '3rd place · 2026', copy: 'Our team placed third in U of T Engineering Kompetitions Consulting with a power-supply proposal for a hypothetical 100 MW data centre.' },
+  utek: { title: 'UTEK Consulting', photo: 'assets/img/utek-consulting-2026.webp', alt: 'Mina Soliman’s UTEK Certificate of Achievement for third place in Consulting, November 22, 2026.', bench: 'bench-utek', category: '3rd place · 2026', copy: 'Our team placed third in U of T Engineering Kompetitions Consulting with a power-supply proposal for a hypothetical 100 MW data centre.' },
 };
 
 const asPortfolioURL = href => href.startsWith('#') ? href : window.portfolioURL(href);
@@ -41,7 +46,14 @@ function makeFocusLead(id) {
   article.id = 'work-focus-lead';
   article.dataset.exhibit = id;
   article.setAttribute('aria-labelledby', 'focus-lead-heading');
-  article.innerHTML = `<div class="feature-visual"><div class="feature-media"><img src="${data.photo}" alt="Illustrative workbench view of ${data.title}" fetchpriority="high"></div></div><div class="feature-copy"><p class="folio-label"><span>01</span> ${data.category}</p><h3 id="focus-lead-heading">${data.title}</h3><p>${data.copy}</p><div class="folio-actions"><a href="${asPortfolioURL(projectURL(id))}">Project details <span aria-hidden="true">↗</span></a><a class="open-bench" href="${asPortfolioURL('workbench.html#' + data.bench)}">Open in 3D <span aria-hidden="true">↗</span></a></div></div>`;
+  article.innerHTML = `<div class="feature-visual"><div class="feature-media"><img src="${data.photo}" alt="${data.alt || 'Illustrative workbench view of '+data.title}" fetchpriority="high"></div></div><div class="feature-copy"><p class="folio-label"><span>01</span> ${data.category}</p><h3 id="focus-lead-heading">${data.title}</h3><p>${data.copy}</p><div class="folio-actions"><a href="${asPortfolioURL(projectURL(id))}">Project details <span aria-hidden="true">↗</span></a><a class="open-bench" href="${asPortfolioURL('workbench.html#' + data.bench)}">Open in 3D <span aria-hidden="true">↗</span></a></div></div>`;
+  if (id==='utek') {
+    const media = article.querySelector('.feature-media');
+    const photo = media.querySelector('img');
+    photo.setAttribute('data-center-zoom','');
+    media.classList.add('build-photos');
+    enhancePhotos(media);
+  }
   return article;
 }
 
@@ -100,24 +112,45 @@ function sampleCharge() {
   const x = 600 * ms / slider.max, y = heightAt(ms);
   const elapsed = (ms/1000).toFixed(3) + ' s';
   one('#elapsed').textContent = elapsed;
-  slider.setAttribute('aria-valuetext', elapsed);
+  slider.setAttribute('aria-valuetext', elapsed+', '+(100*charge(ms)).toFixed(1)+' percent in the ideal model');
   one('#charge-readout').firstChild.nodeValue = (100 * charge(ms)).toFixed(1);
   one('.scope .sample').setAttribute('cx', x);
   one('.scope .sample').setAttribute('cy', y);
   one('.scope .crosshair').setAttribute('d', 'M0 ' + y + 'H' + x + 'V240');
 }
-slider.addEventListener('input', sampleCharge);
+const chargePlay=playControl('charging curve');
+one('.scope-range label').classList.add('trace-hidden-label');
+one('.scope-range').prepend(chargePlay);
+const chargePlayer=attachTracePlayer({
+  input:slider, surface:one('.scope svg'), button:chargePlay, render:sampleCharge, duration:5380,
+});
 sampleCharge();
 
 const views = all('.view-switch button');
 function viewInstrument(i) {
+  if (i === 1) chargePlayer.stop();
   one('#pico-media img').hidden = i !== 1;
   one('.scope').hidden = i !== 0;
   views.forEach((b,n) => b.setAttribute('aria-pressed', String(n === i)));
 }
 views.forEach((button,i) => button.addEventListener('click', () => viewInstrument(i)));
-viewInstrument(1);
+viewInstrument(visit.brief==='calibration' ? 0 : 1);
 one('.view-switch').hidden = false;
+
+// The comparison uses the same voltage scale and time window on both rows.
+// Following either one opens that run with its full-resolution samples.
+for (const track of all('.graphic-track')) {
+  const ns='http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','2 0 60 28');
+  svg.setAttribute('preserveAspectRatio','none');
+  const path = document.createElementNS(ns,'path');
+  path.setAttribute('d',previewPath(track.dataset.run));
+  path.setAttribute('class','graphic-line');
+  svg.append(path);
+  track.prepend(svg);
+  revealTraces(track);
+}
 
 // Keep the carousel and the case study on the same set of original photographs.
 const gallery = document.createElement('template');
@@ -171,7 +204,7 @@ function revealEntry() {
   if (!row) return;
   if (row.hidden) filter('all');
   row.querySelector('details').open = true;
-  row.scrollIntoView({block:'start'});
+  row.scrollIntoView({block:'start',behavior:'instant'});
 }
 window.addEventListener('hashchange', revealEntry);
 document.addEventListener('click', event => {
@@ -179,4 +212,30 @@ document.addEventListener('click', event => {
   if (!event.defaultPrevented && link?.hash === location.hash &&
       !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) revealEntry();
 });
+
+// Keep old project destinations intact. Open the appropriate public model
+// when following a project dialog or arriving from an engineering selection.
+const modelSection = one('#study');
+const preferModel = () => modelFor(visit,new URLSearchParams(location.search).get('model'));
+const modelPanel = mountStudy(modelSection,{
+  kind:preferModel(), selectable:true,
+  onChoose(kind) {
+    const url = new URL(location.href);
+    url.searchParams.set('model',kind);
+    url.hash = 'study';
+    history.replaceState(history.state,'',url);
+  }
+});
+one('.model-link').hidden = false;
+function revealStudy() {
+  if (location.hash !== '#study') return;
+  const id = preferModel();
+  if (modelSection.dataset.model !== id) modelPanel.present(id);
+  requestAnimationFrame(()=>{
+    if (location.hash==='#study') modelSection.scrollIntoView({behavior:'instant'});
+  });
+}
+window.addEventListener('hashchange',revealStudy);
+window.addEventListener('popstate',revealStudy);
+revealStudy();
 revealEntry();

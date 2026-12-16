@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="assets/css/portfolio.css">
   <link rel="stylesheet" href="assets/css/site.css">
   <script type="module" src="assets/js/analytics.js"></script>
+  <link rel="stylesheet" href="assets/css/trace-player.css">
   <link rel="stylesheet" href="assets/css/research.css">
   <link rel="stylesheet" href="assets/css/essays.css">
   <script type="module" src="assets/js/research.js"></script>
@@ -97,7 +98,8 @@
               </g>
             </svg>
             <div class="cap-control" hidden>
-              <label for="capacitance">Capacitance</label><output id="cap-value" for="capacitance">2.2 µF</output>
+              <label for="capacitance">Capacitance</label><output aria-live="off" id="cap-value" for="capacitance">2.2 µF</output>
+              <button type="button" class="trace-play" id="rc-play" hidden><span data-play-label>Play</span></button>
               <input id="capacitance" type="range" min="0" max="20" value="6" step="1" aria-describedby="curve-caption" aria-valuetext="2.2 microfarads">
             </div>
             <figcaption id="curve-caption">Voltage remaining as a percentage of the starting voltage. I reconstructed the solid curve from the mean time constant in Table 3.</figcaption>
@@ -435,7 +437,8 @@
           </g>
         </svg>
         <div class="cap-control">
-          <label></label><output></output>
+          <label></label><output aria-live="off"></output>
+          <button type="button" class="trace-play" hidden><span data-play-label>Play</span></button>
           <input type="range" min="0" step="1">
         </div>
         <figcaption></figcaption>

@@ -1,3 +1,4 @@
+import './photo-viewer.js';
 import { mountWelcome } from './visitor.js';
 import { getVisit, tourOrder } from './visitor-profiles.js';
 import { workshopLighting, lightingKey } from './workshop-lighting.js';
@@ -23,6 +24,10 @@ const projects = {
   },
   utek: {
     ...existingProjects.utek,
+    image: 'assets/img/utek-consulting-2026.webp',
+    alt: 'Mina Soliman’s UTEK Certificate of Achievement for third place in Consulting, November 22, 2026.',
+    figureLabel: 'View my UTEK certificate',
+    figureCaption: 'Third place in Consulting · November 22, 2026',
     description: 'Our team compared electricity supply and backup for a hypothetical 100 MW data centre in Sault Ste. Marie.',
   },
   quality: {
@@ -598,6 +603,25 @@ function showStill(id, animate = !still) {
   }
 }
 
+// Share the same photograph between the viewer and the live case board.
+// The selected supply option stays intact underneath the photograph.
+function syncCertificate() {
+  if (selected !== 'utek' || demo.dataset.project !== 'utek' || !demoState) return;
+  if (!figure.open) scene?.setDisplay('utek',demoState);
+  else if (figureImage.complete && figureImage.naturalWidth) {
+    scene?.setDisplay('utek',{ certificate:figureImage });
+  }
+}
+figure.addEventListener('toggle',()=>{
+  syncCertificate();
+  if (figure.open && exhibitContent.scrollHeight > exhibitContent.clientHeight) {
+    // Reveal the caption inside the station without scrolling the whole page.
+    const extra = figure.getBoundingClientRect().bottom - exhibitContent.getBoundingClientRect().bottom;
+    if (extra > 0) exhibitContent.scrollTop += extra + 10;
+  }
+});
+figureImage.addEventListener('load',syncCertificate);
+
 function revealProject(id) {
   const project = projects[id];
   document.querySelector('#exhibit-title').textContent = project.title;
@@ -618,8 +642,18 @@ function revealProject(id) {
     figureCaption.hidden = !project.figureCaption;
     figureCaption.textContent = project.figureCaption ?? '';
     if (project.image) {
+      // Reserve space for the photograph before lazy loading finishes.
+      if (id === 'utek') {
+        figureImage.width = 1452;
+        figureImage.height = 1122;
+      } else {
+        figureImage.removeAttribute('width');
+        figureImage.removeAttribute('height');
+      }
       figureImage.src = project.image;
       figureImage.alt = project.alt;
+      figureImage.toggleAttribute('data-center-zoom',id === 'utek');
+      figure.querySelector('[data-photo]').setAttribute('aria-label','Enlarge photo · '+project.alt);
     } else {
       figureImage.removeAttribute('src');
     }
@@ -632,6 +666,7 @@ function revealProject(id) {
         return;
       }
       demoState = state;
+      if (id === 'utek' && figure.open) figure.open = false;
       scene?.setDisplay(id, state);
       if (id === 'pico') {
         const mode = state.split(':')[1];
@@ -662,7 +697,8 @@ function revealProject(id) {
     if (id === 'utwind') windControls = mountWindControls(demo, updateState);
     else if (!demo.hidden && !mountBenchControls(demo, id, updateState, fromCover)) mountInstrumentControls(demo, id, updateState);
   } else if (demoState) {
-    scene?.setDisplay(id, demoState);
+    if (id === 'utek' && figure.open) syncCertificate();
+    else scene?.setDisplay(id, demoState);
   }
   // Match the first view to the result a visitor followed from the cover.
   if (newProject && fromCover) {

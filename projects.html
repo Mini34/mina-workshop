@@ -24,6 +24,8 @@
   <link rel="stylesheet" href="assets/css/portfolio.css">
   <link rel="stylesheet" href="assets/css/selected-work.css">
   <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/trace-player.css">
+  <link rel="stylesheet" href="assets/css/study-view.css">
   <script type="module" src="assets/js/portfolio.js"></script>
   <script type="module" src="assets/js/workshop.js"></script>
   <script type="module" src="assets/js/analytics.js"></script>
@@ -50,7 +52,8 @@
       <section class="folio-section" id="selected-work" aria-labelledby="selected-title">
         <div class="folio-head" id="projects">
           <h1 id="selected-title">Selected <em>work</em></h1>
-          <a href="#project-index" class="index-link">Project index <span aria-hidden="true">↓</span></a>
+          <div class="jump-links"><a href="#study" class="index-link model-link" hidden><svg width="40" height="20" viewBox="0 0 40 20" fill="none" aria-hidden="true"><path pathLength="1" d="M1 14H7L12 6L17 17L25 3L30 10H39" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Try a model <span aria-hidden="true">↓</span></a>
+          <a href="#project-index" class="index-link">Project index <span aria-hidden="true">↓</span></a></div>
         </div>
         <div class="work-intro">
           <p id="role-summary">A few projects from my bench, team and codebase.</p>
@@ -67,7 +70,7 @@
               <img src="assets/img/pico-2w-physical-annotated.webp" alt="Annotated photograph of my Pico 2 W instrument with the breadboard, current sensor and OLED" width="2048" height="1152" fetchpriority="high">
               <div class="scope" hidden>
                 <div class="scope-top"><span>RC charge <i>/ model</i></span><span>τ = 1.076 s</span></div>
-                <output for="charge-time" id="charge-readout">63.2<span>%</span></output>
+                <output aria-live="off" for="charge-time" id="charge-readout">63.2<span>%</span></output>
                 <svg viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true">
                   <defs>
                     <pattern id="scope-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M0 30V0H30" fill="none" stroke="currentColor" stroke-opacity=".32" stroke-width="1"/></pattern>
@@ -100,14 +103,18 @@
 
         <article class="feature reverse" id="work-utwind" data-exhibit="utwind" aria-labelledby="utwind-heading">
           <div class="feature-visual">
-            <a class="utwind-graphic-link" href="ut-wind.html" aria-label="Open UT Wind project note">
-              <div class="utwind-graphic" role="img" aria-label="LTspice simulation comparison. At 20 volts the load qualifies at about 9.27 milliseconds. At 68 volts it stays disconnected through 18 milliseconds.">
-                <p class="graphic-result">20 V qualifies · 68 V stays isolated</p>
-                <div class="graphic-case"><span>20 V input</span><strong>Load qualifies</strong><div class="graphic-track"><i style="--point:51.5%"></i></div><small>~9.27 ms</small></div>
-                <div class="graphic-case high"><span>68 V input</span><strong>Load disconnected</strong><div class="graphic-track"><i style="--point:100%"></i></div><small>through 18 ms</small></div>
-                <span class="graphic-source">Archived LTspice simulation</span>
-              </div>
-            </a>
+            <div class="utwind-graphic" role="group" aria-label="Archived LTspice startup comparison">
+              <p class="graphic-result">When does the load connect?</p>
+              <a class="graphic-case" href="ut-wind.html?wind=low#startup" aria-label="Replay the 20 V startup. Load connects at 9.27 milliseconds.">
+                <span>20 V input</span><strong>Load connects</strong><small>9.27 ms <b aria-hidden="true">↗</b></small>
+                <div class="graphic-track" data-run="low" aria-hidden="true"><i></i></div>
+              </a>
+              <a class="graphic-case high" href="ut-wind.html?wind=high#startup" aria-label="Replay the 68 V startup. Load remains isolated through 18 milliseconds.">
+                <span>68 V input</span><strong>Load stays isolated</strong><small>18 ms <b aria-hidden="true">↗</b></small>
+                <div class="graphic-track" data-run="high" aria-hidden="true"></div>
+              </a>
+              <span class="graphic-source">Output voltage · 0–18 ms · LTspice</span>
+            </div>
           </div>
           <div class="feature-copy">
             <p class="folio-label"><span>02</span> Power electronics · LTspice</p>
@@ -139,6 +146,8 @@
           </div>
         </article>
       </section>
+
+      <section id="study" aria-labelledby="question" hidden></section>
 
       <section class="folio-section archive" id="project-index" aria-labelledby="index-title">
         <div class="folio-head">
@@ -204,9 +213,12 @@
             <details id="utek-evidence" name="work-note">
               <summary><span class="entry-no">04</span><span class="entry-title">UTEK Consulting</span><span class="entry-field">3rd place · 2026</span><span class="entry-toggle" aria-hidden="true"></span></summary>
               <div class="entry-content">
-                <img src="assets/img/quality-workshop-utek.webp" alt="Workshop model for UTEK Consulting" loading="lazy">
+                <figure class="build-photos">
+                  <img src="assets/img/utek-consulting-2026.webp" alt="Mina Soliman’s UTEK Certificate of Achievement for third place in Consulting, November 22, 2026." width="1452" height="1122" loading="lazy" decoding="async" data-center-zoom>
+                  <figcaption>UTEK Consulting · Third place · <time datetime="2026-11-22">November 22, 2026</time></figcaption>
+                </figure>
                 <div><p>Our team placed third in Consulting at the University of Toronto Engineering Kompetitions. We proposed a power supply for a hypothetical 100 MW data centre in Sault Ste. Marie.</p><p>We compared the costs and emissions of grid supply, on-site generation and emergency backup. Then we tested what would need to change for the proposal to reach net zero.</p>
-                  <div class="folio-actions"><a href="https://utek.skule.ca/#komps">Competition details <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-utek" aria-label="Explore UTEK Consulting in the workshop">Open in 3D <span aria-hidden="true">↗</span></a></div>
+                  <div class="folio-actions"><a href="projects.html?model=supply#study">Try the supply model <span aria-hidden="true">↗</span></a><a href="https://utek.skule.ca/#komps">Competition details <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-utek" aria-label="Explore UTEK Consulting in the workshop">Open in 3D <span aria-hidden="true">↗</span></a></div>
                 </div>
               </div>
             </details>

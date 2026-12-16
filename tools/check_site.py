@@ -54,6 +54,15 @@ for name, section in [('index', 'home'), ('workbench','workshop'), ('projects','
     assert ('assets/js/quality-workshop.js' in page.references) == (name == 'workbench')
     assert ('assets/js/portfolio.js' in page.references) == (name == 'projects')
     assert ('assets/js/contact.js' in page.references) == (name == 'contact')
+work = pages['work.html'] = Page()
+work.feed((root / 'work.html').read_text(encoding='utf-8'))
+assert {'main', 'study', 'feature', 'related', 'certificate', 'try'} <= work.ids
+assert {'assets/js/work.js', 'assets/css/work.css'} <= set(work.references)
+for name in ['work', 'projects', 'pico', 'ut-wind', 'research']:
+    assert 'assets/css/trace-player.css' in pages[name + '.html'].references, name
+for name in ['work', 'projects']:
+    assert 'study' in pages[name + '.html'].ids
+    assert 'assets/css/study-view.css' in pages[name + '.html'].references
 papers = {url for url in pages['research.html'].references if url.startswith('assets/documents/research/')}
 assert papers == {f'assets/documents/research/{name}.pdf'
                   for name in ('math','chemistry','physics','english-hl','tok-essay','tok-exhibition')}
@@ -81,7 +90,8 @@ assert {'selected-work', 'work-pico', 'work-aries', 'project-index',
 assert len(page.entries) == len(stops)
 assert page.filters == {'all', 'power', 'hardware', 'software'}
 assert {entry['area'] for entry in page.entries} == page.filters - {'all'}
-hardware_photos = {
+project_photos = {
+    'utek': ['assets/img/utek-consulting-2026.webp'],
     'pico': ['assets/img/pico-2w-physical-annotated.webp'],
     'aries': ['assets/img/aries/chassis.jpg', 'assets/img/aries/aries-front.jpg'],
     'utwind': ['assets/img/utwind-2025.webp', 'assets/img/utwind-2026.webp'],
@@ -91,8 +101,8 @@ for entry in page.entries:
     assert entry['images'], entry
     bench, = [ref.split('#bench-')[1] for ref in entry['routes'] if ref.startswith('workbench.html#bench-')]
     listed.add(bench)
-    if bench in hardware_photos:
-        assert entry['images'] == hardware_photos[bench], (bench, entry['images'])
+    if bench in project_photos:
+        assert entry['images'] == project_photos[bench], (bench, entry['images'])
     if bench in ('pico', 'utwind'):
         assert ('pico.html' if bench == 'pico' else 'ut-wind.html') in entry['routes'], bench
     elif bench in cases:
@@ -101,7 +111,7 @@ for entry in page.entries:
         assert bench + '-evidence' in page.ids, bench
 assert listed == set(stops)
 for bench, path in [('pico', 'pico.html'), ('utwind', 'ut-wind.html')]:
-    assert set(hardware_photos[bench]) <= set(pages[path].references), path
+    assert set(project_photos[bench]) <= set(pages[path].references), path
 assert cases <= listed
 routes = {path: doc.ids.copy() for path,doc in pages.items()}
 routes['projects.html'].update('project-' + key for key in cases)
@@ -113,7 +123,7 @@ for key,note in story_links:
     assert key in stops and note in routes['projects.html'], key
 for script in js.glob('*.js'):
     contents = script.read_text(encoding='utf-8')
-    for dependency in re.findall(r"(?:from |import\()'([^']+\.js)'", contents):
+    for dependency in re.findall(r"(?:from |import |import\()'([^']+\.js)'", contents):
         assert (js / dependency).is_file(), dependency
     page.references.extend(re.findall(r"(?:href: |image: )'([^']+)'", contents))
     page.references.extend(re.findall(r"'(assets/models/[^']+\.glb)'", contents))
@@ -147,4 +157,4 @@ for model in ('workshop', 'ut-wind-converter-wide', 'kinetic'):
     data = (root / f'assets/models/{model}.glb').read_bytes()
     assert data[:4] == b'glTF' and int.from_bytes(data[4:8], 'little') == 2, model
     assert int.from_bytes(data[8:12], 'little') == len(data), model
-print('Verified eight pages, seven research works, portfolio filters, nine indexed exhibits, case routes, project notes, modules, images, fonts and GLB headers.')
+print('Verified nine pages, seven research works, portfolio filters, nine indexed exhibits, case routes, project notes, modules, images, fonts and GLB headers.')

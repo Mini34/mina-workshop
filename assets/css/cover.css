@@ -246,3 +246,25 @@
   .cover-base .enter { gap:2px; }
   .cover-picker { gap:6px; }
 }
+
+/* A small trace leads to the full, inspectable graph. */
+.result-actions, .bio-curves { display:flex; align-items:center; flex-wrap:wrap; gap:0 clamp(16px,2vw,38px); }
+.result-actions a, .bio-curves a { gap:.45em; white-space:nowrap; }
+.result-actions a[data-curve] { display:none; }
+.cover[data-mode=stack] a[data-curve=pico], .cover[data-mode=bloom] a[data-curve=utwind] { display:inline-flex; }
+.bio-curves { margin:1.2em 0 1.65em; }
+.bio-curves a { display:inline-flex; align-items:center; min-height:44px; font-weight:600; color:var(--accent-type); }
+.bio-curves a:hover { text-decoration:underline; text-underline-offset:4px; }
+a[data-curve] svg { width:3.7em; fill:none; stroke:currentColor; stroke-width:2.25; stroke-linejoin:round; stroke-linecap:round; }
+.result-actions a[data-curve] svg { color:var(--accent-story); }
+@media (max-width:365px) {
+  .result-actions { column-gap:13px; }
+  .result-actions a[data-curve] svg { width:2.25em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) :is(.chapter:not([inert]),.bio-curves) a[data-curve] path {
+    stroke-dasharray:1; animation:draw-preview .8s ease-out both;
+  }
+  html:not(.motion-off) .bio-curves a:nth-child(2) path { animation-delay:.18s; }
+}
+@keyframes draw-preview { from {stroke-dashoffset:1} to {stroke-dashoffset:0} }

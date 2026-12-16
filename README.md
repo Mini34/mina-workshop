@@ -44,11 +44,20 @@ Choose **Save on device** to keep the 3D pass in this browser. **Sign Mina’s v
 
 ## Local preview
 
-Run `python tools/preview.py` from the repository and open [the cover](http://127.0.0.1:8491/). No package installation or bundler is required. The public files are the eight pages, 404.html, `assets/`, robots.txt, sitemap.xml and .nojekyll. The Pages workflow publishes from main.
+Run `python tools/preview.py` from the repository and open [the cover](http://127.0.0.1:8491/). No package installation or bundler is required. The public files are the eight main pages, the unlisted work.html, 404.html, `assets/`, robots.txt, sitemap.xml and .nojekyll. The Pages workflow publishes from main.
 
 Open [Signal](http://127.0.0.1:8491/#home), [Flux](http://127.0.0.1:8491/?cover=flux#home) or [Rotor](http://127.0.0.1:8491/?cover=bloom#home) directly. The arrows cycle through all three.
 
 [Workbench](http://127.0.0.1:8491/workbench.html), [Projects](http://127.0.0.1:8491/projects.html), [About](http://127.0.0.1:8491/about.html) and [Contact](http://127.0.0.1:8491/contact.html) can each be opened directly. The palette and motion setting travel between pages. The local preview includes [a private analytics dashboard](http://127.0.0.1:8491/analytics). See [analytics setup](docs/analytics.md) for the event list and optional public collector.
+
+## Graphs and project evidence
+
+Visitors arrive from a résumé, a project link or the cover tour. Put a legible result beside the project, then let the reader inspect the values. Use the existing cover palette, thin grid lines, distinct line patterns and a single cursor. A short reveal draws attention to the graph on entry. Playback begins on request, pauses out of view and leaves all readings available with reduced motion.
+
+- On [Projects](http://127.0.0.1:8491/projects.html#study), play the model, pause and drag across the graph. Use the time slider with the arrow keys, Home and End, then change the other slider. The selected sample should stay fixed. Choose a different model, reload the link and check the selection. See [the application view](docs/work.md) for the same controls on a tailored page.
+- Compare the [Pico model](http://127.0.0.1:8491/pico.html#charge) with the [20 V simulation](http://127.0.0.1:8491/ut-wind.html?wind=low#startup). The Pico reference returns to 1.076 s and 63.2%. The 20 V run closes K2 at the 9.27 ms reading. The 68 V run finishes with K2 open. The two preview curves use 61 samples each, tested against the archive.
+- Open the [UTEK entry](http://127.0.0.1:8491/projects.html#utek-evidence), enlarge the certificate and check zoom, fit and Escape. At the [UTEK station](http://127.0.0.1:8491/workbench.html#bench-utek), select a supply option and open the certificate. Closing it restores the previous board. The viewer uses the same photograph in the still and 3D versions.
+- Run `node --test tools/trace-player.test.mjs tools/research.test.mjs` to check the controls, project data, subject links and image file.
 
 ## Aries practice shot
 

@@ -1,10 +1,12 @@
 import { bindPhotoGallery, photoDialog } from './photo-viewer.js';
+import { projectModels } from './plot-data.js';
 import { projects } from './projects.js';
 import { mountMicrogrid, mountWaveform } from './demos.js';
 
 const projectDialog = document.querySelector('#project-dialog');
 const panel = document.querySelector('#panel-body');
 let activeProject;
+let demoPlayer;
 let projectOpener;
 
 function projectFromHash(hash = location.hash) {
@@ -20,10 +22,12 @@ function openProject(key, origin = null) {
   document.querySelector('#panel-category').textContent = item.category;
   document.querySelector('#panel-title').textContent = item.title;
   document.querySelector('#panel-summary').textContent = item.summary;
+  demoPlayer?.destroy();
+  demoPlayer = null;
   panel.innerHTML = item.html;
   bindPhotoGallery(panel);
-  if (key === 'microgrid') mountMicrogrid(panel.querySelector('#microgrid-demo'));
-  if (key === 'quality') mountWaveform(panel.querySelector('#waveform-demo'));
+  if (key === 'microgrid') demoPlayer = mountMicrogrid(panel.querySelector('#microgrid-demo'));
+  if (key === 'quality') demoPlayer = mountWaveform(panel.querySelector('#waveform-demo'));
   const copy = document.createElement('button');
   copy.className = 'copy-project';
   copy.type = 'button';
@@ -48,6 +52,16 @@ function openProject(key, origin = null) {
     actions = document.createElement('div');
     actions.className = 'project-actions';
     panel.append(actions);
+  }
+  if (projectModels[key]) {
+    const lab = document.createElement('a');
+    lab.className = 'try-study';
+    const url = new URL(location.href);
+    url.searchParams.set('model',projectModels[key]);
+    url.hash='study';
+    lab.href = url.href;
+    lab.textContent = 'Try a related model ↗';
+    actions.append(lab);
   }
   actions.append(copy);
   if (!projectDialog.open) projectDialog.showModal();
@@ -83,6 +97,8 @@ window.addEventListener('popstate', syncRoute);
 window.addEventListener('hashchange', syncRoute);
 projectDialog.addEventListener('close', () => {
   if (photoDialog.open) photoDialog.close();
+  demoPlayer?.destroy();
+  demoPlayer = null;
   activeProject = null;
   if (projectFromHash()) {
     if (history.state?.workshopProject) history.back();
