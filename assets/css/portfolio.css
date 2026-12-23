@@ -265,7 +265,7 @@ html[data-theme=bloom] {
 .reach h1 { font-size: min(18.7vw,360px); margin-top: .12em; }
 .contact-row, .contact-routes { display: flex; justify-content: space-between; gap: 18px 2.6vw; flex-wrap: wrap; }
 .contact-row { margin-top: clamp(25px,3.5vw,60px); align-items: flex-end; }
-.contact-routes a { font-size: clamp(19px,1.96vw,37px); letter-spacing: -.05em; border-bottom: 1px solid var(--rule); }
+.contact-routes a { font-size: clamp(19px,1.75vw,34px); letter-spacing: -.05em; border-bottom: 1px solid var(--rule); }
 .contact-wave { display: block; width: 100%; height: clamp(230px,23vw,430px); margin-top: 2rem; }
 .folio-end { border: 0; font-size: .835rem; color: var(--secondary); }
 
