@@ -85,7 +85,6 @@
 }
 .wind-reading .wind-contacts { color: #255a63; font-weight: 680; }
 .wind-study .wind-takeaway { font-size: .72rem; }
-.stage[data-view="utwind"] .closeup { object-fit: contain; background: #3a3a3a; }
 @media (min-width: 901px) {
   .workspace-frame:has(.stage[data-view="utwind"]) .exhibit { width: min(22.5rem, 31%); }
   .workspace-frame:has(.stage[data-view="utwind"][data-wind-bench]) .wind-graph { display: none; }

@@ -6,7 +6,7 @@ import { ballRadius, duration, feedPosition, goal, impact, playAt, release, scor
 const close = (a,b,tolerance=1e-6) => assert.ok(Math.abs(a-b)<tolerance, a+' differs from '+b);
 
 test('the ball stays on the stand until Aries reaches it, then contacts each GLB roller', () => {
-  const data=readFileSync(new URL('../assets/models/workshop.glb',import.meta.url));
+  const data=readFileSync(new URL('../assets/models/workshop-studio.glb',import.meta.url));
   const {nodes}=JSON.parse(data.subarray(20,20+data.readUInt32LE(12)).toString());
   for(const time of [0,.6,1.36]) {
     const state=playAt(time);

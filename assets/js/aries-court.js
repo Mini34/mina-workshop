@@ -181,6 +181,17 @@ export function createCourt(renderer,source,environment) {
   scene.add(light,blue,new T.HemisphereLight(0xe4edff,0x8994bb,1.15));
   const robot=source.clone(true);
   robot.position.set(0,0,0);
+  // The baked workshop light belongs to the bench, not to the court.
+  const bare=new Map();
+  robot.traverse(part=>{
+    if(!part.material?.lightMap) return;
+    if(!bare.has(part.material)) {
+      const material=part.material.clone();
+      material.lightMap=null;
+      bare.set(part.material,material);
+    }
+    part.material=bare.get(part.material);
+  });
   scene.add(robot);
   const roll=drives(robot);
   const shadow=floor(scene), bodyShadow=shadow(.81,.86,0), ballShadow=shadow(.22,.22,0);
@@ -273,6 +284,7 @@ export function createCourt(renderer,source,environment) {
   }
   return {draw,dispose(){
     robot.removeFromParent();
+    for(const material of bare.values()) material.dispose();
     const resources=new Set();
     scene.traverse(item=>{
       if(item.geometry) resources.add(item.geometry);

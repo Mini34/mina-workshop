@@ -17,8 +17,8 @@ export function certificateLayout(width, height, withPanel = false) {
 }
 
 export async function addWorkshopGallery({ THREE, model, renderer, certificateImages }) {
-  const walnut = new THREE.MeshStandardMaterial({ color: '#503a2c', roughness: .59 });
-  const brass = new THREE.MeshStandardMaterial({ color: '#b59a70', roughness: .48, metalness: .3 });
+  const walnut = new THREE.MeshStandardMaterial({ color: '#4a3324', roughness: .46 });
+  const brass = new THREE.MeshStandardMaterial({ color: '#c4a068', roughness: .32, metalness: .9 });
   const canvasSurface = (width, height, draw) => {
     const canvas = document.createElement('canvas');
     canvas.width = width;
@@ -29,6 +29,16 @@ export async function addWorkshopGallery({ THREE, model, renderer, certificateIm
     map.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
     return new THREE.MeshBasicMaterial({ map, toneMapped: false });
   };
+
+  const soft = document.createElement('canvas');
+  soft.width = soft.height = 128;
+  const blur = soft.getContext('2d');
+  // Overlapping strokes fade the edge without relying on canvas filters.
+  for (let i = 0; i < 16; i++) {
+    blur.fillStyle = 'rgba(24, 17, 12, .055)';
+    blur.fillRect(i, i, 128 - 2 * i, 128 - 2 * i);
+  }
+  const shade = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(soft), transparent: true, depthWrite: false });
 
   function mountFrame({ name, at, angle = 0, width, height, surface, action }) {
     const mount = new THREE.Group();
@@ -45,6 +55,11 @@ export async function addWorkshopGallery({ THREE, model, renderer, certificateIm
       for (const part of [back, inset, face]) part.userData.workshopAction = action;
     }
     mount.add(back, inset, face);
+    // The frames move with the layout, so they carry their own soft shadow.
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(width * 1.16, height * 1.16), shade);
+    shadow.position.set(width * .012, -height * .03, -.0165);
+    if (action) shadow.userData.workshopAction = action;
+    mount.add(shadow);
     model.add(mount);
     return mount;
   }
@@ -63,7 +78,7 @@ export async function addWorkshopGallery({ THREE, model, renderer, certificateIm
     ctx.font = '600 30px system-ui';
     ctx.fillText('ELECTRICAL ENGINEERING', width / 2, height * .82, width - 145);
   });
-  mountFrame({ name: 'University of Toronto · Electrical Engineering', at: [-1.62, 3.60, -2.707],
+  mountFrame({ name: 'University of Toronto · Electrical Engineering', at: [-1.62, 3.60, -2.727],
     width: 2.83, height: .30, surface: university });
 
   const resumePage = new Image();
@@ -85,7 +100,7 @@ export async function addWorkshopGallery({ THREE, model, renderer, certificateIm
     ctx.stroke();
     if (hasPreview) ctx.drawImage(resumePage, 56, 119, 508, 658);
   });
-  const resumeFrame = mountFrame({ name: 'Mina Soliman · framed résumé', at: [-4.304, 2.87, -.49], angle: Math.PI / 2,
+  const resumeFrame = mountFrame({ name: 'Mina Soliman · framed résumé', at: [-4.359, 2.87, -.49], angle: Math.PI / 2,
     width: .62, height: .805, surface: resume, action: 'resume' });
 
   // Replace the model's printed case summary, including its individual glyph
@@ -108,7 +123,7 @@ export async function addWorkshopGallery({ THREE, model, renderer, certificateIm
       ctx.drawImage(image, (w - width) / 2, (h - height) / 2, width, height);
     });
     const frame = mountFrame({
-      name: id.toUpperCase() + ' certificate', at: [4.43, 2.23, -1.35], angle: -Math.PI / 2,
+      name: id.toUpperCase() + ' certificate', at: [4.499, 2.23, -1.35], angle: -Math.PI / 2,
       width: .99, height: .82, surface, action: 'certificate-' + id,
     });
     const label = new THREE.Object3D();
@@ -121,7 +136,7 @@ export async function addWorkshopGallery({ THREE, model, renderer, certificateIm
   function arrange(layout) {
     for (const [id, frame] of Object.entries(frames)) {
       const [y, z] = layout[id];
-      frame.position.set(4.43, y, z);
+      frame.position.set(4.499, y, z);
     }
   }
   return {resumeFrame, anchors, frames, arrange};

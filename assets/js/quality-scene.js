@@ -1,14 +1,12 @@
 import { createCourt } from './aries-court.js';
 import { createHighlight } from './workshop-highlight.js';
-import { addStorage } from './workshop-storage.js';
-import { addBenchDetails } from './bench-details.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
+import { MeshoptDecoder } from '../vendor/meshopt_decoder.js';
 import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
+import { createLightmaps, createReflections } from './workshop-lightmap.js';
 import { simulateMicrogrid } from './studio-demos.js';
 import { spoolParts } from './studio-safespool.js';
-import { styleWorkshop } from './studio-lighting-staging.js';
-import { styleQualityInterior } from './quality-interior.js';
 import { addWorkshopGallery, certificateLayout } from './quality-gallery.js';
 import { improveWorkshopOutdoors } from './quality-outdoors.js';
 import { createBenchVisuals } from './quality-bench-visuals.js';
@@ -17,7 +15,10 @@ import { defaultInstrumentState, drawInstrumentDisplay, instrumentScenario } fro
 import { createSpoolMotion, drawSpoolDisplay } from './quality-safespool-motion.js';
 import { loadWindBench } from './quality-ut-wind-visuals.js';
 
-const LIVE_PIXEL_BUDGET = 2_250_000;
+// Sharp enough for a high-density laptop screen. Slower devices drop to a
+// smaller buffer while the camera moves and sharpen again when it rests.
+const PIXEL_BUDGET = matchMedia('(pointer: coarse)').matches ? 3_600_000 : 5_200_000;
+const COURT_PIXEL_BUDGET = 2_250_000;
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const ANCHORS = [
@@ -41,7 +42,7 @@ const ANCHORS = [
  */
 export async function createShowroom({
   mount, url, certificateImages = {}, onCertificatePick = () => {}, onPositions = () => {}, onPick = () => {}, onBenchControl = () => {},
-  onSpoolProgress = () => {}, onResumePick = () => {}, onLightPick = () => {}, onHover = () => {}, portrait, capture = false,
+  onSpoolProgress = () => {}, onResumePick = () => {}, onLightPick = () => {}, onHover = () => {}, portrait, capture = false, night = false,
 } = {}) {
   if (!mount) throw new Error('createShowroom requires a mount element.');
   if (!url) throw new Error('createShowroom requires the GLB URL.');
@@ -54,39 +55,14 @@ export async function createShowroom({
   });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.shadowMap.autoUpdate = false;
-  renderer.shadowMap.needsUpdate = true;
+  renderer.toneMappingExposure = 1.16;
   renderer.domElement.setAttribute('aria-label', 'Interactive 3D electrical engineering workshop');
   renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y;outline:none';
   mount.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const hemi = new THREE.HemisphereLight(0xc9e5ee, 0x342d28, 1.25);
-  scene.add(hemi);
-  const warmKey = new THREE.DirectionalLight(0xffd7a3, 2.35);
-  warmKey.position.set(-4.5, 8.0, 5.5);
-  warmKey.castShadow = true;
-  warmKey.shadow.mapSize.set(1024, 1024);
-  warmKey.shadow.camera.left = warmKey.shadow.camera.bottom = -6.7;
-  warmKey.shadow.camera.right = warmKey.shadow.camera.top = 6.7;
-  warmKey.shadow.normalBias = 0.015;
-  warmKey.shadow.bias = -0.0004;
-  scene.add(warmKey);
-  const coolEdge = new THREE.DirectionalLight(0x74d9ed, 1.25);
-  coolEdge.position.set(4.5, 4.2, -5.0);
-  scene.add(coolEdge);
-  const taskLight = new THREE.PointLight(0xffba72, 34, 9, 2);
-  taskLight.position.set(-0.3, 3.2, 1.8);
-  scene.add(taskLight);
-  const cyanPractical = new THREE.PointLight(0x42c5cb, 17, 8, 2);
-  cyanPractical.position.set(2.4, 2.5, -0.3);
-  scene.add(cyanPractical);
-
   const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 100);
-  const loader = new GLTFLoader();
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   let gltf;
   try {
     gltf = await loader.loadAsync(url);
@@ -95,122 +71,83 @@ export async function createShowroom({
     renderer.domElement.remove();
     throw error;
   }
-  const roomLighting = new RoomEnvironment();
+  // A neutral studio lights the practice court and stands in until the room
+  // has been photographed for its own reflections.
+  const studio = new RoomEnvironment();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const reflection = pmrem.fromScene(roomLighting, .025);
-  roomLighting.dispose();
+  const studioLight = pmrem.fromScene(studio, .025);
+  studio.dispose();
   pmrem.dispose();
-  scene.environment = reflection.texture;
-  scene.environmentIntensity = .42;
+  scene.background = new THREE.Color('#d9d2c6');
+  scene.environment = studioLight.texture;
   scene.add(gltf.scene);
-  styleWorkshop({ renderer, scene, model: gltf.scene, lights: { hemi, warmKey, coolEdge, taskLight, cyanPractical } });
-  const outdoors = await improveWorkshopOutdoors({ THREE, scene, model: gltf.scene }).catch(error => {
-    console.warn('Workshop window image unavailable', error);
-  });
-  hemi.color.set('#e8eef9');
-  warmKey.color.set('#ffdfbf');
-  warmKey.intensity = 2.3;
-  const spoolLight = new THREE.PointLight(0xffcb92, 1.3, 1.15, 2);
-  spoolLight.position.set(-3.78, 1.66, .27);
-  scene.add(spoolLight);
-  gltf.scene.traverse(object => {
-    if (!object.isMesh) return;
-    object.receiveShadow = true;
-    object.castShadow = !/City outside|Saw-cut floor|Continuous slab/.test(object.name.replaceAll('_', ' '));
-  });
   gltf.scene.updateMatrixWorld(true);
-
-  // Extend the existing gallery materials past their cut mesh boundaries. This
-  // keeps the composed in-room view closed without changing the source blend.
-  const sourceMaterial = (pattern, fallbackColor, roughness) => {
-    let found;
-    gltf.scene.traverse(object => {
-      if (!found && object.isMesh && pattern.test(object.name.replaceAll('_', ' ')) && object.material) {
-        found = (Array.isArray(object.material) ? object.material[0] : object.material).clone();
-      }
-    });
-    return found || new THREE.MeshStandardMaterial({
-      color: new THREE.Color(fallbackColor[0], fallbackColor[1], fallbackColor[2]), roughness,
-    });
-  };
-  const plasterContinuation = sourceMaterial(/Right side wall|Left brick reveal/, [0.38, 0.375, 0.335], 0.82);
-  const floorContinuation = sourceMaterial(/Saw-cut floor panel|Continuous slab/, [0.126, 0.143, 0.149], 0.42);
-  const roofContinuation = sourceMaterial(/Roof deck/, [0.026, 0.042, 0.052], 0.38);
-  const trimContinuation = sourceMaterial(/Right wall skirting/, [0.026, 0.042, 0.052], 0.38);
-  const continueBox = (name, size, position, material, tileSize) => {
-    const geometry = new THREE.BoxGeometry(...size);
-    if (tileSize && material.map) {
-      // Match the world-aligned texture scale and orientation in the GLB.
-      const vertices = geometry.getAttribute('position');
-      const normals = geometry.getAttribute('normal');
-      const uv = geometry.getAttribute('uv');
-      for (let i = 0; i < uv.count; i++) {
-        const x = vertices.getX(i) + position[0];
-        const y = vertices.getY(i) + position[1];
-        const z = vertices.getZ(i) + position[2];
-        const u = Math.abs(normals.getX(i)) > .5 ? -z : x;
-        const v = Math.abs(normals.getY(i)) > .5 ? z : -y;
-        uv.setXY(i, u / tileSize, 1 + v / tileSize);
-      }
+  const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  gltf.scene.traverse(object => {
+    for (const map of ['map', 'normalMap', 'roughnessMap']) {
+      if (object.material?.[map]) object.material[map].anisotropy = anisotropy;
     }
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.name = name;
-    mesh.position.set(...position);
-    mesh.receiveShadow = true;
-    mesh.castShadow = false;
-    scene.add(mesh);
-  };
-  // Blender wall inner faces finish at Three depth .57 (left) and 1.11 (right).
-  // Butt the continuation onto those edges without overlapping their bevels.
-  continueBox('Runtime left wall continuation', [0.19, 3.9, 7.23], [-4.47, 1.95, 4.185], plasterContinuation, .69);
-  continueBox('Runtime right wall continuation', [0.20, 3.9, 6.59], [4.62, 1.95, 4.405], plasterContinuation, .69);
-  continueBox('Runtime front floor continuation', [9.25, 0.06, 2.406], [0, -0.028, 7.96], floorContinuation, .87);
-  continueBox('Runtime front ceiling continuation', [9.25, 0.12, 6.08], [0, 3.90, 4.615], roofContinuation);
-  continueBox('Runtime left wall skirting', [0.055, 0.19, 10.48], [-4.35, 0.10, 2.55], trimContinuation);
-  continueBox('Runtime right wall skirting', [0.055, 0.19, 6.91], [4.49, 0.10, 4.345], trimContinuation);
-  styleQualityInterior({ THREE, renderer, scene, lights: { hemi, warmKey, taskLight, cyanPractical } });
-  const [gallery, windBench] = await Promise.all([
+  });
+  const lightmaps = createLightmaps(gltf.scene);
+  const reflections = createReflections(renderer, scene);
+  const [outdoors, gallery, windBench] = await Promise.all([
+    improveWorkshopOutdoors({ THREE, scene }).catch(error => {
+      console.warn('Workshop window image unavailable', error);
+    }),
     addWorkshopGallery({ THREE, model: gltf.scene, renderer, certificateImages }).catch(error => {
       console.warn('Workshop gallery unavailable', error);
       return undefined;
     }),
-    loadWindBench({ THREE, loader, model: gltf.scene, renderer }).catch(error => {
+    loadWindBench({ THREE, model: gltf.scene, renderer }).catch(error => {
       console.warn('Converter model unavailable', error);
       return undefined;
     }),
+    lightmaps.show(night ? 'night' : 'day'),
   ]);
 
-  // Pool the light on the two freestanding builds, away from the window.
-  for (const [x,z] of [[-1.67,1.65],[1.48,1.18]]) {
-    const spot = new THREE.SpotLight('#ffe1cb', 13, 4.25, .48, .86, 2);
-    spot.position.set(x-.46, 3.27, z+.64);
-    spot.target.position.set(x, .65, z);
-    scene.add(spot, spot.target);
-  }
-  taskLight.intensity = 8.1;
-  hemi.intensity = .85;
-  scene.environmentIntensity = .46;
-  const lights = [];
-  scene.traverse(light => {
-    if (light.isLight) lights.push({ light, intensity: light.intensity, color: light.color.clone() });
+  const bulbs = new Set();
+  const fixtures = new Set();
+  gltf.scene.traverse(({ material }) => {
+    if (material?.name === 'Lamp bulb') bulbs.add(material);
+    if (material?.name === 'Warm frosted LED') fixtures.add(material);
+    // Lettering has no share of the baked light, so keep it readable at night.
+    if (/lettering|screenprint/.test(material?.name)) {
+      material.emissive.copy(material.color);
+      material.emissiveIntensity = .3;
+    }
   });
-  const ambient = scene.environmentIntensity;
-  addStorage({ THREE, model: gltf.scene });
-  const details = addBenchDetails({ THREE, model: gltf.scene });
-  details.setNight(false);
-  let appliedLighting;
-  function setNight(dark, darkness = Number(dark), outage = 0) {
-    if (appliedLighting?.dark === dark && appliedLighting.darkness === darkness && appliedLighting.outage === outage) return;
-    appliedLighting = { dark, darkness, outage };
-    scene.environmentIntensity = dark ? ambient * .32 : ambient;
-    for (const { light, intensity, color } of lights) {
-      const local = light.isSpotLight || light === spoolLight;
-      light.intensity = intensity * (dark ? (local ? .94 : .18) : 1);
-      light.color.copy(color);
-      if (dark) light.color.set(local ? '#ffc591' : '#b4aeff');
+  let wanted;
+  function light(dark) {
+    for (const bulb of bulbs) bulb.emissiveIntensity = dark ? 6 : .35;
+    for (const fixture of fixtures) fixture.emissiveIntensity = dark ? 2.6 : 1.5;
+    renderer.toneMappingExposure = dark ? 1.38 : 1.16;
+    scene.environment = reflections.capture(dark ? 'night' : 'day', () => {
+      // A photograph of the sky is far dimmer than the sky. Restore its strength.
+      const tone = renderer.toneMapping;
+      outdoors?.boost(dark ? 1.2 : 3.4);
+      return () => { outdoors?.boost(1); renderer.toneMapping = tone; };
+    });
+  }
+  // Resolves once the room shows the requested light. The other set of images is
+  // fetched the first time a visitor asks for it.
+  async function setNight(dark, darkness = Number(dark), outage = 0) {
+    const key = [dark, darkness, outage].join();
+    if (wanted === key) return;
+    wanted = key;
+    const mode = dark ? 'night' : 'day';
+    if (lightmaps.mode !== mode) {
+      try { await lightmaps.load(mode); }
+      catch (error) {
+        console.warn('Workshop lighting unavailable', error);
+        if (wanted === key) wanted = undefined;
+        return;
+      }
+      if (disposed || wanted !== key) return;
+      await lightmaps.show(mode);
+      if (disposed || wanted !== key) return;
     }
     outdoors?.shade(darkness, outage, 1 - darkness);
-    details.setNight(dark);
+    light(dark);
     render();
   }
 
@@ -225,7 +162,9 @@ export async function createShowroom({
   }
   if (!importedCameras.has('Hero')) {
     outdoors?.dispose();
-    reflection.dispose();
+    reflections.dispose();
+    lightmaps.dispose();
+    studioLight.dispose();
     renderer.dispose();
     renderer.domElement.remove();
     throw new Error('The showroom GLB is missing its Hero camera.');
@@ -280,9 +219,9 @@ export async function createShowroom({
           const base = object.material;
           const highlighted = material => {
             const copy = material.clone();
-            copy.color.lerp(accent, .42);
+            copy.color.lerp(accent, .34);
             copy.emissive?.copy(accent);
-            copy.emissiveIntensity = .36;
+            copy.emissiveIntensity = .12;
             return copy;
           };
           const active = Array.isArray(base) ? base.map(highlighted) : highlighted(base);
@@ -296,27 +235,11 @@ export async function createShowroom({
     render();
     return true;
   }
-  // A readout on the free corner of the dispatch bench is part of the scene.
-  const gridConsole = new THREE.Group();
-  gridConsole.name = 'Microgrid dispatch readout';
-  gridConsole.position.set(1.69, 1.22, -1.105);
-  gridConsole.rotation.y = .17;
-  const cabinet = new THREE.MeshStandardMaterial({ color: '#334955', roughness: .56 });
-  const bezel = new THREE.Mesh(new THREE.BoxGeometry(.57, .33, .046), cabinet);
-  const stand = new THREE.Mesh(new THREE.BoxGeometry(.065, .17, .065), cabinet);
-  stand.position.set(0, -.175, -.015);
-  const foot = new THREE.Mesh(new THREE.BoxGeometry(.19, .022, .14), cabinet);
-  foot.position.set(0, -.258, -.025);
-  const gridScreen = new THREE.Mesh(new THREE.PlaneGeometry(.525, .295));
-  gridScreen.position.z = .024;
-  gridConsole.add(bezel, stand, foot, gridScreen);
-  gltf.scene.add(gridConsole);
-
   const displaySpecs = {
     quality: { mesh: gltf.scene.getObjectByName('Display_Quality'), width: 1152 },
     can: { mesh: gltf.scene.getObjectByName('Display_CAN'), width: 1536 },
     trailhead: { mesh: gltf.scene.getObjectByName('Display_Trailhead'), width: 1152 },
-    microgrid: { mesh: gridScreen, width: 1152 },
+    microgrid: { mesh: gltf.scene.getObjectByName('Display_Microgrid'), width: 1152 },
     safespool: { mesh: gltf.scene.getObjectByName('Display_SafeSpool'), width: 768 },
   };
 
@@ -347,8 +270,8 @@ export async function createShowroom({
     ctx.scale(pixels / 768, pixels / 768);
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
-    texture.flipY = id === 'microgrid';
-    texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), id === 'can' ? 8 : 4);
+    texture.flipY = false;
+    texture.anisotropy = anisotropy;
     mesh.material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide, toneMapped: false });
     displaySurfaces.set(id, { ctx, texture });
     paintDisplay(id, defaultInstrumentState[id] ?? 'payoff|0');
@@ -576,30 +499,62 @@ export async function createShowroom({
   };
 
   let onCourt = false;
+  // Only a slow device loses resolution, and only while something moves.
+  let settled = true;
+  let motionScale = 1;
+  let settleTimer = 0;
+  let lastFrame = 0;
+  let slowFrames = 0;
+  function moving(now = performance.now()) {
+    const gap = now - lastFrame;
+    lastFrame = now;
+    if (gap > 4 && gap < 250) slowFrames = gap > 27 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+    if (slowFrames > 5 && motionScale > .5) {
+      motionScale = Math.max(.5, motionScale - .2);
+      slowFrames = 0;
+    }
+    if (motionScale < 1 && settled) { settled = false; resize(); }
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      resize();
+    }, 160);
+  }
   const render = () => {
     if (disposed || onCourt) return;
     renderer.render(scene, camera);
     highlight.draw();
     projectPositions();
   };
-  // The three recommendation lights are independent of the day/night rig.
-  // Keep them in the scene so changing interests doesn't recompile materials.
+  // Three soft spots pick out the benches that match a visitor's interests.
+  // They stay out of the shader until someone chooses an interest.
   const taskSpots = [4.2, 2.7, 2.7].map((strength, i) => {
-    const light = new THREE.SpotLight(i === 0 ? 0xffdfac : 0x90cbff, 0, 2.1, .50, .82, 2);
+    const light = new THREE.SpotLight(i === 0 ? 0xffdfac : 0xffe9cf, 0, 2.1, .50, .82, 2);
+    light.visible = false;
     scene.add(light, light.target);
     return {light, strength};
   });
-  function recommend(ids) {
+  let recommendation = 0;
+  async function recommend(ids) {
+    const turn = ++recommendation;
+    const points = taskSpots.map((_, i) => targets[viewNames[ids[i]]]);
+    const lit = points.some(Boolean);
     taskSpots.forEach(({light, strength}, i) => {
-      const point = targets[viewNames[ids[i]]];
-      light.intensity = point ? strength : 0;
-      if (!point) return;
-      light.target.position.copy(point);
-      light.position.copy(point).add(new THREE.Vector3(-.19, 1.06, .46));
+      light.intensity = points[i] ? strength : 0;
+      if (!points[i]) return;
+      light.target.position.copy(points[i]);
+      light.position.copy(points[i]).add(new THREE.Vector3(-.19, 1.06, .46));
     });
+    if (lit !== taskSpots[0].light.visible) {
+      for (const {light} of taskSpots) light.visible = lit;
+      await renderer.compileAsync(scene, camera).catch(() => {});
+      if (disposed || turn !== recommendation) return;
+    }
     render();
   }
   const benchVisuals = createBenchVisuals({ THREE, model: gltf.scene, render, canAnimate: () => motion });
+  benchVisuals.set('pico', 'pico:charge'); // The oscilloscope is on before anyone opens its bench.
   const spoolMotion = createSpoolMotion({
     THREE, model: gltf.scene, render, canAnimate: () => motion,
     onProgress(progress) {
@@ -615,9 +570,9 @@ export async function createShowroom({
     if (disposed || onCourt) return;
     const nextWidth = Math.max(1, mount.clientWidth);
     const nextHeight = Math.max(1, mount.clientHeight);
-    const pixelLimit = Math.sqrt(LIVE_PIXEL_BUDGET / (nextWidth * nextHeight));
+    const pixelLimit = Math.sqrt(PIXEL_BUDGET / (nextWidth * nextHeight));
     const desiredRatio = Math.max(window.devicePixelRatio || 1, nextWidth < 620 ? 1.75 : 1.5);
-    const nextRatio = capture ? 1.5 : Math.min(2, desiredRatio, pixelLimit);
+    const nextRatio = capture ? 1.5 : Math.min(2, desiredRatio, pixelLimit) * (settled ? 1 : motionScale);
     if (nextWidth === width && nextHeight === height && nextRatio === pixelRatio) return;
     width = nextWidth;
     height = nextHeight;
@@ -668,6 +623,7 @@ export async function createShowroom({
       animationFrame = 0;
       if (disposed || tween !== active) return;
       const progress = clamp((now - active.startedAt) / travel.duration, 0, 1);
+      moving(now);
       travel.apply(camera, currentAim, progress);
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld(true);
@@ -841,6 +797,7 @@ export async function createShowroom({
   }
   function panBy(dx, dy) {
     if (disposed) return;
+    moving();
     cancelTween();
     panYaw = clamp(panYaw - dx * 0.0022, -0.72, 0.72);
     panPitch = clamp(panPitch - dy * 0.0018, -0.24, 0.24);
@@ -872,6 +829,7 @@ export async function createShowroom({
     cancelTween();
     resizeObserver?.disconnect();
     cancelAnimationFrame(hoverFrame);
+    clearTimeout(settleTimer);
     highlight.dispose();
     renderer.domElement.removeEventListener('pointerleave', clearHover);
     renderer.domElement.removeEventListener('pointerdown', onPointerDown);
@@ -894,7 +852,9 @@ export async function createShowroom({
         }
       }
     });
-    reflection.dispose();
+    reflections.dispose();
+    lightmaps.dispose();
+    studioLight.dispose();
     renderer.dispose();
     renderer.domElement.remove();
   };
@@ -904,7 +864,7 @@ export async function createShowroom({
   function openCourt(host) {
     if (onCourt || disposed || !benchVisuals.aries) return null;
     benchVisuals.leave();
-    const court = createCourt(renderer, benchVisuals.aries, scene.environment);
+    const court = createCourt(renderer, benchVisuals.aries, studioLight.texture);
     const canvas = renderer.domElement;
     const description = canvas.getAttribute('aria-label');
     onCourt = true;
@@ -917,7 +877,7 @@ export async function createShowroom({
         if (w !== host.clientWidth || h !== host.clientHeight) {
           w = Math.max(1, host.clientWidth);
           h = Math.max(1, host.clientHeight);
-          renderer.setPixelRatio(Math.min(2, Math.sqrt(LIVE_PIXEL_BUDGET / (w * h))));
+          renderer.setPixelRatio(Math.min(2, Math.sqrt(COURT_PIXEL_BUDGET / (w * h))));
           renderer.setSize(w, h, false);
         }
         court.draw(state, w/h);
@@ -933,6 +893,8 @@ export async function createShowroom({
       },
     };
   }
+
+  await setNight(night);
 
   const renderStill = () => new Promise((resolve, reject) => {
     if (disposed) { reject(new Error('The showroom has been disposed.')); return; }

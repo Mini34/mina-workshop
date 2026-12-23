@@ -220,9 +220,9 @@ export function createBenchVisuals({ THREE, model, render, canAnimate }) {
       const base = mesh.material;
       const active = (Array.isArray(base) ? base : [base]).map(material => {
         const result = material.clone();
-        result.color?.lerp(color, .52);
+        result.color?.lerp(color, .34);
         result.emissive?.copy(color);
-        if ('emissiveIntensity' in result) result.emissiveIntensity = .43;
+        if ('emissiveIntensity' in result) result.emissiveIntensity = .12;
         return result;
       });
       mesh.material = Array.isArray(base) ? active : active[0];

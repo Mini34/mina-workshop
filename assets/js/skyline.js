@@ -21,7 +21,7 @@ export function mountSkyline(root, { getLighting, shade, openBench }) {
   const paper = get('.sky-paper');
   const campus = get('.sky-campus');
   const card = get('#sky-card');
-  const heading = get('h3');
+  const heading = get('#sky-heading');
   const copy = get('p');
   const action = get('.sky-next');
   const code = get('.sky-code');

@@ -8,19 +8,14 @@ const keys = {
   Wind_Key_Load: 'step:load',
 };
 
-export async function loadWindBench({ THREE, loader, model, renderer }) {
-  const { scene: station } = await loader.loadAsync('assets/models/ut-wind-converter-wide.glb');
-  station.name = 'UT Wind converter station';
-  station.position.set(1.48, 0, 1.18);
-  station.rotation.y = .10;
+export async function loadWindBench({ THREE, model, renderer }) {
+  const station = model.getObjectByName('UT_Wind_converter_station');
+  if (!station) throw new Error('Missing UT Wind station.');
   const screen = station.getObjectByName('Wind_Scope');
   const anchor = station.getObjectByName('Wind_Anchor');
   if (!screen?.isMesh || !anchor) throw new Error('Missing UT Wind scope or exhibit anchor.');
   station.traverse(object => {
     if (!object.isMesh) return;
-    const name = (object.userData.name ?? object.name).replaceAll('_', ' ');
-    if (/^(?:Wind )?Scope (graticule|waveform)/i.test(name)) object.visible = false;
-    object.receiveShadow = true;
     object.userData.projectLink = 'utwind';
   });
   for (const [name, state] of Object.entries(keys)) {
@@ -108,6 +103,5 @@ export async function loadWindBench({ THREE, loader, model, renderer }) {
   }
 
   set(initialWindState);
-  model.add(station);
   return { anchor, set };
 }

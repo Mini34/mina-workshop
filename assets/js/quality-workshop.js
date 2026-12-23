@@ -506,7 +506,6 @@ function showFallback() {
 }
 
 function stillImage(project) {
-  if (project === 'utwind') return 'assets/img/quality-ut-wind.webp';
   let id = project;
   if (project === 'safespool') id = spoolStill(spoolPart);
   if (project === 'can' && canReplay === 'anomaly') id = 'can-anomaly';
@@ -549,7 +548,8 @@ function loadShowroom() {
   sceneLoading = import('./quality-scene.js')
     .then(({ createShowroom }) => createShowroom({
       mount: viewport,
-      url: 'assets/models/workshop.glb',
+      url: 'assets/models/workshop-studio.glb',
+      night: stage.dataset.lighting === 'night',
       certificateImages,
       onCertificatePick: openCertificate,
       onPositions(next, orientation) {

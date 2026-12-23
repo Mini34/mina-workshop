@@ -1,18 +1,9 @@
-/** Restore the authored Toronto photograph to the live window matte.
- * Call after the model has been added to the scene. The returned disposer
- * restores the original matte and disposes only the resources created here.
- */
-export async function improveWorkshopOutdoors({ THREE, scene, model }) {
-  let matte;
-  model.traverse(object => {
-    if ((object.userData.name ?? object.name) === 'City outside the lab') matte = object;
-  });
-  if (!matte?.isMesh) return;
-  model.updateWorldMatrix(true, true);
-  const bounds = new THREE.Box3().setFromObject(matte);
-  if (bounds.isEmpty()) return;
-  const size = bounds.getSize(new THREE.Vector3());
-  const center = bounds.getCenter(new THREE.Vector3());
+/** Hang the authored Toronto photograph outside the workshop window. */
+export async function improveWorkshopOutdoors({ THREE, scene }) {
+  // The opening in the rear wall, in metres.
+  const size = { x: 5.88, y: 2.52 };
+  const center = { x: -1.65, y: 2.55 };
+  const back = -3.05;
   const load = url => new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
@@ -58,11 +49,9 @@ export async function improveWorkshopOutdoors({ THREE, scene, model }) {
   const material = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
   const view = new THREE.Mesh(geometry, material);
   view.name = 'Toronto window view';
-  view.position.set(center.x, center.y + .09, bounds.min.z - .92);
+  view.position.set(center.x, center.y + .09, back - .92);
   view.castShadow = false;
   view.receiveShadow = false;
-  const wasVisible = matte.visible;
-  matte.visible = false;
   scene.add(view);
   // Keep artwork and interactive lights in source-photo pixels. Reproject
   // only when the camera moves. The ambient layer never rerenders the room.
@@ -96,6 +85,13 @@ export async function improveWorkshopOutdoors({ THREE, scene, model }) {
     const ledge = screen(width <= 620 ? -1.15 : -.44, 1.46, -2.69);
     return { photo, panes, ledge };
   }
+  // Used while the room is photographed for its reflections.
+  let normal;
+  function boost(strength) {
+    if (strength === 1) { if (normal) material.color.copy(normal); return; }
+    normal = material.color.clone();
+    material.color.multiplyScalar(strength);
+  }
   function shade(darkness, outage, daylightAmount) {
     if (daylight !== daylightAmount) {
       tintSky(daylightAmount);
@@ -105,11 +101,10 @@ export async function improveWorkshopOutdoors({ THREE, scene, model }) {
     material.color.setRGB(1 - .74 * darkness, 1 - .66 * darkness, 1 - .37 * darkness).multiplyScalar(dim);
   }
   function dispose() {
-    matte.visible = wasVisible;
     scene.remove(view);
     geometry.dispose();
     material.dispose();
     texture.dispose();
   }
-  return { project, shade, dispose };
+  return { project, shade, boost, dispose };
 }

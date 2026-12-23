@@ -140,7 +140,7 @@ for source,doc in pages.items():
         if url.fragment:
             assert url.fragment in routes[target], (source, reference)
 
-for key in (set(stops) - {'utwind'}) | {'hero', 'safespool-takeup', 'safespool-guidance', 'can-anomaly'}:
+for key in set(stops) | {'hero', 'safespool-takeup', 'safespool-guidance', 'can-anomaly'}:
     for suffix in ('', '-portrait'):
         path = root / f'assets/img/quality-workshop-{key}{suffix}.webp'
         assert path.is_file(), path
@@ -153,7 +153,7 @@ for image in case_images:
 css = '\n'.join(file.read_text(encoding='utf-8') for file in (root / 'assets/css').glob('*.css'))
 for font in re.findall(r'url\("([^"]+)"\)', css):
     assert (root / 'assets/css' / font).is_file(), font
-for model in ('workshop', 'ut-wind-converter-wide', 'kinetic'):
+for model in ('workshop-studio', 'kinetic'):
     data = (root / f'assets/models/{model}.glb').read_bytes()
     assert data[:4] == b'glTF' and int.from_bytes(data[4:8], 'little') == 2, model
     assert int.from_bytes(data[8:12], 'little') == len(data), model
