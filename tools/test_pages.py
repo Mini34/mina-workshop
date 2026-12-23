@@ -117,16 +117,19 @@ class PageQuality(unittest.TestCase):
         self.assertRegex(address, r'^[\w.]+@[\w.]+$')
         self.assertIn(address, links['mailto:' + address])
 
-    def test_resume_button_previews_and_the_preview_downloads(self):
+    def test_one_press_downloads_the_resume_and_opens_the_preview(self):
+        saves = 'download="Mina Soliman Resume.pdf"'
         for name in PUBLIC:
             with self.subTest(page=name):
                 button = re.search(r'<a [^>]*id="resume-link"[^>]*>', pages[name])[0]
                 self.assertIn('aria-haspopup="dialog"', button)
-                self.assertNotIn('download', button)
+                self.assertIn(saves, button)
                 dialog = pages[name].split('<dialog class="resume-dialog"')[1].split('</dialog>')[0]
-                self.assertEqual(dialog.count('download="Mina Soliman Resume.pdf"'), 1)
+                self.assertEqual(dialog.count(saves), 1)
         frame = re.search(r'<a [^>]*id="resume-frame-action"[^>]*>', pages['workbench.html'])[0]
-        self.assertNotIn('download', frame)
+        self.assertIn(saves, frame)
+        # The page-not-found screen has no preview, so its button only downloads.
+        self.assertIn(saves, re.search(r'<a [^>]*id="resume-link"[^>]*>', pages['404.html'])[0])
 
     def test_synthetic_model_follows_the_project_index(self):
         markup = pages['projects.html']
