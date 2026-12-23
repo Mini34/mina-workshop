@@ -19,7 +19,11 @@
   <meta property="og:title" content="3D Workbench · Mina Soliman">
   <meta property="og:description" content="Explore nine interactive engineering exhibits in my Toronto workshop.">
   <meta property="og:url" content="https://minasoliman.ca/workbench.html">
-  <meta property="og:image" content="https://minasoliman.ca/assets/img/cover-pico.webp">
+  <meta property="og:image" content="https://minasoliman.ca/assets/img/social-workbench.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="3D Workbench: my workshop with the Aries robot, benches and the Toronto skyline">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="assets/css/experience.css">
   <link rel="stylesheet" href="assets/css/cover.css">
@@ -29,7 +33,11 @@
   <link rel="stylesheet" href="assets/css/visitor.css">
   <script type="module" src="assets/js/quality-workshop.js"></script>
   <script type="module" src="assets/js/analytics.js"></script>
-  <noscript><style>.toolbar,.workshop-caption,.workshop-loading {display:none}</style></noscript>
+  <noscript><style>
+    .toolbar, .workshop-caption, .workshop-loading { display:none !important; }
+    .no-script-links { display:flex; flex-wrap:wrap; gap:4px 28px; padding:14px 2vw; }
+    .no-script-links a { display:inline-flex; align-items:center; min-height:44px; color:#f0eaff; }
+  </style></noscript>
 </head>
 <body data-page="workbench">
   <a class="skip" href="#main">Skip to content</a>
@@ -44,17 +52,17 @@
           <a href="about.html">About</a>
           <a href="contact.html">Contact</a>
         </div>
-        <a id="resume-link" class="folio-pdf" aria-haspopup="dialog" href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf">Résumé <span aria-hidden="true">↓</span></a>
+        <a id="resume-link" class="folio-pdf" aria-haspopup="dialog" href="assets/documents/mina-soliman-resume.pdf">Résumé <span aria-hidden="true">↗</span></a>
         <button class="site-menu" type="button" aria-expanded="false" aria-controls="page-links">Menu <span aria-hidden="true">+</span></button>
       </nav>
 
   <main id="main">
     <h1 class="scene-name">Interactive workbench</h1>
-    <noscript>
+    <noscript><div class="no-script-links">
       <a href="projects.html">Explore the project notes without 3D</a>
       <a href="assets/img/utek-consulting-2026.webp">UTEK certificate</a>
       <a href="assets/img/cpr-aed-level-c.webp">First Aid and CPR/AED certificate</a>
-    </noscript>
+    </div></noscript>
     <section class="workbench" id="workshop" aria-label="Interactive workshop">
       <div class="toolbar" id="stations" tabindex="-1">
         <div class="studio-nav">
@@ -103,13 +111,13 @@
           <button type="button" class="sky-signal" aria-label="CN Tower beacon · Power the City" aria-controls="sky-card">
             <span class="sky-lamp"></span><span class="sky-tip">Power the City</span>
           </button>
-          <button type="button" class="sky-campus" aria-label="University of Toronto · My story" aria-controls="sky-card">
+          <button type="button" class="sky-campus" aria-label="U of T · My story" aria-controls="sky-card">
             <span>U of T</span>
           </button>
-          <button type="button" class="sky-paper" aria-label="Open Mina’s workbench note" aria-controls="sky-card">On my bench<br><span>— Mina</span></button>
+          <button type="button" class="sky-paper" aria-label="On my bench — Mina. Open note" aria-controls="sky-card">On my bench<br><span>— Mina</span></button>
           <div id="sky-card" role="group" aria-labelledby="sky-heading" hidden>
             <div class="sky-eyebrow"></div>
-            <h3 id="sky-heading" aria-live="polite" aria-atomic="true"></h3>
+            <h2 id="sky-heading" aria-live="polite" aria-atomic="true"></h2>
             <p class="sky-copy"></p>
             <div class="sky-meter" aria-hidden="true"></div>
             <div class="sky-actions">
@@ -131,7 +139,7 @@
             <span>First Aid &amp; CPR <span aria-hidden="true">↗</span></span>
           </button>
         </div>
-        <a class="resume-frame-action" id="resume-frame-action" href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf" aria-label="View and download the framed résumé" aria-haspopup="dialog" hidden>Résumé <span aria-hidden="true">↓</span></a>
+        <a class="resume-frame-action" id="resume-frame-action" href="assets/documents/mina-soliman-resume.pdf" aria-label="Résumé, open the framed page" aria-haspopup="dialog" hidden>Résumé <span aria-hidden="true">↗</span></a>
         <div class="bench-actions" id="pico-actions" role="group" aria-label="Pico controls on the bench" hidden>
           <button type="button" data-pico-mode="dc" aria-pressed="false">DC check</button>
           <button type="button" data-pico-mode="charge" aria-pressed="false">Charge</button>
@@ -142,7 +150,7 @@
           <button type="button" data-scope-action="sag" aria-pressed="false">Sag</button>
           <button type="button" data-scope-action="swell" aria-pressed="false">Swell</button>
           <button type="button" data-scope-action="compare" aria-label="Toggle nominal reference" aria-pressed="false">Reference</button>
-          <button type="button" data-scope-action="zoom" aria-label="Toggle one-cycle zoom" aria-pressed="false">1 cycle</button>
+          <button type="button" data-scope-action="zoom" aria-label="Zoom to 1 cycle" aria-pressed="false">1 cycle</button>
         </div>
         <div class="scope-actions wind-stage-actions" id="wind-actions" role="group" aria-label="Controls on the converter bench" hidden>
           <button type="button" data-wind-action="case:low" aria-label="Select 20 V at the bench" aria-pressed="false">20 V</button>

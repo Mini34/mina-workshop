@@ -155,7 +155,7 @@ html[data-theme=bloom] #physics .lab-plot {--chart-start:var(--plot);--chart-end
 .reading-list h2 { font-size:clamp(40px,5.05vw,94px); }
 @media (max-width:1000px) {
   .publication { column-gap:3vw; grid-template-columns:1fr 1.05fr; }
-  .journal a { display:block; margin-left:0; }
+  .journal a { display:block; margin-left:0; padding-block:6px; }
   .paper-links { column-gap:16px; }
   .paper-links a:first-child { padding-inline:14px; }
 }

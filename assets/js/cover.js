@@ -21,6 +21,7 @@ const modes=[
 cover.dataset.mode=document.documentElement.dataset.theme;
 const chapters=[...stage.querySelectorAll('.chapter')];
 const enter=stage.querySelector('.enter');
+const goalText=stage.querySelector('.cover-intro');
 const endScreen=stage.querySelector('.story-end');
 const resume= document.querySelector('#resume-dialog');
 const visitButton = stage.querySelector('#visit-button');
@@ -83,6 +84,7 @@ function fallback() {
   labelEnter('Open workbench');
   cover.style.removeProperty('--lift');
   cover.style.removeProperty('--title');
+  goalText.inert=false;
 }
 
 function setup() {
@@ -107,7 +109,7 @@ function setup() {
       reachedEnd() ? 'Back to top' : tour ? 'Stop scroll' : p>.01 ? 'Continue' : 'Scroll to explore';
     if (label===lastLabel) return;
     lastLabel=label;
-    labelEnter(label,label==='Scroll to explore'?'Play six-second cover tour':label);
+    labelEnter(label,label==='Scroll to explore'?'Scroll to explore, or play the six-second cover tour':label);
     enter.classList.toggle('back-up',label==='Back to top');
   }
   enter.addEventListener('click',event=>{
@@ -171,6 +173,7 @@ function setup() {
     const narrow=small.matches || w/h<1.06;
     if (fraction!==previousProgress) {
       cover.style.setProperty('--title',visibility);
+      goalText.inert=visibility<.38;
       cover.style.setProperty('--lift',(-.085*h*(1-visibility))+'px');
       stage.style.setProperty('--progress',fraction);
       stage.style.setProperty('--framed',framed);

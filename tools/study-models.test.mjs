@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {studyKinds, studyModel} from '../assets/js/study-models.js';
+import {axes} from '../assets/js/plot-data.js';
 
 test('all models are deterministic, finite, bounded and responsive', () => {
   assert.equal(studyKinds.length, 8);
@@ -70,5 +71,21 @@ test('supply components sum to constant demand', () => {
     assert.ok(a.every((x,i)=>Math.abs(x+b[i]-a[0]-b[0])<1e-4));
     assert.ok(b.every(x=>x>=0));
     if (!share) assert.ok(a.every(x=>x===0));
+  }
+});
+
+test('the charging chart always reaches the 90% point it asks about', () => {
+  const {factor,target} = axes.startup;
+  assert.equal(target,90);
+  for (let seed=0; seed<200; seed++) {
+    for (const ohms of [10,40,100]) {
+      const values = studyModel('startup',seed,ohms).lines[0].values;
+      assert.ok(values.at(-1)>=target, `${ohms} ohm, seed ${seed}`);
+      const stated = parseFloat(studyModel('startup',seed,ohms).metrics[1].value);
+      assert.ok(stated<=factor*(values.length-1));
+      // The plotted samples and the stated time describe the same crossing.
+      const first = values.findIndex(v=>v>=target);
+      assert.ok(factor*(first-1)<=stated+.01 && stated<=factor*first+.01);
+    }
   }
 });

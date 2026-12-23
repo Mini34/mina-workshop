@@ -289,6 +289,8 @@
   overscroll-behavior: contain;
   padding: 1rem 2.55rem .75rem 1rem;
 }
+/* Keep the label clear of the 44px close button. */
+.exhibit-content .discipline { padding-right: .85rem; }
 .exhibit h2 { font-size: clamp(1.9rem, 2.8vw, 2.55rem); }
 .exhibit .back { z-index: 1; background: #fffcf6; }
 .workspace-frame:has(.stage[data-view="window"]) .stage { background: #1d2737; }
@@ -345,7 +347,8 @@
   #tour-position { font-size: .72rem; }
   .toolbar .studio-index summary { font-size: .74rem; gap: .32rem; padding-inline: .42rem; white-space: nowrap; }
   .exhibit-content { padding-right: 1rem; }
-  .exhibit-content :is(.discipline,h2) { padding-right: 1.75rem; }
+  .exhibit-content h2 { padding-right: 1.75rem; }
+  .exhibit-content .discipline { padding-right: 2.4rem; }
   .resume-frame-action { transform: translateY(-12px); }
   .workshop-caption { flex-wrap: wrap; }
 }

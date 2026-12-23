@@ -102,9 +102,10 @@
     });
 
     const dialog = document.querySelector('#resume-dialog');
-    // Preserve the native download in the same user gesture as the preview.
+    // The preview has its own download button. A modified click opens the PDF.
     document.querySelector('#resume-link').addEventListener('click', event => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
       if (!dialog.open) dialog.showModal();
       dialog.querySelector('.resume-page').scrollTop = 0;
     });

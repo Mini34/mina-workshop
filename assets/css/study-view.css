@@ -31,6 +31,8 @@ html[data-theme=bloom] #study{--panel:#142853;--grid:#455a83}
 #chart text{fill:var(--soft);font:12px var(--mono)}
 #chart line{stroke:var(--grid)}
 #chart .vgrid{stroke-dasharray:2 5}
+#chart .trace-target{stroke:#ffbb74;stroke-dasharray:6 4}
+#chart .trace-target-label{fill:#ffbb74}
 #chart .trace-line{stroke:var(--trace);stroke-width:2.7;fill:none;stroke-linejoin:round}
 .trace-line.t1{stroke-dasharray:8 4}.trace-line.t2{stroke-dasharray:3 3}
 #chart .trace-guide{stroke:#d2deff;stroke-opacity:.75}

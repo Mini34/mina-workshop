@@ -1,5 +1,5 @@
 /* All documents share navigation and the current cover's palette. */
-body[data-page] { background:var(--sheet); }
+html:has(body[data-page]), body[data-page] { background:var(--sheet); }
 .folio-nav {
   color:var(--type); z-index:25;
   font-family:Manrope,sans-serif;
@@ -12,15 +12,28 @@ body[data-page] { background:var(--sheet); }
 .cover-nav #resume-link { font-size: clamp(.86rem,1.1vw,1.1rem); }
 @media(min-width:741px) { .cover-nav nav { transform:translateX(31px); } }
 .cover-nav #resume-link:hover { text-decoration:underline; text-underline-offset:4px; }
-body[data-page="workbench"] { background:#191b26; }
+html:has(body[data-page="workbench"]), body[data-page="workbench"] { background:#191b26; }
 #stations, #workshop, main { scroll-margin-top:var(--nav-h); }
 @media (min-width:901px) {
   .workbench .stage { height:max(430px,calc(100svh - 124px - var(--nav-h))); }
+}
+/* Upright tablets: let the room and the certificates fill the tall screen. */
+@media (min-width:741px) and (max-width:900px) {
+  .workbench .stage:is([data-view="hero"],[data-view="window"],[data-view="certificates"]) {
+    height:max(410px,calc(100svh - 114px - var(--nav-h)));
+  }
+}
+@media (min-width:501px) and (max-width:740px) {
+  .workbench .stage:is([data-view="hero"],[data-view="window"]) {
+    height:max(410px,calc(100svh - 150px - var(--nav-h)));
+  }
 }
 body[data-page="contact"] .reach {
   min-height:calc(100svh - 2 * var(--nav-h)); padding-top:clamp(52px,8svh,150px);
   display:flex; flex-direction:column;
 }
+body[data-page="missing"] .reach { min-height:calc(100svh - 2 * var(--nav-h)); }
+body[data-page="missing"] .reach h1 { font-size:clamp(52px,12.4vw,230px); }
 .reach .folio-section { width:calc(100% - 2 * var(--folio-margin)); }
 body[data-page="contact"] .contact-wave { height:clamp(145px,22svh,400px); margin-top:auto; }
 .portfolio > .folio-end { border-top:1px solid var(--rule); }

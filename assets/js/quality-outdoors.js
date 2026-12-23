@@ -13,12 +13,17 @@ export async function improveWorkshopOutdoors({ THREE, scene, model }) {
   if (bounds.isEmpty()) return;
   const size = bounds.getSize(new THREE.Vector3());
   const center = bounds.getCenter(new THREE.Vector3());
-  const image = await new Promise((resolve, reject) => {
+  const load = url => new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error('Unable to load the local workshop window image.'));
-    img.src = new URL('../img/quality-outdoor-toronto.webp', import.meta.url).href;
+    img.src = url.href;
   });
+  // Two exposures of the same view, so the skyline lines up as the light changes.
+  const [image, day] = await Promise.all([
+    load(new URL('../img/quality-outdoor-toronto.webp', import.meta.url)),
+    load(new URL('../img/quality-outdoor-toronto-day.webp', import.meta.url)),
+  ]);
 
   // Cover the authored window proportions while keeping the skyline and CN
   // Tower visible. Lift the dark source for a readable dusk through glass.
@@ -32,21 +37,14 @@ export async function improveWorkshopOutdoors({ THREE, scene, model }) {
   function tintSky(value) {
     if (daylight === value) return;
     daylight = value;
+    const place = photo => ctx.drawImage(photo, 0, sourceY, image.width, sourceHeight, 0, 0, canvas.width, canvas.height);
     ctx.save();
     ctx.filter = 'brightness(1.3) saturate(0.94)';
-    ctx.drawImage(image, 0, sourceY, image.width, sourceHeight, 0, 0, canvas.width, canvas.height);
-    // Put the daylight wash behind the frame, on the same matte as the sky.
+    place(image);
     if (value > 0) {
       ctx.filter = 'none';
-      ctx.scale(canvas.width / image.width, canvas.width / image.width);
-      ctx.translate(0, -sourceY);
-      const sky = ctx.createLinearGradient(0, 275, 0, 590);
-      sky.addColorStop(0, '#63bdff');
-      sky.addColorStop(.54, '#c2d8f6');
-      sky.addColorStop(1, 'transparent');
-      ctx.fillStyle = sky;
-      ctx.globalAlpha = value * .46;
-      ctx.fillRect(0, sourceY, image.width, sourceHeight);
+      ctx.globalAlpha = value;
+      place(day);
     }
     ctx.restore();
   }
@@ -59,7 +57,7 @@ export async function improveWorkshopOutdoors({ THREE, scene, model }) {
   const geometry = new THREE.PlaneGeometry(size.x * 1.52, size.y * 1.52);
   const material = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
   const view = new THREE.Mesh(geometry, material);
-  view.name = 'Toronto dusk window view';
+  view.name = 'Toronto window view';
   view.position.set(center.x, center.y + .09, bounds.min.z - .92);
   view.castShadow = false;
   view.receiveShadow = false;

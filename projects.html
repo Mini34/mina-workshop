@@ -16,7 +16,11 @@
   <meta property="og:title" content="Projects · Mina Soliman">
   <meta property="og:description" content="Explore my Pico 2 W bench tool, the Aries competition robot and seven more engineering projects.">
   <meta property="og:url" content="https://minasoliman.ca/projects.html">
-  <meta property="og:image" content="https://minasoliman.ca/assets/img/pico-2w-physical-annotated.webp">
+  <meta property="og:image" content="https://minasoliman.ca/assets/img/social-projects.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Selected work: the Aries robot, my Pico 2 W prototype and the UT Wind bench model">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="assets/css/cases.css">
   <link rel="stylesheet" href="assets/css/experience.css">
@@ -44,7 +48,7 @@
           <a href="about.html">About</a>
           <a href="contact.html">Contact</a>
         </div>
-        <a id="resume-link" class="folio-pdf" aria-haspopup="dialog" href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf">Résumé <span aria-hidden="true">↓</span></a>
+        <a id="resume-link" class="folio-pdf" aria-haspopup="dialog" href="assets/documents/mina-soliman-resume.pdf">Résumé <span aria-hidden="true">↗</span></a>
         <button class="site-menu" type="button" aria-expanded="false" aria-controls="page-links">Menu <span aria-hidden="true">+</span></button>
       </nav>
 
@@ -64,6 +68,7 @@
         <nav id="role-picks" aria-label="Recommended projects" hidden></nav>
         <noscript><p>The résumé and project summaries are available here. Enable JavaScript to explore the 3D workbench and photo galleries.</p></noscript>
 
+        <h2 class="scene-name">Featured projects</h2>
         <article class="feature" id="work-pico" data-exhibit="pico" aria-labelledby="pico-heading">
           <div class="feature-visual">
             <div class="feature-media" id="pico-media">
@@ -105,11 +110,11 @@
           <div class="feature-visual">
             <div class="utwind-graphic" role="group" aria-label="Archived LTspice startup comparison">
               <p class="graphic-result">When does the load connect?</p>
-              <a class="graphic-case" href="ut-wind.html?wind=low#startup" aria-label="Replay the 20 V startup. Load connects at 9.27 milliseconds.">
+              <a class="graphic-case" href="ut-wind.html?wind=low#startup" aria-label="20 V input, load connects, 9.27 ms. Replay this startup.">
                 <span>20 V input</span><strong>Load connects</strong><small>9.27 ms <b aria-hidden="true">↗</b></small>
                 <div class="graphic-track" data-run="low" aria-hidden="true"><i></i></div>
               </a>
-              <a class="graphic-case high" href="ut-wind.html?wind=high#startup" aria-label="Replay the 68 V startup. Load remains isolated through 18 milliseconds.">
+              <a class="graphic-case high" href="ut-wind.html?wind=high#startup" aria-label="68 V input, load stays isolated, 18 ms. Replay this startup.">
                 <span>68 V input</span><strong>Load stays isolated</strong><small>18 ms <b aria-hidden="true">↗</b></small>
                 <div class="graphic-track" data-run="high" aria-hidden="true"></div>
               </a>
@@ -147,8 +152,6 @@
         </article>
       </section>
 
-      <section id="study" aria-labelledby="question" hidden></section>
-
       <section class="folio-section archive" id="project-index" aria-labelledby="index-title">
         <div class="folio-head">
           <h2 id="index-title">Project <em>index</em></h2>
@@ -170,7 +173,7 @@
                   <figcaption>Bench prototype · Pico 2 W and INA219 current sensor</figcaption>
                 </figure>
                 <div><p>I built a five-mode instrument to measure voltage, current and RC transients. On the breadboard, I measured time constants from 1.076 to 1.079 seconds.</p>
-                  <div class="folio-actions"><a href="pico.html">View case study <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-pico" aria-label="Explore Pico 2 W Bench Tool in the workshop">Open in 3D <span aria-hidden="true">↗</span></a></div>
+                  <div class="folio-actions"><a href="pico.html">View case study <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-pico" aria-label="Open in 3D: Pico 2 W Bench Tool">Open in 3D <span aria-hidden="true">↗</span></a></div>
                 </div>
               </div>
             </details>
@@ -187,7 +190,7 @@
                   <figcaption>Aries · From waterjet-cut chassis plates to competition</figcaption>
                 </figure>
                 <div><p>Our FTC robot carried up to three game balls. We widened the intake wheels and thinned the spokes so the rollers could flex around each ball.</p>
-                  <div class="folio-actions"><a href="#project-aries">See the build <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-aries" aria-label="Explore Aries in the workshop">Open in 3D <span aria-hidden="true">↗</span></a></div>
+                  <div class="folio-actions"><a href="#project-aries">See the build <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-aries" aria-label="Open in 3D: Aries">Open in 3D <span aria-hidden="true">↗</span></a></div>
                 </div>
               </div>
             </details>
@@ -204,7 +207,7 @@
                   <figcaption>2025 and 2026 turbines · <a href="https://www.utwind.com/en/competition" rel="noreferrer">Photos by UTWind ↗</a></figcaption>
                 </figure>
                 <div><p>I used LTspice to check when the converter could bypass the precharge resistor and connect the load. At 20 V input, the output reached the 60 V target. At 68 V, the output stayed too high and the load remained disconnected.</p>
-                  <div class="folio-actions"><a href="ut-wind.html">View case study <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-utwind" aria-label="Explore UT Wind Converter in the workshop">Open in 3D <span aria-hidden="true">↗</span></a></div>
+                  <div class="folio-actions"><a href="ut-wind.html">View case study <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-utwind" aria-label="Open in 3D: UT Wind Converter">Open in 3D <span aria-hidden="true">↗</span></a></div>
                 </div>
               </div>
             </details>
@@ -218,7 +221,7 @@
                   <figcaption>UTEK Consulting · Third place · <time datetime="2026-11-22">November 22, 2026</time></figcaption>
                 </figure>
                 <div><p>Our team placed third in Consulting at the University of Toronto Engineering Kompetitions. We proposed a power supply for a hypothetical 100 MW data centre in Sault Ste. Marie.</p><p>We compared the costs and emissions of grid supply, on-site generation and emergency backup. Then we tested what would need to change for the proposal to reach net zero.</p>
-                  <div class="folio-actions"><a href="projects.html?model=supply#study">Try the supply model <span aria-hidden="true">↗</span></a><a href="https://utek.skule.ca/#komps">Competition details <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-utek" aria-label="Explore UTEK Consulting in the workshop">Open in 3D <span aria-hidden="true">↗</span></a></div>
+                  <div class="folio-actions"><a href="projects.html?model=supply#study">Try the supply model <span aria-hidden="true">↗</span></a><a href="https://utek.skule.ca/#komps">Competition details <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-utek" aria-label="Open in 3D: UTEK Consulting">Open in 3D <span aria-hidden="true">↗</span></a></div>
                 </div>
               </div>
             </details>
@@ -229,7 +232,7 @@
               <div class="entry-content">
                 <img src="assets/img/safespool.webp" alt="CAD model of the guarded respooling cell" loading="lazy">
                 <div><p>Our team designed a guarded cable respooling cell in CAD for FYIC. We checked how the dancer pulleys, traverse carriage and perimeter guard fit together. A later revision added a cable clip at the traverse carriage. We checked its clearance in CAD. The machine remains untested.</p>
-                  <div class="folio-actions"><a class="open-bench" href="workbench.html#bench-safespool" aria-label="Explore SafeSpool in the workshop">Open in 3D <span aria-hidden="true">↗</span></a></div>
+                  <div class="folio-actions"><a class="open-bench" href="workbench.html#bench-safespool" aria-label="Open in 3D: SafeSpool">Open in 3D <span aria-hidden="true">↗</span></a></div>
                   <a href="assets/img/safespool-clip-detail.jpg" class="clip-link">View cable clip detail ↗</a>
                 </div>
               </div>
@@ -241,7 +244,7 @@
               <div class="entry-content">
                 <img src="assets/img/quality-workshop-quality.webp" alt="Workshop model for Power Quality Lab" loading="lazy">
                 <div><p>My lab measures RMS voltage and frequency from simulated AC waveforms. Try a sag or swell and compare it with the 120 V reference.</p>
-                  <div class="folio-actions"><a href="#project-quality">Run the waveform lab <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-quality" aria-label="Explore Power Quality Lab in the workshop">Open in 3D <span aria-hidden="true">↗</span></a></div>
+                  <div class="folio-actions"><a href="#project-quality">Run the waveform lab <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-quality" aria-label="Open in 3D: Power Quality Lab">Open in 3D <span aria-hidden="true">↗</span></a></div>
                 </div>
               </div>
             </details>
@@ -252,7 +255,7 @@
               <div class="entry-content">
                 <img src="assets/img/quality-workshop-microgrid.webp" alt="Workshop model for Microgrid Controller" loading="lazy">
                 <div><p>How much demand can solar and storage serve during an outage? Change the starting charge and follow eight dispatch intervals.</p>
-                  <div class="folio-actions"><a href="#project-microgrid">Run the simulation <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-microgrid" aria-label="Explore Microgrid Controller in the workshop">Open in 3D <span aria-hidden="true">↗</span></a></div>
+                  <div class="folio-actions"><a href="#project-microgrid">Run the simulation <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-microgrid" aria-label="Open in 3D: Microgrid Controller">Open in 3D <span aria-hidden="true">↗</span></a></div>
                 </div>
               </div>
             </details>
@@ -263,7 +266,7 @@
               <div class="entry-content">
                 <img src="assets/img/quality-workshop-can.webp" alt="Workshop model for CAN Bus Anomaly Lab" loading="lazy">
                 <div><p>I compared synthetic vehicle traffic with a baseline to spot unexpected identifiers, timing changes and counter errors.</p>
-                  <div class="folio-actions"><a href="#project-can">Inspect the rules <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-can" aria-label="Explore CAN Bus Anomaly Lab in the workshop">Open in 3D <span aria-hidden="true">↗</span></a></div>
+                  <div class="folio-actions"><a href="#project-can">Inspect the rules <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-can" aria-label="Open in 3D: CAN Bus Anomaly Lab">Open in 3D <span aria-hidden="true">↗</span></a></div>
                 </div>
               </div>
             </details>
@@ -274,13 +277,15 @@
               <div class="entry-content">
                 <img src="assets/img/quality-workshop-trailhead.webp" alt="Workshop model for Trailhead Support API" loading="lazy">
                 <div><p>I built a FastAPI service that cites policy sources and routes billing disputes to a person for review. Try the fictional support cases in the workshop.</p>
-                  <div class="folio-actions"><a href="#project-trailhead">View case study <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-trailhead" aria-label="Explore Trailhead Support API in the workshop">Open in 3D <span aria-hidden="true">↗</span></a></div>
+                  <div class="folio-actions"><a href="#project-trailhead">View case study <span aria-hidden="true">↗</span></a><a class="open-bench" href="workbench.html#bench-trailhead" aria-label="Open in 3D: Trailhead Support API">Open in 3D <span aria-hidden="true">↗</span></a></div>
                 </div>
               </div>
             </details>
           </article>
         </div>
       </section>
+
+      <section id="study" aria-labelledby="question" hidden></section>
 
       <footer class="folio-end"><a href="./">© Mina Soliman</a><a href="about.html">About me <span aria-hidden="true">↗</span></a></footer>
   </main>

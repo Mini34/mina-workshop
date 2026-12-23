@@ -87,6 +87,11 @@ export function mountStudy(root, {kind, seed=6712, selectable=false, onChoose, o
       graph.append(svg('line',{x1:left,x2:right,y1:y(v),y2:y(v)}),
         svg('text',{x:left-8,y:y(v)+4,'text-anchor':'end'},String(v)));
     }
+    if (axis.target) {
+      const level = y(axis.target);
+      graph.append(svg('line',{x1:left,x2:right,y1:level,y2:level,class:'trace-target'}),
+        svg('text',{x:right,y:level+15,'text-anchor':'end',class:'trace-target-label'},axis.target+axis.unit));
+    }
     const divisions = width<340 ? 3 : 4;
     for (let i=0;i<=divisions;i++) {
       const index = Math.round(i*last/divisions);

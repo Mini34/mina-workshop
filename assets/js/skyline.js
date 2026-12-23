@@ -104,6 +104,7 @@ export function mountSkyline(root, { getLighting, shade, openBench }) {
     const outage = inDrill() ? 1 - supplied / demand : 0;
     if (root.hasAttribute('data-flat')) {
       root.style.setProperty('--sky-light', 1.3 - darkness * .52 - outage * .36);
+      root.toggleAttribute('data-day', darkness < .5);
     }
     shade(darkness, outage, inDrill());
     paint();

@@ -40,7 +40,7 @@ nav{gap:clamp(20px,3vw,52px);font-size:15px;font-weight:700}
 h1{font-size:clamp(50px,5.6vw,91px);letter-spacing:-.067em;line-height:1.02}
 h1 em{display:block;padding-top:.09em}
 .intro{font-size:clamp(17px,1.36vw,21px);letter-spacing:-.018em;color:#444b53;max-width:48ch;text-wrap:pretty;margin:21px 0 32px}
-.actions,.links{justify-content:flex-start;flex-wrap:wrap;gap:14px clamp(16px,1.8vw,32px);font-size:15px;font-weight:700}
+.actions,.links{justify-content:flex-start;flex-wrap:wrap;gap:4px clamp(16px,1.8vw,32px);font-size:15px;font-weight:700}
 .primary{color:white;background:var(--blue);padding:14px 20px;border-radius:4px}
 .primary:hover{background:#092fae;text-decoration:none}
 figure{background:#111e35;position:relative;border-radius:5px;overflow:hidden}
@@ -54,7 +54,8 @@ figcaption span{text-wrap:balance;font-size:11px;color:#c3d0ea;text-align:right;
 .primary-note{border-top:1px solid var(--line);align-items:start;padding:42px 0 64px}
 .primary-note h2,article h3{font-size:clamp(30px,3vw,49px);margin-top:10px;max-width:18ch}
 .primary-note p,article p{max-width:57ch;color:#39414c}
-.links{margin-top:18px;color:var(--blue)}
+.links{margin-top:12px;color:var(--blue)}
+:is(nav,.links,.actions) a{display:inline-flex;align-items:center;min-height:40px}
 #more-title{font-size:clamp(36px,4.35vw,73px);max-width:27ch;margin:18px 0 48px}
 img[src$="quality-pico-prototype-photo.webp"]{aspect-ratio:16/9}
 img[src$="utwind-2026.webp"]{object-position:50% 44%}

@@ -112,6 +112,7 @@ html[data-theme=bloom] {
   text-transform: uppercase;
 }
 .portfolio .folio-label { color: var(--secondary); }
+.portfolio h2.folio-label { margin-left: 0; }
 .index-link { font-size: clamp(14px,1.16vw,21px); letter-spacing: -.025em; }
 .index-link span { color: var(--accent-type); font-size: 1.4em; }
 #role-intro { color: var(--secondary); margin: 0 0 3rem; }
@@ -198,7 +199,7 @@ html[data-theme=bloom] {
 .archive .folio-head { margin-bottom: clamp(20px,3.2vw,55px); }
 .archive h2, .about-me h1 { font-size: clamp(54px,6.4vw,115px); }
 .index-tools { display: flex; gap: clamp(20px,3vw,48px); padding-bottom: 14px; color: var(--secondary); }
-.index-tools button { position: relative; font-size: clamp(.92rem,1.1vw,1.25rem); }
+.index-tools button { position: relative; min-width: 44px; font-size: clamp(.92rem,1.1vw,1.25rem); }
 .index-tools button[aria-pressed=true], .index-tools button:hover { color: var(--accent-type); }
 .index-tools button[aria-pressed=true]::after { content:""; position: absolute; bottom: 1px; inset-inline:0; height: 2px; background: currentColor; }
 .project-rows { border-bottom: 1px solid var(--rule); }
@@ -249,7 +250,7 @@ html[data-theme=bloom] {
   display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 14px;
   padding-block: 24px; border-top: 1px solid var(--rule);
 }
-.history h4 { font: 400 clamp(22px,2vw,40px)/1.22 Manrope,sans-serif; letter-spacing: -.047em; }
+.history h3 { font: 400 clamp(22px,2vw,40px)/1.22 Manrope,sans-serif; letter-spacing: -.047em; }
 .history li div p { color: var(--accent-type); margin-top: 4px; font-size: .94rem; }
 .history li>p { grid-column: 1/-1; font-size: clamp(.935rem,1.08vw,1.2rem); max-width: 56ch; }
 .history .period { color: var(--secondary); letter-spacing: .015em; }

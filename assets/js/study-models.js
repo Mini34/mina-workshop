@@ -74,7 +74,8 @@ export function studyModel(kind, seed = 0, setting) {
     case 'startup': {
       const cap = round(2 + rand()*2);
       const tau = current*cap/1000;
-      const v = seq(21, i => 100*(1-Math.exp(-(i*0.02)/tau)));
+      // 1.2 s covers the slowest case, 100 ohms with 4 mF, which reaches 90% at 921 ms.
+      const v = seq(61, i => 100*(1-Math.exp(-(i*0.02)/tau)));
       return finish('RC charging','How does resistance change the time to reach 90% of the final voltage?','Resistance','Ω',
         [line('Charge level',v)],'Time index (20 ms per step)','Final voltage reached (%)',
         [metric('Time constant',round(tau*1000)+' ms'),metric('Time to 90%',round(tau*Math.log(10)*1000)+' ms')],

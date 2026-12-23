@@ -382,10 +382,8 @@ function positionResumeFrame() {
 // Only the physical frame takes the camera across the room.
 resumeFrameAction.addEventListener('click', async event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  if (resumeOpening || resumeDialog.open) {
-    event.preventDefault();
-    return;
-  }
+  event.preventDefault();
+  if (resumeOpening || resumeDialog.open) return;
   resumeOpening = true;
   try {
     if (await navigate(undefined, { view: 'resume' }) && !resumeDialog.open) {

@@ -75,7 +75,7 @@ assert {'assets/js/essays.js','assets/css/essays.css','#english-hl','#tok-essay'
 assert {f'research.html?lens={key}#tok-essay' for key in ('history', 'stone', 'scrolls')} <= set(research.references)
 assert {url for url in research.references if url.startswith('assets/img/research/')} == {
     f'assets/img/research/{art}' for art in
-    ('vigil.webp', 'jupiter.webp', 'ledger-seal.webp', 'rosetta.webp', 'scroll.webp', 'iwo-jima.jpeg', 'vigen.png', 'trial.jpeg')
+    ('vigil.webp', 'jupiter.webp', 'ledger-seal.webp', 'rosetta.webp', 'scroll.webp', 'iwo-jima.jpeg', 'margarine.webp', 'trial.jpeg')
 }
 page = pages['projects.html']
 js = root / 'assets/js'

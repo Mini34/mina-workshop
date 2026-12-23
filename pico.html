@@ -10,7 +10,7 @@
   <title>Pico 2 W Bench Tool · Mina Soliman</title>
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="canonical" href="https://minasoliman.ca/pico.html">
-  <meta property="og:type" content="article"><meta property="og:title" content="Pico 2 W Bench Tool · Mina Soliman"><meta property="og:description" content="How I built and calibrated a five-mode Pico 2 W bench instrument, with measured RC results and an interactive ideal response model."><meta property="og:url" content="https://minasoliman.ca/pico.html"><meta property="og:image" content="https://minasoliman.ca/assets/img/pico-2w-physical-annotated.webp"><meta name="twitter:card" content="summary_large_image">
+  <meta property="og:type" content="article"><meta property="og:title" content="Pico 2 W Bench Tool · Mina Soliman"><meta property="og:description" content="How I built and calibrated a five-mode Pico 2 W bench instrument, with measured RC results and an interactive ideal response model."><meta property="og:url" content="https://minasoliman.ca/pico.html"><meta property="og:image" content="https://minasoliman.ca/assets/img/social-pico.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Pico 2 W Bench Tool: the wired prototype, with ground-reference error cut from 86 mV to 0.2 mV"><meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="assets/css/workshop.css">
   <link rel="stylesheet" href="assets/css/experience.css">
   <link rel="stylesheet" href="assets/css/cover.css">
@@ -25,7 +25,7 @@
   <nav class="folio-nav" aria-label="Portfolio sections">
     <a class="folio-mark" href="./" aria-label="Mina Soliman home"><svg width="46" height="25" viewBox="0 0 74 36" fill="none" aria-hidden="true"><path d="M3 31 11 6h5l4 19L35 6h5l-8 25M70 6H54c-9 0-13 12-4 12h9c9 0 6 13-4 13H39" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg></a>
     <div id="page-links"><a href="workbench.html">Workbench</a><a aria-current="page" href="projects.html">Projects</a><a href="research.html">Research</a><a href="about.html">About</a><a href="contact.html">Contact</a></div>
-    <a id="resume-link" class="folio-pdf" aria-haspopup="dialog" href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf">Résumé <span aria-hidden="true">↓</span></a>
+    <a id="resume-link" class="folio-pdf" aria-haspopup="dialog" href="assets/documents/mina-soliman-resume.pdf">Résumé <span aria-hidden="true">↗</span></a>
     <button class="site-menu" type="button" aria-expanded="false" aria-controls="page-links">Menu <span aria-hidden="true">+</span></button>
   </nav>
   <main id="main" class="portfolio case-study pico-case">
@@ -33,8 +33,8 @@
       <div class="case-intro">
         <p class="folio-label"><span>01 / 02</span> &nbsp; Embedded instrumentation · 2026</p>
         <h1>Pico 2 W<br><em>Bench Tool</em></h1>
-        <p class="case-deck">I built a five-mode instrument, calibrated it at five voltages and measured a capacitor charging.</p>
-        <div class="case-facts"><div><span>My role</span><strong>Hardware · firmware · calibration</strong></div><div><span>Measured result</span><strong>τ = 1.076–1.079 s</strong></div></div>
+        <p class="case-deck">I built a five-mode bench instrument. Changing its grounding cut the ground-reference error from about 86&nbsp;mV to 0.2&nbsp;mV.</p>
+        <div class="case-facts"><div><span>My role</span><strong>Hardware · firmware · calibration</strong></div><div><span>Ground-reference error</span><strong>86 → 0.2 mV</strong></div><div><span>RC time constant</span><strong>1.076–1.079 s</strong></div></div>
         <div class="case-actions"><a class="case-button" href="workbench.html?demo=story#bench-pico">Explore the 3D bench <span aria-hidden="true">↗</span></a><a class="case-text-link" href="projects.html#work-pico">Back to selected work</a></div>
       </div>
       <figure class="case-hero-figure build-photos"><img src="assets/img/pico-2w-physical-annotated.webp" alt="My Raspberry Pi Pico 2 W instrument with annotated callouts for its controller, current sensor, OLED, capacitor and load resistor" width="2048" height="1152"><figcaption>Physical prototype · The callouts identify the components on my bench.</figcaption></figure>
@@ -46,15 +46,28 @@
     </section>
     <section class="case-section calibration" aria-labelledby="calibration-title">
       <div class="case-section-heading"><p class="folio-label">02 — Calibration</p><h2 id="calibration-title">Five points.<br><em>One check at a time.</em></h2></div>
-      <div class="calibration-card"><div class="calibration-mark" aria-hidden="true"><span>V</span><i></i></div><div><p class="case-number">5 voltage reference points</p><p>I calibrated the voltage measurement against five points, then checked current across the shunt independently. The prototype also measured a 1.404 W load.</p></div><div class="calibration-stamp"><span>BENCH RESULT</span><strong>1.404 <small>W</small></strong><span>MEASURED LOAD</span></div></div>
+      <div class="calibration-results">
+        <div class="ground-result">
+          <p class="case-number">I fixed the ground before the numbers</p>
+          <p>The sensor’s ground and the supply’s negative terminal should sit at the same voltage. I measured about 86 mV between them. Bringing the returns to one star point left about 0.2 mV.</p>
+          <dl class="ground-bars" aria-label="Measured ground-reference error, drawn to scale">
+            <div><dt>Before</dt><dd><i style="--share:100%"></i><span>86 mV</span></dd></div>
+            <div><dt>After star grounding</dt><dd><i style="--share:.23%"></i><span>0.2 mV</span></dd></div>
+          </dl>
+        </div>
+        <div class="calibration-card"><div class="calibration-mark" aria-hidden="true"><span>V</span><i></i></div><div><p class="case-number">5 voltage reference points</p><p>I calibrated the voltage measurement against five points, then checked current across the shunt independently. The prototype also measured a 1.404 W load.</p></div><div class="calibration-stamp"><span>BENCH RESULT</span><strong>1.404 <small>W</small></strong><span>MEASURED LOAD</span></div></div>
+      </div>
     </section>
     <section class="case-section rc-study" aria-labelledby="rc-title">
       <div class="case-section-heading"><p class="folio-label">03 — RC analyzer</p><h2 id="rc-title">Measured on the bench.<br><em>Modeled on this page.</em></h2><p>My prototype measured time constants from 1.076 to 1.079 seconds, corresponding to 1076–1079 µF. Play the charge curve or drag the marker to see how voltage changes over time.</p></div>
+      <div class="rc-evidence">
+      <figure class="rc-capture build-photos"><img src="assets/img/pico-rc-dashboard.webp" width="1232" height="440" loading="lazy" decoding="async" alt="Photograph of my instrument’s dashboard after an RC run. The measured charge voltage rises from 0.01 to 3.30 volts and the discharge voltage falls from 3.28 to 0.03 volts, each over 5.97 seconds."><figcaption><strong>Measured.</strong> One charge and discharge run on the instrument’s own dashboard. Photograph, cropped and straightened.</figcaption></figure>
       <div id="charge" class="rc-panel" data-rc-model>
         <div class="chart-heading"><div><span class="folio-label">IDEAL RC MODEL</span><strong>Capacitor charge</strong></div><div class="chart-value"><output aria-live="off" id="charge-percent" for="charge-time">63.2%</output><span>of final value</span></div></div>
         <div class="rc-chart" role="img" aria-label="Ideal normalized RC charging response. At 1.076 seconds, the model reaches 63.2 percent."><svg viewBox="0 0 800 310" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="rc-grid" width="50" height="38" patternUnits="userSpaceOnUse"><path d="M50 0H0V38" fill="none" stroke="currentColor" stroke-opacity=".18"/></pattern></defs><path fill="url(#rc-grid)" d="M0 0h800v310H0z"/><path class="rc-target" d="M0 288H800"/><path class="rc-curve" id="rc-curve" d="M0 288 C90 232 175 166 260 105 C380 45 470 25 800 14"/><path class="rc-guide" id="rc-guide" d="M160 14V288 M0 115H800"/><circle class="rc-dot" id="rc-dot" r="7" cx="160" cy="115"/></svg><div class="chart-y"><span>100%</span><span>50%</span><span>0%</span></div><div class="chart-x"><span>0 s</span><span>1.076 s</span><span>2.152 s</span><span>3.228 s</span><span>4.304 s</span><span>5.380 s</span></div></div>
         <div class="rc-control"><label for="charge-time">Elapsed time</label><input type="range" min="0" max="5380" step="1" value="1076" id="charge-time"><output aria-live="off" id="charge-time-readout" for="charge-time">1.076 s</output></div>
         <p class="model-note"><span aria-hidden="true">i</span><span>The ideal response is <span class="rc-equation">1 − e<sup>−t/τ</sup></span>. I used τ = 1.076 s, the lower end of my measured range.</span></p>
+      </div>
       </div>
     </section>
     <section class="case-section case-limits" aria-labelledby="limits-title"><div><p class="folio-label">04 — Next validation</p><h2 id="limits-title">What still needs<br><em>a device check.</em></h2></div><div><p>I still need to test the updated Source Test guard and replacement OLED driver on the hardware. The monitor reports faults and leaves power connected.</p><a class="case-source" href="https://github.com/Mini34/pico-2w-power-transient-analyzer">Source, firmware and documentation <span aria-hidden="true">↗</span></a></div></section>

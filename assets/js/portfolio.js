@@ -38,15 +38,16 @@ const exhibitData = {
 
 const asPortfolioURL = href => href.startsWith('#') ? href : window.portfolioURL(href);
 
-function makeFocusLead(id) {
+// Pico, UT Wind and Aries have their own cards in the page. Other projects
+// get a plain one when an interest features them.
+function makeFeature(id, lead) {
   const data = exhibitData[id];
-  if (!data || ['pico', 'utwind', 'aries'].includes(id)) return null;
   const article = document.createElement('article');
   article.className = 'feature focus-lead';
-  article.id = 'work-focus-lead';
+  article.id = 'work-focus-' + id;
   article.dataset.exhibit = id;
-  article.setAttribute('aria-labelledby', 'focus-lead-heading');
-  article.innerHTML = `<div class="feature-visual"><div class="feature-media"><img src="${data.photo}" alt="${data.alt || 'Illustrative workbench view of '+data.title}" fetchpriority="high"></div></div><div class="feature-copy"><p class="folio-label"><span>01</span> ${data.category}</p><h3 id="focus-lead-heading">${data.title}</h3><p>${data.copy}</p><div class="folio-actions"><a href="${asPortfolioURL(projectURL(id))}">Project details <span aria-hidden="true">↗</span></a><a class="open-bench" href="${asPortfolioURL('workbench.html#' + data.bench)}">Open in 3D <span aria-hidden="true">↗</span></a></div></div>`;
+  article.setAttribute('aria-labelledby', `focus-${id}-heading`);
+  article.innerHTML = `<div class="feature-visual"><div class="feature-media"><img src="${data.photo}" alt="${data.alt || 'Illustrative workbench view of '+data.title}" ${lead ? 'fetchpriority="high"' : 'loading="lazy"'}></div></div><div class="feature-copy"><p class="folio-label"><span></span> ${data.category}</p><h3 id="focus-${id}-heading">${data.title}</h3><p>${data.copy}</p><div class="folio-actions"><a href="${asPortfolioURL(projectURL(id))}">Project details <span aria-hidden="true">↗</span></a><a class="open-bench" href="${asPortfolioURL('workbench.html#' + data.bench)}">Open in 3D <span aria-hidden="true">↗</span></a></div></div>`;
   if (id==='utek') {
     const media = article.querySelector('.feature-media');
     const photo = media.querySelector('img');
@@ -55,6 +56,13 @@ function makeFocusLead(id) {
     enhancePhotos(media);
   }
   return article;
+}
+
+function numberFeatures() {
+  all('#selected-work > .feature:not([hidden])').forEach((feature, index) => {
+    feature.classList.toggle('reverse', index % 2 === 1);
+    feature.querySelector('.folio-label > span').textContent = String(index+1).padStart(2,'0');
+  });
 }
 
 function configureVisit() {
@@ -79,24 +87,30 @@ function configureVisit() {
   }
   const featureArea = one('#selected-work');
   const featured = new Map(all('#selected-work > .feature').map(article => [article.dataset.exhibit, article]));
-  const dynamicLead = picked[0] ? makeFocusLead(picked[0]) : null;
-  const order = [...new Set([...picked, 'pico', 'utwind', 'aries'])];
-  for (const id of order) {
-    const article = featured.get(id) ?? (id === picked[0] ? dynamicLead : null);
-    if (article) featureArea.append(article);
-  }
-  const visible = all('#selected-work > .feature');
-  visible.forEach((feature, index) => {
-    feature.classList.toggle('reverse', index % 2 === 1);
-    const n = feature.querySelector('.folio-label > span');
-    if (n) n.textContent = String(index+1).padStart(2,'0');
+  const shown = picked.length ? picked : [...featured.keys()];
+  shown.forEach((id, index) => {
+    featureArea.append(featured.get(id) ?? makeFeature(id, index === 0));
   });
+  for (const [id, article] of featured) article.hidden = !shown.includes(id);
+  numberFeatures();
   if (!visit.focus) {
     const intro = one('#role-summary');
     intro.textContent = 'A prototype, a converter study and a robot built to solve a real intake problem.';
   }
 }
 configureVisit();
+
+// A direct link still opens a card that the chosen interest leaves out.
+function revealFeature() {
+  const card = document.getElementById(location.hash.slice(1));
+  if (!card?.matches('.feature[hidden]')) return;
+  card.hidden = false;
+  one('#selected-work').append(card);
+  numberFeatures();
+  card.scrollIntoView({block:'start',behavior:'instant'});
+}
+window.addEventListener('hashchange', revealFeature);
+revealFeature();
 
 // An ideal charging circuit at the lower end of the observed time constants.
 // All controls use milliseconds so that one time constant lands on an exact step.

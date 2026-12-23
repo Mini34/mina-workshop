@@ -6,7 +6,7 @@ export const axes = {
   drift:      {axis:'Elapsed time', unit:'°C', stamp:'min', factor:10, focus:12},
   dispatch:   {axis:'Hour ending', unit:'kWh', stamp:'h', offset:1, focus:5},
   quality:    {axis:'Cycle index', unit:'V', stamp:'cycle', focus:9, stepped:true},
-  startup:    {axis:'Elapsed time', unit:'%', stamp:'ms', factor:20, focus:10},
+  startup:    {axis:'Elapsed time', unit:'%', stamp:'ms', factor:20, focus:10, target:90},
   telemetry:  {axis:'Sample index', unit:'ms', stamp:'sample', focus:8},
   throughput: {axis:'Minute ending', unit:'items', stamp:'min', offset:1, focus:15},
   service:    {axis:'Minute ending', unit:'requests', stamp:'min', offset:1, focus:19},

@@ -23,7 +23,7 @@
 .case-section-heading h2,.case-limits h2,.wind-findings h2 { font:400 clamp(40px,6vw,82px)/.98 Manrope,sans-serif!important; letter-spacing:-.07em!important; margin-top:25px!important; }
 .case-section-heading h2 em,.case-limits h2 em,.wind-findings h2 em { font:italic 600 1.02em/.98 FolioReader,Georgia,serif; color:var(--accent-type); }
 .case-overview { padding-block:clamp(80px,11vw,160px); border-top:1px solid var(--rule); }
-.case-overview-grid { display:grid; grid-template-columns:1fr .8fr; gap:clamp(30px,8vw,130px); align-items:start; max-width:1100px; margin-left:auto; }
+.case-overview-grid { display:grid; grid-template-columns:1fr .8fr; gap:clamp(30px,8vw,130px); align-items:start; max-width:1100px; margin:clamp(14px,2.4vw,36px) 0 0 auto; }
 .case-overview-grid>p,.case-section-heading>p:not(.folio-label),.case-limits>div>p:not(.folio-label),.wind-findings>div>p:not(.folio-label) { color:var(--secondary); font-size:clamp(16px,1.5vw,19px); line-height:1.75; }
 .mode-list { display:grid; border-top:1px solid var(--rule); }
 .mode-list span { padding:12px 0; display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--rule); color:var(--secondary); font:400 11px/1.4 var(--code); }
@@ -38,6 +38,18 @@
 .calibration-stamp { text-align:right; display:grid; justify-items:end; gap:7px; }
 .calibration-stamp strong { font:400 clamp(33px,4vw,58px)/1 Manrope,sans-serif; letter-spacing:-.06em; }
 .calibration-stamp small { color:var(--accent-type); font-size:.55em; }
+.calibration-results { display:grid; gap:clamp(30px,4vw,54px); min-width:0; }
+.ground-result>p:not(.case-number) { color:var(--secondary); font-size:14px; line-height:1.7; max-width:560px; }
+.ground-bars { display:grid; gap:14px; margin:22px 0 0; }
+.ground-bars dt { color:var(--secondary); font:400 11px/1.5 var(--code); letter-spacing:.04em; }
+.ground-bars dd { display:grid; grid-template-columns:1fr 5.2em; align-items:center; gap:14px; margin:3px 0 0; }
+.ground-bars i { width:max(3px,var(--share)); height:14px; background:var(--accent-type); border-radius:1px; }
+.ground-bars span { font:400 clamp(17px,1.5vw,22px)/1.2 var(--code); letter-spacing:-.04em; white-space:nowrap; text-align:right; }
+.rc-evidence { display:grid; gap:clamp(20px,2.4vw,32px); min-width:0; }
+.rc-capture { margin:0; }
+.rc-capture img { display:block; width:100%; height:auto; border:1px solid var(--rule); }
+.rc-capture figcaption { color:var(--secondary); font-size:14px; line-height:1.6; margin-top:10px; }
+.rc-capture strong { color:var(--type); font-weight:600; }
 .rc-study { padding-block:clamp(80px,12vw,175px); display:grid; grid-template-columns:.7fr 1.3fr; gap:clamp(30px,7vw,105px); align-items:start; }
 .rc-study .case-section-heading { margin:0; }
 .rc-study .case-section-heading h2 { font-size:clamp(38px,4.8vw,66px)!important; }
@@ -68,6 +80,8 @@
 .case-limits>div:last-child,.wind-findings>div:last-child { display:grid; gap:22px; }
 .case-source { display:inline-flex; gap:12px; align-items:center; font-size:14px; width:max-content; max-width:100%; }
 .case-next { display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--rule); padding-block:22px; color:var(--secondary); font-size:14px; }
+.case-next a, .case-source, .case-hero-figure figcaption a { display:inline-flex; align-items:center; min-height:44px; }
+.case-next a { gap:.4em; }
 .case-next a:hover { color:var(--accent-type); }
 .case-study .folio-end { width:100%; }
 .wind-case { --wind-glow:color-mix(in srgb,var(--plot) 16%,transparent); }
@@ -83,21 +97,23 @@
 .sequence-node { border:1px solid var(--rule); color:var(--secondary); border-radius:30px; padding:9px 13px; font-size:clamp(10px,.95vw,13px); white-space:nowrap; }
 .sequence-node.active { color:var(--type); border-color:var(--accent-type); }
 .sequence-rail i { height:1px; background:var(--rule); flex:1; min-width:8px; }
-.converter-diagram { min-height:190px; position:relative; display:flex; align-items:center; justify-content:center; gap:0; padding:24px 0 64px; }
-.diagram-block,.diagram-load { min-width:clamp(75px,10vw,130px); min-height:66px; padding:12px; display:grid; align-content:center; justify-items:center; gap:5px; text-align:center; border:1px solid var(--rule); background:var(--sheet); font-size:13px; position:relative; z-index:1; }
+.converter-diagram { display:flex; align-items:center; justify-content:center; padding:10px 0 26px; }
+.diagram-block { position:relative; min-width:clamp(82px,9vw,130px); min-height:62px; padding:10px 12px; display:grid; align-content:center; justify-items:center; gap:4px; text-align:center; border:1px solid var(--rule); background:var(--sheet); font-size:13px; }
 .diagram-block output { font:400 12px var(--code); color:var(--accent-type); }
-.diagram-block small { font-size:10px; color:var(--secondary); }
-.resistor-block,.bypass-block { min-width:clamp(65px,8vw,105px); }
+.diagram-block small { font-size:11px; line-height:1.35; color:var(--secondary); }
 .resistor-block { border-style:dashed; }
-.diagram-wire { width:clamp(10px,3vw,40px); height:1px; background:var(--secondary); }
-.diagram-sense { position:absolute; left:54%; bottom:27px; color:var(--secondary); font:400 10px var(--code); }
-.diagram-sense b { color:var(--accent-type); font-weight:400; }
-.diagram-switch { position:absolute; right:12.5%; top:12px; display:flex; align-items:center; gap:5px; color:var(--secondary); font:400 10px var(--code); }
-.diagram-switch i { width:24px; height:1px; background:var(--secondary); transform:rotate(-28deg); transform-origin:left; transition:transform .25s ease; }
-.diagram-switch.is-closed i { transform:rotate(0); }
-.diagram-switch b { display:block; height:1px; width:14px; background:var(--secondary); }
-.diagram-load { position:absolute; right:0; min-width:70px; min-height:45px; }
-.diagram-status { position:absolute; bottom:0; left:0; width:100%; text-align:center; color:var(--accent-type); font-size:12px; }
+.diagram-wire { flex:0 1 40px; min-width:10px; height:1px; background:var(--secondary); }
+/* The loop runs behind both boxes, so K1 bridges the resistor in parallel. */
+.diagram-branch { --gap:16px; position:relative; display:grid; grid-template-rows:1fr 1fr; gap:var(--gap); padding-inline:16px; }
+.diagram-branch::before { content:""; position:absolute; inset:calc((100% - var(--gap)) / 4) 0; border:1px solid var(--secondary); }
+.diagram-switch { position:relative; flex:0 0 64px; height:40px; color:var(--secondary); font:400 12px var(--code); }
+.diagram-switch span { position:absolute; bottom:100%; left:0; width:100%; text-align:center; }
+.diagram-switch svg { position:absolute; top:50%; left:50%; width:64px; height:40px; transform:translate(-50%,-50%); overflow:visible; fill:var(--secondary); stroke:var(--secondary); stroke-width:1; }
+.diagram-switch .contact { transform:rotate(-28deg); transform-origin:16px 20px; transition:transform .25s ease; }
+.diagram-switch.is-closed .contact { transform:none; }
+.diagram-switch.is-closed { color:var(--accent-type); }
+.diagram-switch.is-closed svg { fill:var(--accent-type); stroke:var(--accent-type); }
+.diagram-status { text-align:center; color:var(--accent-type); font-size:13px; padding-bottom:16px; }
 .sequence-caption { display:flex; justify-content:space-between; gap:14px; border-top:1px solid var(--rule); padding-top:15px; }
 .sequence-caption span:last-child { text-align:right; }
 .wind-data { padding-block:clamp(80px,11vw,155px); border-top:1px solid var(--rule); background:var(--sheet); }
@@ -181,15 +197,18 @@
   .wind-sequence .case-section-heading,.wind-data>.case-section-heading { grid-template-columns:1fr; gap:19px; }
   .wind-sequence .case-section-heading .folio-label,.wind-data>.case-section-heading .folio-label,.wind-sequence .case-section-heading h2,.wind-data>.case-section-heading h2,.wind-sequence .case-section-heading>p:last-child,.wind-data>.case-section-heading>p:last-child { grid-column:1; grid-row:auto; }
   .sequence-card { padding:16px 12px; }
-  .sequence-rail { overflow-x:auto; padding:4px 0 10px; }
-  .sequence-node { padding:7px 9px; font-size:9px; }
-  .converter-diagram { min-height:220px; padding-inline:0; transform:none; }
-  .diagram-block { min-width:54px; min-height:58px; padding:6px 3px; font-size:10px; }
-  .resistor-block,.bypass-block { min-width:43px; }
-  .diagram-wire { width:8px; }
-  .diagram-load { right:-5px; min-width:48px; font-size:10px; }
-  .diagram-switch { right:12%; top:8px; }
-  .diagram-sense { left:48%; bottom:27px; font-size:8px; }
+  .sequence-rail { flex-wrap:wrap; row-gap:8px; margin-bottom:22px; }
+  .sequence-rail i { flex:0 0 8px; }
+  .sequence-node { padding:7px 9px; font-size:11px; }
+  .converter-diagram { flex-direction:column; padding:4px 0 18px; }
+  .diagram-block { min-width:118px; min-height:52px; }
+  .diagram-wire { flex:0 0 16px; min-width:0; width:1px; }
+  .diagram-branch { grid-template:auto / 1fr 1fr; padding:14px 0; }
+  .diagram-branch .diagram-block { min-width:104px; }
+  .diagram-branch::before { inset:0 calc((100% - var(--gap)) / 4); }
+  .diagram-switch { flex-basis:64px; width:40px; }
+  .diagram-switch span { inset:0 100% 0 auto; width:auto; display:grid; align-items:center; }
+  .diagram-switch svg { transform:translate(-50%,-50%) rotate(90deg); }
   .sequence-caption { flex-direction:column; gap:5px; font-size:9px; }
   .sequence-caption span:last-child { text-align:left; }
   .wind-lab { grid-template-columns:1fr; padding:14px 10px; }
@@ -211,7 +230,7 @@
   .case-next { font-size:12px; gap:10px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .case-button,.diagram-switch i { transition:none; }
+  .case-button,.diagram-switch .contact { transition:none; }
 }
 
 .wind-legend [hidden] {display:none!important}
