@@ -80,8 +80,21 @@
       {stack:'#04050a',flux:'#faf6f1',bloom:'#e1eaf7'}[root.dataset.theme];
   }
 
+  // Someone who came from a private employer page keeps a way back to it until the tab closes.
+  function employerLink() {
+    let back;
+    try { back = JSON.parse(sessionStorage.getItem('employer-visit'))?.back; } catch { return; }
+    if (!/^\/for(?:\.html)?(?:\?\w+)?(?:#[\w-]+)?$/.test(back ?? '')) return;
+    const link = document.createElement('a');
+    link.className = 'employer-back';
+    link.href = back;
+    link.textContent = '← Your page';
+    document.querySelector('#page-links').prepend(link);
+  }
+
   document.addEventListener('portfolio:focus', updateLinks);
   function init() {
+    employerLink();
     updateLinks();
     new MutationObserver(updateLinks).observe(root,{attributes:true,attributeFilter:['data-theme','class']});
     const toggle = document.querySelector('.site-menu');

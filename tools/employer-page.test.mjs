@@ -86,6 +86,11 @@ test('the employer page is unlisted, published with the site and never replaces 
   assert.doesNotMatch(script,/location\.hash\s*=|innerHTML|console\./);
   assert.equal(html.match(/href="assets\/documents\/mina-soliman-resume\.pdf" download="Mina Soliman Resume\.pdf"/g)?.length,3);
 });
+test('only a link to an employer page can be offered as the way back',()=>{
+  const rule=new RegExp(read('assets/js/site.js').match(/if \(!\/(\^.*?\$)\/\.test\(back/)[1]);
+  for(const good of ['/for#northline-AbCdEfGhIjKlMnOpQrS_Ug','/for.html?draft','/for?preview#a-b']) assert.match(good,rule);
+  for(const bad of ['//evil.example/for#x','https://evil.example/for','javascript:alert(1)','/for/../x','/contact.html','/for"><b>','']) assert.doesNotMatch(bad,rule);
+});
 test('the rest of the site keeps the chosen order only for the same interest',t=>{
   const store=new Map();
   globalThis.sessionStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};

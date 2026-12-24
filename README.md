@@ -44,7 +44,7 @@ Choose **Save on device** to keep the 3D pass in this browser. **Sign Mina’s v
 
 ## Local preview
 
-Run `python tools/preview.py` from the repository and open [the cover](http://127.0.0.1:8491/). No package installation or bundler is required. The public files are the eight main pages, the unlisted work.html, 404.html, `assets/`, robots.txt, sitemap.xml and .nojekyll. The Pages workflow publishes from main.
+Run `python tools/preview.py` from the repository and open [the cover](http://127.0.0.1:8491/). No package installation or bundler is required. The public files are the eight main pages, the unlisted work.html and for.html, 404.html, `assets/`, robots.txt, sitemap.xml and .nojekyll. The Pages workflow publishes from main.
 
 Open [Signal](http://127.0.0.1:8491/#home), [Flux](http://127.0.0.1:8491/?cover=flux#home) or [Rotor](http://127.0.0.1:8491/?cover=bloom#home) directly. The arrows cycle through all three.
 

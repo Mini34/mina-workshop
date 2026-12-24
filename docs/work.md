@@ -17,3 +17,16 @@ The Jobs coordinator selects three projects and publishes an immutable encrypted
 If the service is unavailable, the topic in the URL still selects the lead project. A query-free or script-free visit offers a general sample. The signature key and the versioned encryption scheme must remain stable. A reviewer can use `#preview` to prevent counting a quality check. The service stores only daily totals per selection and event. It has no relationship to the visitor book. Views, source visits, contact links, project visits, 3D launches, résumé requests and model adjustments count at most once per action type per page load. Counts are approximate. They can include repeated visits or scanners. Respect Do Not Track, Global Privacy Control and the per-page opt-out.
 
 Before changing a repository revision in the catalogue, run the tests on that exact version, check all case-study claims and the link back to the site, then update its commit, section and test count. Active links use those reviewed GitHub revisions. The GitHub profile and full project index still offer the latest development versions.
+
+## Employer pages
+
+`for.html` is the page made for one application. A link looks like `https://minasoliman.ca/for#<name>-<22-character key>`. Browsers do not send the part after `#` to the host, so neither GitHub Pages nor the page service receives the employer's name or the key. Links to `work.html` are separate and keep their own page.
+
+- The packet has a fixed set of fields with limits, all in `assets/js/employer-page.js`. `tools/fixtures/employer-page.json` is a complete example for a made-up employer. Use that one in tests, and never add a real employer to this public repository.
+- The page and the résumé sent with it are encrypted before they leave the owner's computer. The service in `tools/collector/selections.ts` adds the signed routes `replace`, `close` and `putfile`, and the public route `file`. The database change is `tools/collector/employer-pages.sql`, run once after `selections.sql`. Apply the database change first, then deploy the function.
+- Preview a draft with `python tools/preview.py --draft page.json --draft-resume resume.pdf --draft-image resume.webp` and open `/for.html?draft`. Drafts are read only from this computer.
+- `?preview` before the `#` stops a quality check from being counted.
+- A missing or closed page, or a service that does not answer, shows the general page with the general résumé. A résumé that cannot be opened is offered as the general one and says so.
+- In-page jumps are buttons, because a link to `#section` would remove the key from the address.
+- Projects and the workbench keep the page's three projects first, and the navigation gains "Your page", until the tab closes. The tab stores the project names, the interest and the link back.
+- Correct a page with `replace` and take it down with `close`. Both need the owner's signature. The commands live with the private applications workflow.
