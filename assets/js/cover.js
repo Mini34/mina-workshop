@@ -168,6 +168,7 @@ function setup() {
     setTourLabel(fraction);
     const {title:visibility,travel,side,framed,project,result,finish,zoom}=composition(fraction);
     const narrow=small.matches || w/h<1.06;
+    const short=narrow && h<680;
     if (fraction!==previousProgress) {
       cover.style.setProperty('--title',visibility);
       goalText.inert=visibility<.38;
@@ -182,10 +183,10 @@ function setup() {
       setChapter(chapters[1],result);
       setChapter(endScreen,finish);
       camera.setViewOffset(w,h,narrow?0:-.228*w*side,
-        h*(narrow ? .152+.045*framed : -.006),w,h);
+        h*(narrow ? (short?.186:.152)+.045*framed : -.006),w,h);
       previousProgress=fraction;
     }
-    const initialSize=narrow?Math.min(.74*w,.35*h):Math.min(.43*w,.62*h);
+    const initialSize=narrow?Math.min(.74*w,(short?.29:.35)*h):Math.min(.43*w,.62*h);
     const featureSize=narrow?Math.min(.65*w,.287*h):Math.min(.405*w,.574*h);
     const size=T.MathUtils.lerp(initialSize,featureSize,framed);
     const extent=[3.30,3.33,3.08][index];
