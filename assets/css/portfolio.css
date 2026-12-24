@@ -213,6 +213,7 @@ html[data-theme=bloom] {
 /* Pair two portrait photographs without cropping out the hardware. */
 .build-photos { margin: 0; min-width: 0; }
 .photo-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(6px,.8vw,14px); }
+.photo-trio { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .build-photos img { display: block; width: 100%; height: auto; max-height: none; }
 .build-photos .photo-pair img { aspect-ratio: 3/4; object-fit: cover; }
 .build-photos figcaption { margin-top: 10px; font: 400 14px/1.5 "National Park",sans-serif; color: var(--secondary); }
