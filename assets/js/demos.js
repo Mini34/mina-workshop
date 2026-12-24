@@ -83,7 +83,7 @@ export function mountMicrogrid(root) {
       bar.classList.toggle('active',i===index);
       rows.children[i].classList.toggle('selected-interval',i===index);
     }
-    return rows.children[index].cells[0].textContent+' · Battery '+item.battery.toFixed(2)+'\u00a0kW · Unserved '+item.short.toFixed(2)+'\u00a0kW';
+    return rows.children[index].cells[0].textContent+', Battery '+item.battery.toFixed(2)+'\u00a0kW, Unserved '+item.short.toFixed(2)+'\u00a0kW';
   },ratio=>Math.min(7,Math.floor(8*ratio)));
   function update() {
     player.stop();
@@ -165,7 +165,7 @@ export function mountWaveform(root) {
     const marker=canvas.parentElement.querySelector('.ac-cursor');
     marker.style.left=index/4+'%';
     marker.style.top=(50-volts*.35/canvas.height*100)+'%';
-    return ms.toFixed(2)+' ms · '+(Math.abs(volts)<.005?'0.0':volts.toFixed(1))+'\u00a0V';
+    return ms.toFixed(2)+' ms, '+(Math.abs(volts)<.005?'0.0':volts.toFixed(1))+'\u00a0V';
   });
   const frame=document.createElement('div');
   frame.className='ac-frame';

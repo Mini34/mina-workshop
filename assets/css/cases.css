@@ -1,5 +1,5 @@
 .project-dialog {
-  --display: Newsreader, Georgia, serif;
+  --display: "National Park",sans-serif;
   --mono: ui-monospace, monospace;
   --accent: var(--blue);
   --soft: var(--muted);
@@ -19,7 +19,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .dialog-top { display: flex; justify-content: space-between; align-items: center; gap: .65rem; margin-bottom: .5rem; color: var(--accent); font: .875rem/1.5 var(--mono); }
 .dialog-close { min-height: 44px; padding: .32rem .68rem; border: 1px solid var(--line); border-radius: .32rem; color: var(--ink); background: var(--white); }
 .dialog-close:hover, .copy-project:hover { border-color: var(--accent); }
-.project-dialog h2 { font: 600 clamp(2rem, 6vw, 4rem)/.98 var(--display); letter-spacing: -.045em; }
+.project-dialog h2 { font: 600 clamp(2rem, 6vw, 4rem)/.98 var(--display); letter-spacing:-.018em; }
 .panel-summary { margin-top: .68rem; font-size: 1.14rem; color: var(--soft); }
 .project-dialog .project-body h3 { margin-block: 1.45rem .35rem; line-height: 1.2; }
 .project-dialog .project-body p { margin-bottom: .65rem; color: var(--soft); }
@@ -41,7 +41,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .demo-charge input { grid-column: 1 / -1; width: 100%; min-height: 40px; margin: 0; }
 .demo-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; padding-block: .45rem; margin: 0; }
 .demo-metrics dt { color: var(--soft); font-size: .875rem; }
-.demo-metrics dd { margin: 0; color: var(--accent); font: 700 clamp(1.16rem, 3.2vw, 1.66rem) Manrope, sans-serif; }
+.demo-metrics dd { margin: 0; color: var(--accent); font: 700 clamp(1.16rem, 3.2vw, 1.66rem) "National Park", sans-serif; }
 .demo-metrics > div:nth-child(2) dd { color: var(--pink); }
 .dispatch-bars { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: .35rem; height: 7rem; margin: .5rem 0; border-bottom: 1px solid var(--line); background: linear-gradient(transparent 49%, #3c5553 49% 50%, transparent 50%); }
 .dispatch-bar { display: flex; flex-direction: column-reverse; justify-content: flex-start; }

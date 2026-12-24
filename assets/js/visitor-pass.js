@@ -46,38 +46,38 @@ function makeArtwork(name) {
     // Header lockup.
     ctx.fillStyle = '#e3e9ed'; round(76, 66, 104, 104, 26); ctx.fill();
     ctx.strokeStyle = '#c5cfd4'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = blue; ctx.font = '700 46px Manrope, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = blue; ctx.font = '700 46px "National Park", Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('MS', 128, 120);
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = ink; ctx.font = '700 40px Manrope, Arial, sans-serif'; ctx.fillText('MINA SOLIMAN', 208, 110);
-    ctx.fillStyle = '#687481'; ctx.font = '500 26px Manrope, Arial, sans-serif'; ctx.fillText('WORKSHOP  /  TORONTO', 210, 145);
+    ctx.fillStyle = ink; ctx.font = '700 40px "National Park", Arial, sans-serif'; ctx.fillText('MINA SOLIMAN', 208, 110);
+    ctx.fillStyle = '#687481'; ctx.font = '500 26px "National Park", Arial, sans-serif'; ctx.fillText('WORKSHOP  /  TORONTO', 210, 145);
     ctx.fillStyle = '#d5d9d6'; round(1112, 75, 212, 56, 28); ctx.fill();
     ctx.fillStyle = blue; ctx.beginPath(); ctx.arc(1142, 103, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#465363'; ctx.font = '700 27px Manrope, Arial, sans-serif'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#465363'; ctx.font = '700 27px "National Park", Arial, sans-serif'; ctx.textBaseline = 'middle';
     ctx.fillText('VISITOR', 1162, 103);
 
     ctx.strokeStyle = '#cbd0ce'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(78, 201); ctx.lineTo(1320, 201); ctx.stroke();
     ctx.textBaseline = 'alphabetic'; ctx.fillStyle = blue;
-    ctx.font = '700 24px Manrope, Arial, sans-serif'; ctx.fillText('VISITOR PASS', 83, 261);
+    ctx.font = '700 24px "National Park", Arial, sans-serif'; ctx.fillText('VISITOR PASS', 83, 261);
 
     const first = String(name || '').trim().slice(0, 36) || 'FIRST NAME';
     ctx.fillStyle = ink;
     let size = 146;
-    ctx.font = `700 ${size}px Manrope, Arial, sans-serif`;
-    while (ctx.measureText(first).width > 1230 && size > 58) { size -= 3; ctx.font = `700 ${size}px Manrope, Arial, sans-serif`; }
+    ctx.font = `700 ${size}px "National Park", Arial, sans-serif`;
+    while (ctx.measureText(first).width > 1230 && size > 58) { size -= 3; ctx.font = `700 ${size}px "National Park", Arial, sans-serif`; }
     ctx.fillText(first, 82, 430, 1220);
-    ctx.fillStyle = '#65717a'; ctx.font = 'italic 600 46px FolioReader, Georgia, serif';
+    ctx.fillStyle = '#65717a'; ctx.font = '600 46px "National Park", Arial, sans-serif';
     ctx.fillText('Workshop visitor', 86, 493);
 
     ctx.strokeStyle = '#cbd0ce'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(82, 560); ctx.lineTo(1320, 560); ctx.stroke();
-    ctx.fillStyle = '#687481'; ctx.font = '500 30px Manrope, Arial, sans-serif'; ctx.fillText('Mina Soliman  ·  Toronto', 84, 620);
-    ctx.fillStyle = '#8d9698'; ctx.font = '500 23px Manrope, Arial, sans-serif'; ctx.fillText('MAKE  /  TEST  /  REFINE', 84, 684);
+    ctx.fillStyle = '#687481'; ctx.font = '500 30px "National Park", Arial, sans-serif'; ctx.fillText('Mina Soliman, Toronto', 84, 620);
+    ctx.fillStyle = '#8d9698'; ctx.font = '500 23px "National Park", Arial, sans-serif'; ctx.fillText('MAKE  /  TEST  /  REFINE', 84, 684);
 
     // Fine instrument-like corner marks and a restrained blue footer tab.
     ctx.strokeStyle = '#83909a'; ctx.lineWidth = 2;
     [[1290, 663], [1290, 705]].forEach(([x, y]) => { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y); ctx.stroke(); });
     ctx.fillStyle = blue; round(1110, 640, 208, 68, 17); ctx.fill();
-    ctx.fillStyle = '#f4f2ec'; ctx.font = '700 24px Manrope, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#f4f2ec'; ctx.font = '700 24px "National Park", Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('WELCOME IN', 1214, 674);
     ctx.restore();
   };

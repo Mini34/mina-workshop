@@ -23,7 +23,7 @@
   min-height: 39px;
   padding: .3rem .68rem;
   border: 1px solid #ceac76;
-  border-radius: 2rem;
+  border-radius: 5px;
   background: #f9f1df;
   color: #153750;
   font-size: .75rem;
@@ -106,7 +106,7 @@
   position: absolute;
   bottom: 1rem; left: 50%; transform: translateX(-50%);
   z-index: 3; display: none; align-items: center; gap: .65rem;
-  padding: .7rem 1rem; border-radius: 2rem; white-space: nowrap;
+  padding: .7rem 1rem; border-radius: 5px; white-space: nowrap;
   color: var(--white); background: #152a39ec; font-size: .83rem;
   pointer-events: none;
 }
@@ -291,7 +291,7 @@
 /* Keep the label clear of the 44px close button. */
 .exhibit-content .discipline { padding-right: .85rem; }
 .exhibit h2 { font-size: clamp(1.9rem, 2.8vw, 2.55rem); }
-.exhibit .back { z-index: 1; background: #fffcf6; }
+.exhibit .back { z-index: 1; background: #f8faf8; }
 .workspace-frame:has(.stage[data-view="window"]) .stage { background: #1d2737; }
 
 @media (max-width: 900px) {
@@ -317,7 +317,7 @@
 .exhibit-figure .build-photos figcaption {
   margin-top: .55rem;
   color: var(--muted);
-  font: 400 .8rem/1.45 Manrope, sans-serif;
+  font: 400 .8rem/1.45 "National Park", sans-serif;
   text-wrap: balance;
 }
 
@@ -329,8 +329,6 @@
 .studio-index[open] summary svg:last-child { transform: rotate(180deg); }
 .tour, #window-view, #tour-start { display: inline-flex; gap: .5rem; align-items: center; }
 .toolbar-views { gap: .5rem; }
-#tour-start { background: var(--blue); color: white; border-color: var(--blue); }
-#tour-start:hover { background: #173676; }
 #tour-start span { font-size: 1.1rem; }
 #window-view { order: -1; }
 #tour-position { font-size: .83rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -373,7 +371,7 @@
 .studio-demo .play-aries, #aries-replay button {
   display:inline-flex; align-items:center; justify-content:center; gap:.62rem;
   min-height:42px; padding:0 14px; border:0; border-radius:7px;
-  background:#234675; color:white; font:650 .87rem Manrope,sans-serif; cursor:pointer;
+  background:#234675; color:white; font:650 .87rem "National Park",sans-serif; cursor:pointer;
 }
 .studio-demo .play-aries:hover { background:#18325b; }
 .play-aries::before, .shot-play::before {
@@ -384,16 +382,16 @@
   width:min(1120px,95vw,166svh); max-width:none; max-height:95svh; height:min(92svh,750px);
   margin:auto; padding:0; color:#f1f6ff; background:#101928;
   border:1px solid #40516b; border-radius:18px; overflow:hidden;
-  font:500 .88rem Manrope,sans-serif;
+  font:500 .88rem "National Park",sans-serif;
 }
 #aries-replay[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; }
 #aries-replay::backdrop { background:#030610da; backdrop-filter:blur(9px); }
 #aries-replay header, .shot-controls { display:flex; align-items:center; gap:18px; padding:16px 24px; }
 #aries-replay header { justify-content:space-between; border-bottom:1px solid #30415c; }
-#aries-replay h2 { color:inherit; font:500 clamp(25px,3.5vw,40px)/1.1 Manrope,sans-serif; letter-spacing:-.045em; margin:4px 0 0; }
-#aries-replay h2 em { color:#a6c9ff; font:italic 600 1em FolioReader,Georgia,serif; }
+#aries-replay h2 { color:inherit; font:600 clamp(25px,3.5vw,40px)/1.1 "National Park",sans-serif; letter-spacing:-.018em; margin:4px 0 0; }
+#aries-replay h2 em { font-style:normal; font:600 1em "National Park",sans-serif; }
 .shot-team,.shot-clock,.shot-phase { font:400 .76rem CoverMono,monospace; }
-.shot-team { color:#bfd1eb; letter-spacing:.1em; }
+.shot-team { color:#bfd1eb; }
 #aries-replay form button { width:42px; background:#ffffff0e; border:1px solid #ffffff38; border-radius:50%; font-size:1.5rem; }
 #aries-replay form button:hover { background:#ffffff25; }
 .shot-view { overflow:hidden; position:relative; }
@@ -403,7 +401,7 @@
 #aries-replay .shot-play:hover { background:white; }
 .shot-play.playing::before { width:10px; height:12px; border:0; border-inline:3px solid currentColor; }
 .shot-time { min-width:0; flex:1; accent-color:#a9caff; cursor:ew-resize; height:34px; }
-.shot-phase { text-transform:uppercase; letter-spacing:.04em; width:10ch; white-space:nowrap; }
+.shot-phase { width:10ch; white-space:nowrap; }
 .shot-phase.scored { color:#62ffbb; }
 #shot-caption { margin:0; padding:0 24px 17px; font-size:.77rem; line-height:1.4; color:#bacbe1; }
 #aries-replay :focus-visible { outline:2px solid #81dfff; outline-offset:3px; }
@@ -430,15 +428,15 @@
 /* The labels sit below the two physical frames. Hit testing stays in the room. */
 #certificate-view {
   display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
-  color: white; background: #ffffff09; border: 1px solid #ffffff42; border-radius: 2rem;
+  color: inherit; background: transparent; border: 1px solid var(--rule); border-radius: 5px;
 }
 #certificate-view svg { width: 19px; height: 19px; }
-#certificate-view:hover { background: #ffffff25; }
-#certificate-view[aria-pressed=true] { color: #1a1436; background: #f0eaff; }
+#certificate-view:hover { background: var(--inset); }
+#certificate-view[aria-pressed=true] { color: var(--sheet); background: var(--type); }
 #view-utek {
   display: flex; gap: .38rem; align-items: center; margin-top: .5rem; min-height: 40px;
   padding: .4rem .72rem; border-radius: 7px; border: 1px solid #9aaabb;
-  background: #fff; color: #173676; font: 700 .79rem/1.4 Manrope, sans-serif; cursor: zoom-in;
+  background: #fff; color: #173676; font: 700 .79rem/1.4 "National Park", sans-serif; cursor: zoom-in;
 }
 #view-utek:hover { background: #e7edf8; }
 .supply-criteria {
@@ -456,11 +454,11 @@
 }
 #certificate-frames button > span {
   display: inline-flex; justify-content: center; align-items: center; gap: .5rem; padding: .42rem .9rem;
-  font: 700 .8rem/1.3 Manrope, sans-serif; min-height: 36px; white-space: nowrap;
-  background: #191b2af5; border: 1px solid #ffffff85; border-radius: 2rem; box-shadow: 0 3px 12px #191b2a22;
+  font: 700 .8rem/1.3 "National Park", sans-serif; min-height: 36px; white-space: nowrap;
+  background: #0c2349f5; border: 1px solid #ffffff85; border-radius: 5px;
 }
-#certificate-frames button > span span { color: #ffd5b8; font-size: 1rem; }
-#certificate-frames button:is(:hover,:focus-visible) > span { background: #392576; }
+#certificate-frames button > span span { color: #f3c14b; font-size: 1rem; }
+#certificate-frames button:is(:hover,:focus-visible) > span { background: #1d4790; }
 #certificate-frames[data-physical] button {
   position: absolute; top: calc(var(--frame-y) + 8px); left: clamp(5rem, var(--frame-x), 100% - 5rem);
   transform: translateX(-50%);

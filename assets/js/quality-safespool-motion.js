@@ -80,7 +80,7 @@ export function drawSpoolDisplay(ctx, part, percent) {
   ctx.fillRect(0, 0, 768, 432);
   ctx.fillStyle = '#9ed4cc';
   ctx.font = '700 27px system-ui';
-  ctx.fillText('SAFESPOOL · CONCEPT MODEL', 34, 59);
+  ctx.fillText('SAFESPOOL, CONCEPT MODEL', 34, 59);
   ctx.fillStyle = '#e4eeee';
   ctx.font = '700 45px system-ui';
   ctx.fillText(names[part] ?? names.payoff, 33, 134);

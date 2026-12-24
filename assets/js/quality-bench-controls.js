@@ -96,7 +96,7 @@ function mountPico(container, onState, showSample) {
   const sampleTime = () => {
     const seconds = Number(scrubber.value);
     const voltage = picoLevel(selected, seconds) * picoBenchStates[selected].nominalVolts;
-    scrubReadout.textContent = `${seconds.toFixed(3)} s · ${voltage.toFixed(2)} V model`;
+    scrubReadout.textContent = `${seconds.toFixed(3)} s, ${voltage.toFixed(2)} V model`;
     return seconds.toFixed(3);
   };
   scrubber.addEventListener('input', () => {
@@ -109,13 +109,13 @@ function mountPico(container, onState, showSample) {
     scrubber.disabled = state === 'dc';
     if (state === 'dc') {
       result.replaceChildren(
-        el('strong', {}, 'DC check · nominal reference 5.00 V'),
+        el('strong', {}, 'DC check, nominal reference 5.00 V'),
         el('p', {}, 'The scope and OLED show the model’s steady DC reference.'),
       );
     } else {
       const label = state === 'charge' ? 'Charge trace' : 'Discharge trace';
       result.replaceChildren(
-        el('strong', {}, `${label} · fitted τ = ${tauSeconds} s`),
+        el('strong', {}, `${label}, fitted τ = ${tauSeconds} s`),
         picoTrace(state),
         el('p', {}, 'Model curve using the prototype’s fitted time constant.'),
       );
@@ -133,9 +133,9 @@ function mountPico(container, onState, showSample) {
 function mountAries(container, onState) {
   const { controls, result } = makePanel(container, 'Aries robot inspection', 'Follow the ball from the intake to the net.');
   const content = {
-    intake: ['Intake · green rollers', 'The paired green rollers form the visible intake assembly used to collect game pieces.'],
-    chassis: ['Chassis · waterjet-cut aluminum', 'The aluminum chassis supports the drivetrain and robot mechanisms. The exhibit is a photo-based reconstruction.'],
-    capacity: ['Capacity · game-piece guides', 'The guides show the route from the intake into the robot’s storage channel.'],
+    intake: ['Intake, green rollers', 'The paired green rollers form the visible intake assembly used to collect game pieces.'],
+    chassis: ['Chassis, waterjet-cut aluminum', 'The aluminum chassis supports the drivetrain and robot mechanisms. The exhibit is a photo-based reconstruction.'],
+    capacity: ['Capacity, game-piece guides', 'The guides show the route from the intake into the robot’s storage channel.'],
   };
   const render = state => {
     result.replaceChildren(el('strong', {}, content[state][0]), el('p', {}, content[state][1]));
@@ -158,9 +158,9 @@ function mountUtek(container) {
   let selected = 'grid';
   let lens = 'overview';
   const content = {
-    grid: ['Grid supply · utility connection', 'A utility connection serves normal demand. Compare connection capacity, estimated cost, and emissions assumptions.'],
-    onsite: ['On-site generation · local supply', 'Generation at the facility can offset imports. The case weighs the cost and emissions of that choice.'],
-    backup: ['Emergency backup · continuity layer', 'Standby supply keeps critical loads running during a grid interruption.'],
+    grid: ['Grid supply, utility connection', 'A utility connection serves normal demand. Compare connection capacity, estimated cost, and emissions assumptions.'],
+    onsite: ['On-site generation, local supply', 'Generation at the facility can offset imports. The case weighs the cost and emissions of that choice.'],
+    backup: ['Emergency backup, continuity layer', 'Standby supply keeps critical loads running during a grid interruption.'],
   };
   const compareButton = el('button', { type: 'button', 'aria-pressed': 'false' }, 'Compare criteria');
   const tools = el('div', { class: 'instrument-tools' });

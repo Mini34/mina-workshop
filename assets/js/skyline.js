@@ -134,7 +134,7 @@ export function mountSkyline(root, { getLighting, shade, openBench }) {
       note: 'I’m working on the UT Wind converter. Why does the load stay disconnected at 68 V?  — Mina',
     }[step];
     action.textContent = {
-      blackout: 'Use battery', islanded: 'Reconnect grid', restored: 'See dispatch ↗', note: 'Try 68 V ↗',
+      blackout: 'Use battery', islanded: 'Reconnect grid', restored: 'See dispatch', note: 'Try 68 V',
     }[step] ?? '';
     action.hidden = step === 'campus';
     get('a').hidden = step !== 'campus';

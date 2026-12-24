@@ -1,44 +1,42 @@
 .studio-nav { display:flex; align-items:center; gap:.45rem; min-width:0 }
-#visit-button { background:#ffffff09; border:1px solid #ffffff42; border-radius:99px; color:#fff; display:flex; align-items:center; gap:.45rem; white-space:nowrap }
-#visit-button:hover {background:#ffffff25}
+#visit-button { background:transparent; border:1px solid var(--rule); border-radius:5px; color:inherit; display:flex; align-items:center; gap:.45rem; white-space:nowrap }
+#visit-button:hover {background:var(--inset)}
 #visit-button svg { width:19px; height:19px }
-#visit-button[data-saved] svg { color:#addbff }
+#visit-button[data-saved] svg { color:var(--accent-type) }
 .story-end #visit-button {
   width:auto; padding:0 16px; height:42px; margin-top:clamp(16px,3svh,36px);
   color:white; background:#09142670; border-color:#ffffff61;
-  font:600 14px Manrope,sans-serif; justify-content:center; gap:9px;
+  font:600 14px "National Park",sans-serif; justify-content:center; gap:9px;
 }
 .story-end #visit-button:hover { background:#26354a }
 .story-end #visit-button span { display:inline }
 .story-end #visit-button:focus-visible {outline:3px solid #b9d9ff; outline-offset:3px}
 .story-end #visit-button:disabled { visibility:hidden; pointer-events:none }
 #visit-button[hidden],#visitor [hidden] {display:none!important}
-#visit-button[data-focus] { background:#e8f0ff; border-color:#9eb2d8; color:#15366a }
-.stage .marker[data-pick] { background:#112749; color:#fff; border:1px solid #c2dbff; box-shadow:0 0 0 4px #83b6ff4d,0 5px 24px #15335c46 }
-.stage .marker[data-pick] span { background:#cce6ff; color:#102950 }
-.studio-index-group button[data-pick]::after {content:"  ·  " attr(data-pick); color:#3764aa; font:600 .74rem Manrope,sans-serif}
+#visit-button[data-focus] { background:var(--type); border-color:var(--type); color:var(--sheet) }
+.stage .marker[data-pick] { background:#0c2349; color:#fff; border:1px solid #f3c14b; box-shadow:0 0 0 3px #f3c14b59 }
+.stage .marker[data-pick] span { background:#f3c14b; color:#0c2349 }
+.studio-index-group button[data-pick]::after {content:"  ·  " attr(data-pick); color:#3764aa; font:600 .74rem "National Park",sans-serif}
 #visitor {
-  --ink:#192339; --pass-accent:#214aab;
+  --ink:#192339; --pass-accent:#12305f;
   position:fixed; inset:0; margin:auto auto auto clamp(28px,6.7vw,148px);
   width:min(408px,calc(100vw - 32px)); max-width:none; max-height:calc(100dvh - 40px);
   padding:24px 30px 17px; overflow:auto; overscroll-behavior:contain; border:1px solid #fff9;
-  border-radius:20px; background:linear-gradient(145deg,#fffefa 0%,#f8f7f3 80%);
-  color:var(--ink); text-align:left; font:500 15px/1.5 Manrope,sans-serif;
+  border-radius:6px; background:#f4f7f5;
+  color:var(--ink); text-align:left; font:500 15px/1.5 "National Park",sans-serif;
   box-shadow:0 24px 80px #0d163d38,0 5px 19px #11193617;
 }
 #visitor::backdrop { background:linear-gradient(90deg,#0f1a31a6,#07112c26 76%); }
 #visitor .visit-top,#visitor .visit-footer,#visitor .pass-edit,#visitor .book-actions { display:flex; align-items:center;gap:10px }
-#visitor .visit-top { font:400 11px/1.2 CoverMono,monospace; text-transform:uppercase;letter-spacing:.075em; color:var(--pass-accent) }
-.visit-mark {width:38px;display:flex}
-.visit-mark svg {width:100%;stroke:currentColor; fill:none;stroke-width:2.1;stroke-linejoin:round}
-#visitor button {font:600 14px/1.3 Manrope,sans-serif; min-height:40px; padding:0; background:none;color:inherit;border:none;cursor:pointer;letter-spacing:-.02em}
+#visitor .visit-top { font:600 14px/1.2 "National Park",sans-serif; color:var(--pass-accent) }
+#visitor button {font:600 14px/1.3 "National Park",sans-serif; min-height:40px; padding:0; background:none;color:inherit;border:none;cursor:pointer;letter-spacing:0}
 #visitor button:hover {color:var(--pass-accent)}
 #visitor button:focus-visible, #visitor input:focus-visible {outline:3px solid #3980ea;outline-offset:3px}
 #visitor .visit-close {margin-left:auto; margin-right:-9px; width:38px; min-height:38px; font:400 26px/1 Arial; border-radius:50%; color:#36475e}
 #visitor .visit-close:hover {background:#e7edf6}
-#visitor h2 {margin:22px 0 8px; font:500 clamp(41px,4.5vw,54px)/1.01 Manrope,sans-serif;letter-spacing:-.066em; outline:none;overflow-wrap:anywhere;text-wrap:balance}
-#visitor h2 em {margin-left:.045em;font:italic 600 1.04em/1 FolioReader,Georgia,serif;color:var(--pass-accent);letter-spacing:-.04em}
-#visitor p {font:inherit; margin:0; letter-spacing:-.022em; color:#425069}
+#visitor h2 {margin:22px 0 8px; font:600 clamp(32px,3.4vw,42px)/1.05 "National Park",sans-serif;letter-spacing:-.018em; outline:none;overflow-wrap:anywhere;text-wrap:balance}
+#visitor h2 em {font:inherit;letter-spacing:inherit}
+#visitor p {font:inherit; margin:0; letter-spacing:0; color:#425069}
 #visitor .visit-choices {margin:22px 0 15px;border-top:1px solid #182d481e}
 #visitor .visit-choices button {position:relative; display:flex;align-items:center;justify-content:space-between;width:100%; min-height:52px; border-bottom:1px solid #182d481e; font-size:16px;text-align:left;transition:padding .2s ease}
 #visitor .visit-choices button::after {content:'→';font-size:19px;font-weight:400;color:var(--pass-accent)}
@@ -49,7 +47,7 @@
 #visitor .visit-footer button {font-size:13px}
 #visitor #pass-link {color:var(--pass-accent)}
 #visitor #pass-link span {margin-left:3px}
-#visitor[data-screen=badge] {background:linear-gradient(150deg,#1b2b49,#0b1427);--ink:#f9faff;--pass-accent:#accbff;margin:auto;width:min(430px,calc(100vw - 28px));border-color:#aeb9d338}
+#visitor[data-screen=badge] {background:#0c2349;--ink:#f4f7f5;--pass-accent:#f3c14b;margin:auto;width:min(430px,calc(100vw - 28px));border-color:#aeb9d338}
 #visitor[data-screen=badge]::backdrop {background:#040b1e94}
 #visitor[data-screen=badge] :is(.visit-close,.visit-footer,p) {color:#ced9e9}
 #visitor[data-screen=badge] .visit-close:hover {background:#ffffff16}
@@ -64,11 +62,11 @@
 @media(max-width:360px) {
   #visitor .book-actions {flex-direction:column; align-items:stretch; gap:4px}
 }
-html[data-theme=flux] #visitor:not([data-screen=badge]) {--pass-accent:#a64217; background:#fff9f3; --ink:#291c16}
-html[data-theme=bloom] #visitor:not([data-screen=badge]) {background:#f2f6fd}
+html[data-theme=flux] #visitor:not([data-screen=badge]) {--pass-accent:#a83803; background:#f1f5f1; --ink:#14302b}
+html[data-theme=bloom] #visitor:not([data-screen=badge]) {--pass-accent:#9c1827; background:#f0f5fa}
 body[data-page=index] #visitor { margin:auto; }
 body[data-page=index] #visitor::backdrop {background:#050d21a3;backdrop-filter:blur(7px)}
-#visitor input {width:100%; min-width:0; background:#fff; color:#172034; border:0; border-radius:8px; font:500 16px/1.35 Manrope,sans-serif;padding:12px 14px}
+#visitor input {width:100%; min-width:0; background:#fff; color:#172034; border:0; border-radius:8px; font:500 16px/1.35 "National Park",sans-serif;padding:12px 14px}
 #visitor #pass-reset {color:#b4c7eb; padding:0 6px}
 #visitor #sign-book {background:#d2e5ff;color:#0a2452;border-radius:10px; padding:11px; flex:1; min-height:46px}
 #visitor #sign-book:hover {background:#f5f8ff}

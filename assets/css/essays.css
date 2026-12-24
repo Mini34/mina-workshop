@@ -1,3 +1,6 @@
+/* Newsreader belongs to the printed pieces: the still life, the prints and the exhibition cards. */
+@font-face { font-family:Newsreader; src:url("../fonts/newsreader-600.woff2") format("woff2"); font-weight:600; font-display:swap; }
+@font-face { font-family:FolioReader; src:url("../fonts/newsreader-600-italic.woff2") format("woff2"); font-weight:600; font-style:italic; font-display:swap; }
 @font-face {
   font-family: Marginalia;
   src: url("../fonts/caveat-600.woff2") format("woff2");
@@ -12,8 +15,8 @@
   width:1.75em; fill:none; stroke:currentColor; stroke-linejoin:round; stroke-linecap:round; stroke-width:1.55;
 }
 .essay-index svg, .essay-index a:hover, .reading-list h3 em, .reading-list h3 a:hover { color:var(--accent-type); }
-.reading-list h3 { font-family:Newsreader,Georgia,serif; font-weight:600; }
-.reading-list h3 em { letter-spacing:-.03em; }
+.reading-list h3 { font-weight:600; }
+.reading-list h3 em { letter-spacing:-.01em; }
 #english-title em { white-space:nowrap; }
 .reading-list .paper-note + .paper-note { margin-top:12px; }
 .reading-plate {
@@ -26,7 +29,7 @@
 .reading-plate button:focus-visible { outline-color:currentColor; outline-offset:2px; }
 .reading-plate > figcaption { padding:3.6cqw 5cqw 4cqw; }
 .reading-plate > figcaption p {
-  font:400 clamp(13px,2.95cqw,20px)/1.45 Manrope,sans-serif;
+  font:600 clamp(13px,2.95cqw,20px)/1.45 "National Park",sans-serif;
   margin-top:2.5cqw; min-height:2.9em; text-wrap:pretty;
 }
 .plate-switch {
@@ -35,7 +38,7 @@
 }
 .plate-switch button {
   flex:1 auto; min-height:clamp(38px,7cqw,55px); padding-inline:.4em;
-  font:600 clamp(13px,2.8cqw,19px)/1.25 Manrope,sans-serif; border-radius:40px;
+  font:600 clamp(13px,2.8cqw,19px)/1.25 "National Park",sans-serif; border-radius:40px;
 }
 .plate-switch button:hover { background:color-mix(in srgb,currentColor 10%,transparent); }
 .plate-switch button[aria-pressed=true] { color:var(--print); background:var(--ink); }
@@ -52,7 +55,7 @@
   text-shadow:0 2px 10px #221408;
 }
 .vigil-text > * { opacity:clamp(0,(var(--fraction) - .31) * 9,1); }
-.vigil-text span { font:italic 600 7.2cqw/1.3 FolioReader,Georgia,serif; letter-spacing:-.03em; }
+.vigil-text span { font:italic 600 7.2cqw/1.3 FolioReader,Georgia,serif; letter-spacing:-.01em; }
 .vigil-text small { font:400 clamp(10px,2.05cqw,16px)/1 var(--code); letter-spacing:.045em; text-transform:uppercase; padding-left:.2em; }
 .court-layer { background:#23334b; clip-path:inset(0 0 0 var(--split)); }
 .court-layer img { filter:grayscale(1) contrast(1.06); opacity:.86; mix-blend-mode:luminosity; }
@@ -211,14 +214,14 @@
 .source-strip button {
   display:flex; justify-content:center; align-items:center; gap:.55em; padding:.55em 0;
   min-height:44px; border-bottom:2px solid transparent; margin-bottom:-1px;
-  font:600 clamp(12px,2.7cqw,18px)/1.25 Manrope,sans-serif;
+  font:600 clamp(12px,2.7cqw,18px)/1.25 "National Park",sans-serif;
 }
 .source-strip img { width:2em; height:2em; object-fit:cover; border-radius:3px; box-shadow:0 1px 5px #0004; }
 .source-strip button[aria-pressed=true] { color:#ffdc97; border-color:currentColor; }
 .source-strip button:hover, .archive-foot a:hover { color:#ffe0a6; }
 .archive-foot {
   display:flex; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap;
-  font:400 clamp(11px,2.35cqw,16px)/1.35 Manrope,sans-serif; margin:1.2cqw 0 -1.8cqw; color:#b4c9d2;
+  font:600 clamp(11px,2.35cqw,16px)/1.35 "National Park",sans-serif; margin:1.2cqw 0 -1.8cqw; color:#b4c9d2;
 }
 .optics:has(.archive-foot:not([hidden])) > figcaption p { min-height:4.35em; }
 .touch-hint, .wheel-hint span:last-child, .optics:focus-within .wheel-hint span:first-child { display:none; }
@@ -296,7 +299,7 @@
   background:repeating-linear-gradient(transparent 0 1.57em,#31547512 1.57em 1.64em);
   font-size:clamp(13px,3.05cqw,21px); line-height:1.4;
 }
-.specimen-back h4 { font:600 clamp(21px,5.9cqw,40px)/1.1 Newsreader,Georgia,serif; letter-spacing:-.027em; }
+.specimen-back h4 { font:600 clamp(21px,5.9cqw,40px)/1.1 Newsreader,Georgia,serif; letter-spacing:0; }
 .specimen-back strong { display:block; font:400 .85em/1.65 var(--code); color:#953918; text-transform:uppercase; letter-spacing:.04em; }
 .specimen-back p { margin-top:2.25cqw; }
 .exhibit-actions, .exhibit-actions button { display:flex; justify-content:center; align-items:center; }

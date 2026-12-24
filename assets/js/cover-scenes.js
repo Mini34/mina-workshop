@@ -30,44 +30,6 @@ function billet(w,h,d,r) {
   return g;
 }
 
-export function field() {
-  // Only draw the halftone ink. The DOM heading sits between the paper and the sculpture.
-  const material = new T.ShaderMaterial({
-    depthTest:true, depthWrite:false, transparent:true,
-    uniforms:{res:{value:new T.Vector2()},phase:{value:0},pointer:{value:new T.Vector2()},travel:{value:0}},
-    vertexShader:`varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,.99999,1.); }`,
-    fragmentShader:`
-      varying vec2 v;
-      uniform vec2 res, pointer;
-      uniform float phase,travel;
-      void main() {
-        vec2 p=v-.5;
-        float t=phase*.34;
-        vec2 coords=p*res/clamp(res.y*.018,9.,19.);
-        vec2 cell=floor(coords)+.5;
-        float a=cell.x*.068+pointer.x*.43;
-        float b=cell.y*.084+pointer.y*.23;
-        float wave=sin(a+b*.78+sin(b*1.24+t)*1.24+t*.64);
-        float strength=smoothstep(.07,.55,abs(p.x))*(.12+.88*pow(.5+.5*wave,2.));
-        float f=length(fract(coords)-.5);
-        float dotSize=.064+strength*.139;
-        float dots=1.-smoothstep(dotSize-.049,dotSize+.049,f);
-        float safety=smoothstep(.06,.31,v.y)*(1.-smoothstep(.65,.93,v.y));
-        float alpha=strength*(dots+exp(-9.*f)*.6)*(.96-travel*.55);
-        gl_FragColor=vec4(.08,.31,1.,alpha*mix(.09,1.,safety));
-      }`
-  });
-  const mesh=new T.Mesh(new T.PlaneGeometry(2,2),material);
-  mesh.frustumCulled=false;
-  mesh.renderOrder=-10;
-  return {mesh,update(w,h,time,point,mode,progress){
-    mesh.visible=mode===0;
-    const u=material.uniforms;
-    u.res.value.set(w,h); u.phase.value=time; u.pointer.value.copy(point);
-    u.travel.value=progress;
-  }};
-}
-
 // Small repeated details share geometry and a single draw call per material.
 function repeat(parent, geometry, material, positions) {
   const group=new T.InstancedMesh(geometry,material,positions.length);
@@ -105,17 +67,17 @@ function displayFace(scan) {
   screen.height=576;
   const c=screen.getContext('2d');
   const glass=c.createLinearGradient(0,0,550,580);
-  glass.addColorStop(0,'#0d2f8b');
-  glass.addColorStop(.55,'#020e38');
-  glass.addColorStop(1,'#00103e');
+  glass.addColorStop(0,'#0a1c3c');
+  glass.addColorStop(.55,'#050f22');
+  glass.addColorStop(1,'#081730');
   c.fillStyle=glass;
   c.fillRect(0,0,768,576);
   c.font='bold 78px monospace';
   c.fillStyle='#f2fcff';
   c.fillText('PICO 2 W',44,108);
-  c.fillStyle='#78deff';
+  c.fillStyle='#f3c14b';
   c.beginPath(); c.arc(695,78,18,0,tau); c.fill();
-  c.strokeStyle='#2854a5';
+  c.strokeStyle='#24426f';
   c.lineWidth=3;
   c.beginPath();
   for(let i=0;i<=10;i++){
@@ -134,14 +96,12 @@ function displayFace(scan) {
   const area=new Path2D(curve);
   area.lineTo(714,515); area.closePath();
   const light=c.createLinearGradient(0,165,0,515);
-  light.addColorStop(0,'#00bfff97');
-  light.addColorStop(1,'#1655fc10');
+  light.addColorStop(0,'#f3c14b66');
+  light.addColorStop(1,'#f3c14b08');
   c.fillStyle=light;
   c.fill(area);
-  c.shadowColor='#1abdff';
-  c.shadowBlur=22;
   c.lineWidth=13;
-  c.strokeStyle='#79eeff';
+  c.strokeStyle='#f7cf69';
   c.stroke(curve);
   const map=new T.CanvasTexture(screen);
   map.colorSpace=T.SRGBColorSpace;
@@ -156,7 +116,7 @@ function displayFace(scan) {
       float windowY=smoothstep(0.,.04,plot.y)*(1.-smoothstep(1.,1.04,plot.y));
       float dx=abs(plot.x-scan.x);
       float beam=.58*exp(-dx*230.)+.19*exp(-dx*21.);
-      diffuseColor.rgb+=vec3(.12,.9,1.3)*windowY*beam*scan.y;`);
+      diffuseColor.rgb+=vec3(1.1,.85,.3)*windowY*beam*scan.y;`);
   };
   return glassFace;
 }
@@ -217,7 +177,7 @@ export function signal() {
   const scan={value:new T.Vector2()};
   const blue=cobalt(scan), nickel=metal(0xc7dcff,.67,.21), gold=metal(0xffca73,.6);
   const midnight=metal(0x061440,.18), chip=metal(0x102351,.28);
-  const cold=enamel(0x69dfff), shadow=enamel(0x010926);
+  const cold=enamel(0xd8b56a), shadow=enamel(0x010926);
   const corners=(y,d=.922)=>[-d,d].flatMap(x=>[-d,d].map(z=>[x,y,z]));
   const edges=(n,step,y,d)=>Array.from({length:n},(_,i)=>{
     const u=(i-(n-1)/2)*step;
@@ -248,14 +208,14 @@ export function signal() {
   // The regulator and its contact rows become visible as the boards lift.
   part(base,billet(.68,.11,.68,.027),chip,0,.203,0);
   repeat(base,new T.BoxGeometry(.075,.053,.178),nickel,edges(6,.103,.184,.399));
-  repeat(base,new T.BoxGeometry(.019,.009,.32),enamel(0x3385d9),edges(6,.103,.158,.631));
+  repeat(base,new T.BoxGeometry(.019,.009,.32),enamel(0xc9a04a),edges(6,.103,.158,.631));
   for(const pcb of [controller,sensor]){
     const processor=pcb===controller;
     const core=part(pcb,billet(.83,.134,.83,.03),processor?chip:nickel,0,.179,0);
     core.rotation.y=Math.PI/4;
     const rows=edges(10,.069,.158,.447);
     repeat(pcb,new T.BoxGeometry(.034,.034,.092),nickel,rows).rotation.y=Math.PI/4;
-    repeat(pcb,new T.BoxGeometry(.018,.007,.28),enamel(0x285ab6),edges(12,.108,.111,.695));
+    repeat(pcb,new T.BoxGeometry(.018,.007,.28),enamel(0xc9a04a),edges(12,.108,.111,.695));
     repeat(pcb,bolt,gold,corners(.12,.72));
     repeat(pcb,new T.CylinderGeometry(.03,.03,.005,16),shadow,corners(.132,.72));
     part(pcb,billet(.38,.083,.184,.013),chip,.3,.153,.732);
@@ -452,7 +412,7 @@ function takeUp() {
 
 export function flux() {
   const root=new T.Group();
-  const white=new T.MeshStandardMaterial({color:0xd8d4cf,roughness:.44});
+  const white=new T.MeshStandardMaterial({color:0xcfd8d2,roughness:.44});
   const reel=takeUp();
   root.add(reel.assembly);
   const tile=billet(.94,.48,.94,.039);
@@ -460,7 +420,7 @@ export function flux() {
   const matrix=new T.Object3D();
   grid.frustumCulled=false;
   root.add(grid);
-  const pad=surface(new T.PlaneGeometry(26,22),new T.MeshStandardMaterial({color:0xe2d8cc,roughness:.31}),root);
+  const pad=surface(new T.PlaneGeometry(26,22),new T.MeshStandardMaterial({color:0xcdd8d0,roughness:.31}),root);
   pad.rotation.x=-Math.PI/2; pad.position.set(0,-2.04,-6);
   // A soft moving contact shadow across the individual tiles anchors the floating reel.
   white.onBeforeCompile=program=>{
@@ -506,7 +466,7 @@ export function bloom() {
   root.add(wheel,housing,hub);
   wheel.name='Turbine rotor';
   const silver=new T.MeshStandardMaterial({color:0xe1ebf9,metalness:.8,roughness:.24});
-  const blue=new T.MeshStandardMaterial({color:0x185bef,metalness:.42,roughness:.2});
+  const red=new T.MeshStandardMaterial({color:0xb3202f,metalness:.42,roughness:.2});
   const dark=new T.MeshStandardMaterial({color:0x102450,metalness:.63,roughness:.26});
   const white=new T.MeshStandardMaterial({color:0xf6faff,roughness:.3,metalness:.12});
   const blade=new T.ShaderMaterial({
@@ -552,16 +512,16 @@ export function bloom() {
     mesh.position.z=z;
     return mesh;
   }
-  // Indigo shadow behind the blades and two machined bands around the rim.
+  // Dark shadow behind the blades and two machined bands around the rim.
   cylinder(housing,dark,1.375,.135,-.31);
   ring(housing,dark,1.36,.105,-.14);
   ring(housing,silver,1.41,.062,-.03);
-  ring(housing,blue,1.456,.024,-.17);
+  ring(housing,red,1.456,.024,-.17);
   ring(housing,white,1.422,.054,-.26);
   ring(housing,silver,1.365,.018,.003);
   const bezel=new T.Group();
   root.add(bezel);
-  ring(bezel,blue,1.44,.012,.031);
+  ring(bezel,red,1.44,.012,.031);
   ring(bezel,silver,1.485,.015,.014);
   const ticks=new T.InstancedMesh(new T.BoxGeometry(.008,.046,.016),dark,120);
   const stamp=new T.Object3D();
@@ -580,7 +540,7 @@ export function bloom() {
   ring(hub,dark,.30,.034,.256);
   // A short index mark makes the rotating hub readable against identical blades.
   part(hub, new T.TorusGeometry(.30,.035,12,16,.38), white,0,0,.257);
-  const cap=surface(new T.SphereGeometry(.29,64,32),blue,hub);
+  const cap=surface(new T.SphereGeometry(.29,64,32),red,hub);
   cap.position.z=.252;
   cap.scale.z=.54;
   ring(hub,silver,.274,.009,.296);

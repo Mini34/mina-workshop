@@ -16,7 +16,7 @@ function link(label,url,action) {
   return a;
 }
 
-function projectRow(id,index,lib,topic) {
+function projectRow(id,lib,topic) {
   const item=lib.projects[id];
   const urls=linksFor(id,topic,lib);
   const row=el('article');
@@ -29,10 +29,10 @@ function projectRow(id,index,lib,topic) {
   const box=el('div');
   const title=el('h3');
   title.append(link(item.name,urls.page,'case'));
-  box.append(el('span','0'+index+' / '+item.type,'mono'),title,el('p',item.summary));
+  box.append(el('span',item.type,'mono'),title,el('p',item.summary));
   const actions=el('div',null,'links');
-  actions.append(link('Project notes ↗',urls.page,'case'),link('Open in 3D ↗',urls.bench,'workbench'));
-  if (id==='utek') actions.append(link('View certificate ↗',img.src,'case'));
+  actions.append(link('Project notes',urls.page,'case'),link('Open in 3D',urls.bench,'workbench'));
+  if (id==='utek') actions.append(link('View certificate',img.src,'case'));
   if (urls.github) actions.append(link('GitHub ↗',urls.github,'github'));
   box.append(actions);
   row.append(picture,box);
@@ -69,12 +69,12 @@ function show(lib,data,loading=false) {
   byId('all').href=urls.all;
   byId('bench').href=urls.bench;
   byId('more').href='#related';
-  write('category','01 / '+item.type);
+  write('category',item.type);
   write('project',item.name);
   write('figure',item.figure);
   write('caption',item.caption);
   write('evidence',item.summary);
-  byId('others').replaceChildren(...picks.slice(1).map((id,i)=>projectRow(id,i+2,lib,topic)));
+  byId('others').replaceChildren(...picks.slice(1).map(id=>projectRow(id,lib,topic)));
   if (loading) return;
   const track=counters(data.ref);
   // The encrypted selection keeps its own seed. General and degraded views

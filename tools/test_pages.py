@@ -69,6 +69,46 @@ PUBLIC = ('index.html', 'workbench.html', 'projects.html', 'research.html', 'abo
           'pico.html', 'ut-wind.html')
 
 
+def luminance(colour):
+    parts = [int(colour[at:at + 2], 16) / 255 for at in (1, 3, 5)]
+    red, green, blue = [part / 12.92 if part <= .04045 else ((part + .055) / 1.055) ** 2.4 for part in parts]
+    return .2126 * red + .7152 * green + .0722 * blue
+
+
+def contrast(first, second):
+    light, dark = sorted((luminance(first), luminance(second)), reverse=True)
+    return (light + .05) / (dark + .05)
+
+
+class HouseStyle(unittest.TestCase):
+    def test_every_palette_is_readable(self):
+        css = (ROOT / 'assets/css/portfolio.css').read_text(encoding='utf-8')
+        blocks = re.findall(r'\{([^}]*--sheet:[^}]*)\}', css)
+        self.assertEqual(len(blocks), 3)
+        for block in blocks:
+            palette = dict(re.findall(r'--([\w-]+):\s*(#[0-9a-f]{6})', block))
+            with self.subTest(sheet=palette['sheet']):
+                for surface in ('sheet', 'inset'):
+                    for text in ('type', 'secondary', 'accent-type'):
+                        self.assertGreaterEqual(contrast(palette[text], palette[surface]), 4.5, (text, surface))
+                    for line in ('trace', 'event-1', 'event-2'):
+                        self.assertGreaterEqual(contrast(palette[line], palette[surface]), 3, (line, surface))
+                self.assertGreaterEqual(contrast(palette['plot-trace'], palette['plot']), 3)
+
+    def test_headings_use_one_style(self):
+        for name in PUBLIC:
+            for heading in re.findall(r'<h[1-3][^>]*>(.*?)</h[1-3]>', pages[name], re.S):
+                with self.subTest(page=name, heading=heading):
+                    self.assertNotRegex(heading, r'<(em|i|b|strong)\b')
+
+    def test_arrow_marks_only_links_that_leave_the_site(self):
+        for name in PUBLIC:
+            for target, body in re.findall(r'<a\b[^>]*href="([^"]*)"[^>]*>(.*?)</a>', pages[name], re.S):
+                if '↗' in body:
+                    with self.subTest(page=name, link=target):
+                        self.assertRegex(target, r'^https?://')
+
+
 class PageQuality(unittest.TestCase):
     def test_headings_do_not_skip_a_level(self):
         for name, markup in pages.items():

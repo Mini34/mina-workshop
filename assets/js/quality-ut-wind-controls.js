@@ -30,7 +30,7 @@ export function mountWindControls(container, onState) {
   panel.setAttribute('aria-label', 'Converter startup replay');
   const cases = group('Converter input case', 'demo-options wind-cases');
   const caseButtons = Object.fromEntries(Object.entries(converterCases).map(([id, data]) => [
-    id, actionButton(cases, data.vin + ' V', 'case:' + id, data.vin + ' V · ' + windCaseLabels[id]),
+    id, actionButton(cases, data.vin + ' V', 'case:' + id, data.vin + ' V, ' + windCaseLabels[id]),
   ]));
   const caseTitle = make('strong');
   const runLabel = make('p', 'wind-case-label');
@@ -86,7 +86,7 @@ export function mountWindControls(container, onState) {
   function update() {
     const sample = windSample(state);
     const { data, voltage, inductor, phase, k1, k2 } = sample;
-    const caseLabel = data.vin + ' V · ' + windCaseLabels[state.caseId];
+    const caseLabel = data.vin + ' V, ' + windCaseLabels[state.caseId];
     for (const [id, button] of Object.entries(caseButtons)) button.setAttribute('aria-pressed', String(state.caseId === id));
     for (const [id, button] of Object.entries(signalButtons)) button.setAttribute('aria-pressed', String(state.signal === id));
     caseTitle.textContent = caseLabel;
@@ -96,8 +96,8 @@ export function mountWindControls(container, onState) {
     scrubber.setAttribute('aria-valuetext', stamp);
     const phaseName = windPhases[phase];
     if (phaseTitle.textContent !== phaseName) phaseTitle.textContent = phaseName;
-    voltages.textContent = voltage.toFixed(1) + ' V output · ' + inductor.toFixed(1) + ' A inductor';
-    contacts.textContent = 'K1 ' + (k1 ? 'bypassing' : 'open') + ' · K2 ' + (k2 ? 'load connected' : 'load isolated');
+    voltages.textContent = voltage.toFixed(1) + ' V output, ' + inductor.toFixed(1) + ' A inductor';
+    contacts.textContent = 'K1 ' + (k1 ? 'bypassing' : 'open') + ', K2 ' + (k2 ? 'load connected' : 'load isolated');
     if (data.events[5] === null) {
       takeaway.textContent = 'K2 stays open through 18 ms. The output averages ' + data.metrics.final.toFixed(1) + ' V at the end, above the load qualification band.';
     } else if (phase === 3) {
@@ -105,7 +105,7 @@ export function mountWindControls(container, onState) {
     } else {
       takeaway.textContent = 'The simulation connects the load at ' + data.events[5].toFixed(2) + ' ms, after the output qualifies.';
     }
-    const legend = state.signal === 'voltage' ? 'Output voltage · 60 V target' : 'Blue: inductor · Amber: K1 contact';
+    const legend = state.signal === 'voltage' ? 'Output voltage, 60 V target' : 'Blue: inductor, Amber: K1 contact';
     graphLabel.textContent = legend;
     graph.setAttribute('aria-label', legend + ' for ' + caseLabel + ', with the cursor at ' + stamp);
     if (ctx) {

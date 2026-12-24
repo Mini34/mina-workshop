@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>@view-transition { navigation: auto; }</style>
   <script src="assets/js/site.js"></script>
-  <meta name="theme-color" content="#04050a">
+  <meta name="theme-color" content="#12305f">
   <meta name="description" content="Email me, connect on LinkedIn and GitHub, or download my engineering résumé.">
   <title>Contact · Mina Soliman</title>
   <link rel="stylesheet" href="assets/css/workshop.css">
@@ -20,7 +20,7 @@
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Let’s talk: email, LinkedIn, GitHub and résumé, beside a silver rotor">
+  <meta property="og:image:alt" content="I’m looking for a Summer 2027 internship, above the voltage trace of a converter starting up">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="assets/css/experience.css">
   <link rel="stylesheet" href="assets/css/cover.css">
@@ -50,10 +50,9 @@
   <main id="main" class="portfolio">
       <section class="reach" id="contact" aria-labelledby="contact-title">
         <div class="folio-section">
-          <p class="folio-label">Toronto, ON &nbsp; / &nbsp; Summer 2027</p>
-          <h1 id="contact-title">Let’s <em>talk.</em></h1>
+          <h1 id="contact-title">I’m looking for a Summer 2027 internship</h1>
           <div class="contact-row">
-            <div><p class="employer-note" data-greeting="contact" hidden></p><p>I’m looking for a summer internship in electrical engineering. I’d love to hear about your team’s work.</p></div>
+            <div><p class="employer-note" data-greeting="contact" hidden></p><p>I study electrical engineering in Toronto. I’d love to hear about your team’s work.</p></div>
             <div class="contact-routes">
               <a href="mailto:soliman.mina01@gmail.com">soliman.mina01@gmail.com</a>
               <a href="https://www.linkedin.com/in/contact-mina-soliman/">LinkedIn ↗</a>
@@ -62,9 +61,12 @@
             </div>
           </div>
         </div>
-        <canvas class="contact-wave" aria-hidden="true"></canvas>
+        <figure class="contact-trace">
+          <svg viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path class="contact-line" fill="none"/></svg>
+          <figcaption>Output voltage from my <a href="ut-wind.html?wind=low#startup">UT Wind converter study</a>, simulated in LTspice with a 20 V input. The load connects at 9.27 ms.</figcaption>
+        </figure>
       </section>
-      <footer class="folio-end"><a href="./">© Mina Soliman</a><a href="projects.html">Projects <span aria-hidden="true">↗</span></a></footer>
+      <footer class="folio-end"><a href="./">© Mina Soliman</a><a href="projects.html">Projects</a></footer>
   </main>
 
   <dialog class="resume-dialog" id="resume-dialog" aria-labelledby="resume-title">

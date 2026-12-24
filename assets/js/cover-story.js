@@ -10,12 +10,12 @@ export const stories = {
   },
   flux: {
     key:'safespool', note:'safespool-evidence',
-    project:['Mechanical design · FYIC', 'Safe', 'Spool', 'Our team designed a guarded machine to transfer cable between two reels. We checked the fit of the moving parts in CAD.'],
-    result:['Cable path', 'Take-up', 'reel', 'The guide slides from side to side to lay each turn beside the last. Follow the cable through our concept model.'],
+    project:['Mechanical design', 'SafeSpool', '', 'Our team designed a guarded machine to transfer cable between two reels. We checked the fit of the moving parts in CAD.'],
+    result:['Cable path', 'Take-up reel', '', 'The guide slides from side to side to lay each turn beside the last. Follow the cable through our concept model.'],
   },
   bloom: {
     key:'utwind', note:'utwind-evidence',
-    project:['UT Wind · Power systems', 'Wind', 'Conversion', 'On the converter team, I studied when a wind turbine’s power converter can connect its load.'],
+    project:['Power electronics', 'UT Wind', 'Converter', 'On the converter team, I studied when a wind turbine’s power converter can connect its load.'],
     result:['LTspice simulation', '60', 'V', 'The converter reaches its target with a 20 V input. At 68 V, the load stays disconnected.'],
   },
 };
@@ -35,7 +35,8 @@ export function composition(p) {
     project:smooth(.125,.215,p)*(1-smooth(.365,.46,p)),
     result:smooth(.49,.575,p)*(1-smooth(.70,.79,p)),
     finish:smooth(.805,.94,p),
-    side:first-2*second+end,
+    // The study starts beside the introduction, then swaps sides for its result.
+    side:1-2*second+end,
     framed:first-end,
     // An exploded view, a turn, then the camera passes into the room.
     travel: .32*first+.36*second+.32*end,

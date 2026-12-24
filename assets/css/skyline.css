@@ -6,7 +6,7 @@
 }
 .skyline {
   position:absolute; inset:0; pointer-events:none; z-index:3; color:#fff;
-  font: 600 14px/1.4 Manrope,sans-serif;
+  font: 600 14px/1.4 "National Park",sans-serif;
 }
 .skyline[data-flat]::before {
   content:""; position:absolute; inset:0;
@@ -22,7 +22,7 @@
 .skyline :is(button,a):focus-visible { outline:2px solid #ffcc7a; outline-offset:2px; }
 .sky-clock {
   position:absolute; top:20px; right:24px;
-  font:11px var(--code); letter-spacing:.1em; text-transform:uppercase;
+  font:11px var(--code); 
   color:#f1f6ff; background:#0b1128b8; padding:4px 9px; border-radius:4px;
 }
 .sky-signal, .sky-campus {
@@ -87,9 +87,9 @@
 }
 .sky-eyebrow {
   color:#ffbf7a; font:10px/1.5 var(--code);
-  text-transform:uppercase; letter-spacing:.08em; padding-right:20px;
+  padding-right:20px;
 }
-#sky-heading { margin:10px 0 4px; color:inherit; font:600 26px/1.14 Manrope,sans-serif; letter-spacing:-.04em; }
+#sky-heading { margin:10px 0 4px; color:inherit; font:600 26px/1.14 "National Park",sans-serif; letter-spacing:-.018em; }
 .sky-copy { margin:0; color:#dee5f6; font-size:14px; line-height:1.5; }
 .sky-meter { display:flex; gap:4px; margin-top:15px; }
 .sky-meter i { height:5px; background:#424b63; border-radius:1px; flex:1; }
@@ -99,12 +99,12 @@
 .sky-actions { margin-top:16px; display:flex; gap:4px; align-items:center; justify-content:space-between; }
 .sky-actions :is(.sky-next,a) {
   display:inline-grid; place-items:center; background:#f7f5ed; color:#151c33;
-  padding:0 17px; border-radius:6px; font:700 13px Manrope,sans-serif;
+  padding:0 17px; border-radius:6px; font:700 13px "National Park",sans-serif;
 }
 .sky-actions :is(.sky-next,a):hover { background:#ffe4c4; }
 .sky-actions .sky-code { font:15px var(--code); color:#f9cc94; white-space:nowrap; }
 .sky-code:hover { text-decoration:underline; }
-.skyline .sky-dismiss { position:absolute; top:4px; right:4px; font:22px Manrope,sans-serif; }
+.skyline .sky-dismiss { position:absolute; top:4px; right:4px; font:22px "National Park",sans-serif; }
 .skyline .sky-dismiss:hover { color:#ffe7bc; }
 .skyline[data-detail=note] #sky-card {
   background:linear-gradient(170deg,#fff0b8,#ffecaa); border-color:#ffe99b; color:#282340;

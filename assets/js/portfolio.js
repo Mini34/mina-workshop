@@ -27,14 +27,14 @@ focusSelect.addEventListener('change', () => {
 
 const exhibitData = {
   utwind: { title: 'UT Wind Converter', bench: 'bench-utwind', category: 'Power electronics', copy: 'Archived LTspice runs show the 20 V input qualifying the load at about 9.27 ms. At 68 V, the load stays disconnected through 18 ms.' },
-  pico: { title: 'Pico 2 W Bench Tool', bench: 'bench-pico', category: 'Instrumentation · prototype', copy: 'I built a five-mode bench instrument around a Raspberry Pi Pico 2 W and calibrated voltage at five points. The prototype measured RC time constants of 1.076–1.079 seconds.' },
+  pico: { title: 'Pico 2 W Bench Tool', bench: 'bench-pico', category: 'Instrumentation, working prototype', copy: 'I built a five-mode bench instrument around a Raspberry Pi Pico 2 W and calibrated voltage at five points. The prototype measured RC time constants of 1.076–1.079 seconds.' },
   quality: { title: 'Power Quality Lab', photo: 'assets/img/quality-workshop-quality.webp', bench: 'bench-quality', category: 'Signal analysis', copy: 'I built a waveform lab to estimate RMS voltage and frequency, then classify sags and swells against a 120 V reference.' },
   aries: { title: 'Aries', bench: 'bench-aries', category: 'Competition robotics', copy: 'Our FTC robot carried up to three game balls. We widened the intake wheels and thinned the spoke walls so they could flex around the balls.' },
   microgrid: { title: 'Microgrid Controller', photo: 'assets/img/quality-workshop-microgrid.webp', bench: 'bench-microgrid', category: 'Energy simulation', copy: 'I simulated how solar, storage and grid imports meet demand across eight intervals during an outage, with unserved load recorded explicitly.' },
   safespool: { title: 'SafeSpool', photo: 'assets/img/quality-workshop-safespool.webp', bench: 'bench-safespool', category: 'Mechanical design', copy: 'Our team designed a guarded cable respooling cell in CAD. We checked the dancer pulleys, traverse carriage and guard fit. The machine remains untested.' },
   can: { title: 'CAN Bus Anomaly Lab', photo: 'assets/img/quality-workshop-can.webp', bench: 'bench-can', category: 'Embedded networks', copy: 'I compared synthetic vehicle traffic with a baseline to flag unexpected identifiers, timing changes and counter errors.' },
   trailhead: { title: 'Trailhead Support API', photo: 'assets/img/quality-workshop-trailhead.webp', bench: 'bench-trailhead', category: 'Backend software', copy: 'I built a FastAPI service that cites policy sources and routes billing disputes to a person for review.' },
-  utek: { title: 'UTEK Consulting', photo: 'assets/img/utek-consulting-2026.webp', alt: 'Mina Soliman’s UTEK Certificate of Achievement for third place in Consulting, November 22, 2026.', bench: 'bench-utek', category: '3rd place · 2026', copy: 'Our team placed third in U of T Engineering Kompetitions Consulting with a power-supply proposal for a hypothetical 100 MW data centre.' },
+  utek: { title: 'UTEK Consulting', photo: 'assets/img/utek-consulting-2026.webp', alt: 'Mina Soliman’s UTEK Certificate of Achievement for third place in Consulting, November 22, 2026.', bench: 'bench-utek', category: '3rd place, 2026', copy: 'Our team placed third in U of T Engineering Kompetitions Consulting with a power-supply proposal for a hypothetical 100 MW data centre.' },
 };
 
 const asPortfolioURL = href => href.startsWith('#') ? href : window.portfolioURL(href);
@@ -48,7 +48,7 @@ function makeFeature(id, lead) {
   article.id = 'work-focus-' + id;
   article.dataset.exhibit = id;
   article.setAttribute('aria-labelledby', `focus-${id}-heading`);
-  article.innerHTML = `<div class="feature-visual"><div class="feature-media"><img src="${data.photo}" alt="${data.alt || 'Illustrative workbench view of '+data.title}" ${lead ? 'fetchpriority="high"' : 'loading="lazy"'}></div></div><div class="feature-copy"><p class="folio-label"><span></span> ${data.category}</p><h3 id="focus-${id}-heading">${data.title}</h3><p>${data.copy}</p><div class="folio-actions"><a href="${asPortfolioURL(projectURL(id))}">Project details <span aria-hidden="true">↗</span></a><a class="open-bench" href="${asPortfolioURL('workbench.html#' + data.bench)}">Open in 3D <span aria-hidden="true">↗</span></a></div></div>`;
+  article.innerHTML = `<div class="feature-visual"><div class="feature-media"><img src="${data.photo}" alt="${data.alt || 'Illustrative workbench view of '+data.title}" ${lead ? 'fetchpriority="high"' : 'loading="lazy"'}></div></div><div class="feature-copy"><p class="folio-label">${data.category}</p><h3 id="focus-${id}-heading">${data.title}</h3><p>${data.copy}</p><div class="folio-actions"><a href="${asPortfolioURL(projectURL(id))}">Project details</a><a class="open-bench" href="${asPortfolioURL('workbench.html#' + data.bench)}">Open in 3D</a></div></div>`;
   if (id==='utek') {
     const media = article.querySelector('.feature-media');
     const photo = media.querySelector('img');
@@ -59,10 +59,9 @@ function makeFeature(id, lead) {
   return article;
 }
 
-function numberFeatures() {
+function arrangeFeatures() {
   all('#selected-work > .feature:not([hidden])').forEach((feature, index) => {
     feature.classList.toggle('reverse', index % 2 === 1);
-    feature.querySelector('.folio-label > span').textContent = String(index+1).padStart(2,'0');
   });
 }
 
@@ -74,9 +73,7 @@ function configureVisit() {
   if (visit.focus && profile) {
     const heading = one('#selected-title');
     const label = ({power:'Power',hardware:'Electronics',robotics:'Robotics',software:'Software',consulting:'Consulting'})[visit.focus] || profile.label;
-    const emphasis = document.createElement('em');
-    emphasis.textContent = 'projects';
-    heading.replaceChildren(document.createTextNode(label + ' '), emphasis);
+    heading.textContent = label + ' projects';
     summary.textContent = profile.summary;
     if (profile.employer) {
       emphasis.textContent = greeting('').hello.slice(4);
@@ -105,7 +102,7 @@ function configureVisit() {
     }
   });
   for (const [id, article] of featured) article.hidden = !shown.includes(id);
-  numberFeatures();
+  arrangeFeatures();
   if (!visit.focus) {
     const intro = one('#role-summary');
     intro.textContent = 'A prototype, a converter study and a robot built to solve a real intake problem.';
@@ -119,7 +116,7 @@ function revealFeature() {
   if (!card?.matches('.feature[hidden]')) return;
   card.hidden = false;
   one('#selected-work').append(card);
-  numberFeatures();
+  arrangeFeatures();
   card.scrollIntoView({block:'start',behavior:'instant'});
 }
 window.addEventListener('hashchange', revealFeature);
@@ -194,7 +191,6 @@ const captions = {
 };
 photos.sort((a,b) => Number(b.getAttribute('src') === lead) - Number(a.getAttribute('src') === lead));
 let photoIndex = 0;
-const twoDigits = n => String(n).padStart(2, '0');
 function stepPhoto(step) {
   photoIndex = (photoIndex + step + photos.length) % photos.length;
   const source = photos[photoIndex];
@@ -202,7 +198,7 @@ function stepPhoto(step) {
   robot.alt = source.alt;
   robot.classList.toggle('fit', photoIndex !== 0);
   const caption = captions[robot.src.split('/').pop()] ?? '';
-  one('#aries-caption').textContent = twoDigits(photoIndex + 1) + ' / ' + twoDigits(photos.length) + '   ' + caption;
+  one('#aries-caption').textContent = `${photoIndex + 1} of ${photos.length}, ${caption[0]?.toLowerCase() ?? ''}${caption.slice(1)}`;
 }
 all('.frame-nav button').forEach((button,i) => button.addEventListener('click', () => stepPhoto(i ? 1 : -1)));
 stepPhoto(0);

@@ -38,7 +38,7 @@ function initPico() {
   const restore = document.createElement('button');
   restore.type='button';
   restore.className='trace-cue';
-  restore.textContent='1 τ · '+tauSeconds.toFixed(3)+' s';
+  restore.textContent='1 τ, '+tauSeconds.toFixed(3)+' s';
   restore.setAttribute('aria-label',restore.textContent+', return to one time constant');
   const bar = document.createElement('div');
   bar.className='trace-controls';

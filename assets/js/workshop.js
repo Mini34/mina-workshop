@@ -60,7 +60,7 @@ function openProject(key, origin = null) {
     url.searchParams.set('model',projectModels[key]);
     url.hash='study';
     lab.href = url.href;
-    lab.textContent = 'Try a related model ↗';
+    lab.textContent = 'Try a related model';
     actions.append(lab);
   }
   actions.append(copy);

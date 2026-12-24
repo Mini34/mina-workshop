@@ -1,34 +1,20 @@
 @font-face {
-  font-family: Manrope;
-  src: url("../fonts/manrope-400.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Manrope;
-  src: url("../fonts/manrope-700.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Newsreader;
-  src: url("../fonts/newsreader-600.woff2") format("woff2");
-  font-weight: 600;
+  font-family: "National Park";
+  src: url("../fonts/national-park.woff2") format("woff2");
+  font-weight: 200 800;
   font-display: swap;
 }
 
 :root {
   color-scheme: light;
-  --paper: #f7f5ee;
-  --white: #fffcf5;
-  --ink: #172d3a;
+  --paper: #eef2ef;
+  --white: #f8faf8;
+  --ink: #14283f;
   --muted: #465864;
-  --line: #d5d8ce;
-  --blue: #254ca6;
+  --line: #cdd6d0;
+  --blue: #1d4790;
   --blue-wash: #e7edf8;
-  font-family: Manrope, system-ui, sans-serif;
+  font-family: "National Park", system-ui, sans-serif;
   color: var(--ink);
   background: var(--paper);
 }
@@ -117,7 +103,7 @@ button[disabled] { cursor: progress; }
 }
 
 h1, h2, h3 {
-  font-family: Newsreader, Georgia, serif;
+  font-family: "National Park",sans-serif;
   font-weight: 600;
   text-wrap: balance;
 }
@@ -125,7 +111,7 @@ h1, h2, h3 {
 h1 {
   font-size: clamp(2.95rem, 4.85vw, 4.9rem);
   line-height: .91;
-  letter-spacing: -.056em;
+  letter-spacing:-.018em;
 }
 
 h1 span { color: var(--blue); }
@@ -259,7 +245,7 @@ h1 span { color: var(--blue); }
   min-height: 44px;
   padding: .2rem .67rem .2rem .26rem;
   border: 1px solid #8296b3;
-  border-radius: 2rem;
+  border-radius: 5px;
   background: #fffdf8;
   box-shadow: 0 3px 13px #172d3a30;
   font-size: .8rem;
@@ -305,9 +291,9 @@ h1 span { color: var(--blue); }
   width: min(22.25rem, calc(100% - 1.4rem));
   padding: 1rem 2.55rem .7rem 1rem;
   border: 1px solid #c5ccca;
-  border-radius: .68rem;
-  background: #fffcf6;
-  box-shadow: 0 10px 32px #1a304533;
+  border-radius: 6px;
+  background: #f8faf8;
+  box-shadow: 0 6px 22px #1a304533;
 }
 
 .exhibit:not([hidden]) { animation: detail-arrival .28s cubic-bezier(.2, .7, .3, 1) both; }
@@ -318,18 +304,16 @@ h1 span { color: var(--blue); }
 
 .discipline {
   color: #26528b;
-  font-size: .69rem;
-  font-weight: 700;
+  font-size: .84rem;
+  font-weight: 600;
   line-height: 1.4;
-  letter-spacing: .072em;
-  text-transform: uppercase;
 }
 
 .exhibit h2 {
   margin-top: .38rem;
   font-size: clamp(2.05rem, 3.7vw, 3rem);
   line-height: .91;
-  letter-spacing: -.047em;
+  letter-spacing:-.018em;
 }
 
 .description {

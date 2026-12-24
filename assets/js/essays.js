@@ -185,13 +185,13 @@ function mountOptics(plate) {
     stamp.hidden = true;
     if (historical) {
       archiveView = name;
-      label.textContent = 'Illustration · ' + sources[name].name;
+      label.textContent = 'Illustration, ' + sources[name].name;
       press(tabs, tabs.findIndex(tab => tab.dataset.source === name));
       footer.querySelectorAll('a').forEach(a => { a.hidden = a.dataset.ref !== name; });
       pinDetails();
     } else {
       skyView = name;
-      label.textContent = 'Illustration · Night ' + (name === 'first' ? '1' : '2');
+      label.textContent = 'Illustration, Night ' + (name === 'first' ? '1' : '2');
       night.querySelector('span').textContent = name === 'first' ? 'Next night' : 'First night';
       drawMoons();
     }

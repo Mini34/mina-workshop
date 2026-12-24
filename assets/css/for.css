@@ -8,17 +8,17 @@ main:focus{outline:none}
 .when{display:flex;flex-wrap:wrap;gap:12px 38px;margin-top:34px;padding-top:20px;border-top:1px solid var(--line)}
 .when div{display:flex;flex-direction:column-reverse}
 .when dt{font:400 12px/1.5 var(--mono);color:var(--light)}
-.when dd{font-weight:700;font-size:16px;line-height:1.45;letter-spacing:-.02em}
+.when dd{font-weight:700;font-size:16px;line-height:1.45;letter-spacing:0}
 #fit{padding:58px 0 70px;border-top:1px solid var(--ink)}
 #fit h2{font-size:clamp(34px,3.9vw,62px);margin:14px 0 40px}
 .row{display:grid;grid-template-columns:.9fr 1.35fr .5fr;gap:4vw;padding:27px 0;border-top:1px solid var(--line);align-items:start}
 .row:last-child{border-bottom:1px solid var(--line)}
 .row>div{min-width:0}
-.row h3{font-size:clamp(20px,1.65vw,26px);line-height:1.25;letter-spacing:-.035em;max-width:22ch;overflow-wrap:anywhere}
+.row h3{font-size:clamp(20px,1.65vw,26px);line-height:1.25;letter-spacing:-.01em;max-width:22ch;overflow-wrap:anywhere}
 .row p{max-width:54ch;color:#39414c;overflow-wrap:break-word}
 .row .links{margin-top:4px;font-size:15px}
 .fact{text-align:right}
-.fact strong{display:block;font:400 clamp(20px,1.7vw,28px)/1.15 var(--mono);letter-spacing:-.055em}
+.fact strong{display:block;font:400 clamp(20px,1.7vw,28px)/1.15 var(--mono);letter-spacing:-.018em}
 .fact span{font:400 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--light)}
 #cv{display:grid;grid-template-columns:.8fr 1.2fr;gap:5.2vw;align-items:center;padding:66px 0 70px}
 #cv>div{min-width:0}
