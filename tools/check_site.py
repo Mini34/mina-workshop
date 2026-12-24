@@ -93,7 +93,10 @@ assert len(set(stops)) == len(stops) == 9
 assert {ref.split('#bench-')[1] for ref in page.references if ref.startswith('workbench.html#bench-')} == set(stops)
 assert {'selected-work', 'work-pico', 'work-aries', 'project-index',
         'charge-time', 'charge-readout', 'aries-frame', 'aries-caption'} <= page.ids
-assert len(page.entries) == len(stops)
+# A project without a bench in the workshop is listed with photographs only.
+without_bench = {'making': ['assets/img/coaster-front.webp', 'assets/img/coaster-cup.webp', 'assets/img/ring-model.webp']}
+assert len(page.entries) == len(stops) + len(without_bench)
+assert f'{len(page.entries)} projects</p>' in (root / 'projects.html').read_text(encoding='utf-8')
 assert page.filters == {'all', 'power', 'hardware', 'software'}
 assert {entry['area'] for entry in page.entries} == page.filters - {'all'}
 project_photos = {
@@ -105,6 +108,9 @@ project_photos = {
 listed = set()
 for entry in page.entries:
     assert entry['images'], entry
+    if entry['images'] in without_bench.values():
+        assert not any('#bench-' in ref for ref in entry['routes']), entry
+        continue
     bench, = [ref.split('#bench-')[1] for ref in entry['routes'] if ref.startswith('workbench.html#bench-')]
     listed.add(bench)
     if bench in project_photos:
