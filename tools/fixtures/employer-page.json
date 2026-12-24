@@ -1,0 +1,44 @@
+{
+  "version": 2,
+  "employer": "Northline Utilities",
+  "slug": "northline",
+  "role": "Summer student, distribution",
+  "headline": ["Records your crews", "can rely on."],
+  "intro": "You need a student who can inspect equipment, keep asset records straight and record field readings. I have done a version of each. Here is the evidence.",
+  "topic": "backup-power",
+  "picks": ["pico", "microgrid", "quality"],
+  "study": "dispatch",
+  "seed": 6712,
+  "start": "May 3, 2027",
+  "term": "4 months, summer",
+  "matches": [
+    {
+      "duty": "Inspect equipment and report defects",
+      "evidence": "As an apprentice electrician in Calgary, I prepared conduit and strut for installation and took part in daily inspections and quality checks.",
+      "label": "Work experience",
+      "figure": "Summer 2025",
+      "links": ["about"]
+    },
+    {
+      "duty": "Keep asset records accurate",
+      "evidence": "I checked medical and surgical stock against inventory records and resolved the discrepancies.",
+      "label": "Work experience",
+      "figure": "Summer 2026",
+      "links": ["about"]
+    },
+    {
+      "duty": "Take and record field measurements",
+      "evidence": "My bench instrument disagreed with a reference meter. I traced the error to the ground wiring, fixed it, and repeated the measurement to confirm.",
+      "label": "Measured",
+      "figure": "86 → 0.2 mV",
+      "links": ["page:pico", "code:pico"]
+    },
+    {
+      "duty": "Support reliability studies",
+      "evidence": "My microgrid controller accounts for every kilowatt-hour in a simulated outage, including demand the battery cannot cover.",
+      "label": "Simulated",
+      "figure": "3 kWh",
+      "links": ["page:microgrid", "bench:microgrid"]
+    }
+  ]
+}

@@ -34,20 +34,28 @@ export function validSelection(data,topic,library) {
     new Set(data.picks).size === 3 && data.picks[0] === def.picks[0] &&
     data.picks.every(id => Object.hasOwn(library.projects,id));
 }
-export async function unlock(token,read) {
+// The service sees only a one-way reference. The key stays in the link.
+export async function reference(token) {
   if (!/^[\w-]{22}$/.test(token)) throw new Error('Invalid selection');
   const raw = decode(token);
   if (raw.length !== 16 || btoa(String.fromCharCode(...raw)).replaceAll('+','-').replaceAll('/','_').slice(0,22)!==token)
     throw new Error('Invalid selection');
   const ref = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)), n=>n.toString(16).padStart(2,'0')).join('');
-  const value = await read(ref);
-  if (typeof value !== 'string' || !/^[\w-]{40,1500}$/.test(value)) throw new Error('Missing selection');
+  return {raw,ref};
+}
+export async function openPacket(raw,value,label,limit) {
+  if (typeof value !== 'string' || value.length > limit || !/^[\w-]{40,}$/.test(value)) throw new Error('Missing selection');
   const packet = decode(value);
   const key = await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-  const content = await crypto.subtle.decrypt({name:'AES-GCM',iv:packet.slice(0,12),additionalData:new TextEncoder().encode(ref)},key,packet.slice(12));
+  return new Uint8Array(await crypto.subtle.decrypt(
+    {name:'AES-GCM',iv:packet.slice(0,12),additionalData:new TextEncoder().encode(label)},key,packet.slice(12)));
+}
+export async function unlock(token,read) {
+  const {raw,ref} = await reference(token);
+  const content = await openPacket(raw,await read(ref),ref,8000);
   return {ref, data:JSON.parse(new TextDecoder().decode(content))};
 }
-function request(route,data) {
+export function request(route,data) {
   return fetch(endpoint+route,{
     method:'POST', headers:{'Content-Type':'application/json',apikey:apiKey},
     body:JSON.stringify(data), redirect:'error', referrerPolicy:'no-referrer', credentials:'omit',
