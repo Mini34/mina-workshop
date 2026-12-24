@@ -100,4 +100,4 @@ body[data-page=index] #visitor::backdrop {background:#050d21a3;backdrop-filter:b
 @keyframes visitor-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes visitor-dim{from{opacity:0}to{opacity:1}}
 .exhibit .employer-note { margin:0 1.6rem .7rem 0; padding-bottom:.65rem; border-bottom:1px solid #cbd6e2; color:#3a4a57; font-size:.82rem; line-height:1.42 }
-.exhibit .employer-note strong { color:#2048ab; font-size:1.32rem }
+.exhibit .employer-note strong { font-size:1.2rem; color:#14202f }

@@ -23,13 +23,13 @@ export function parseLink(hash) {
   return found && slugRule.test(found[1]) ? {slug:found[1], token:found[2]} : null;
 }
 function linkFor(name, page, library) {
-  if (name === 'about') return {label:'Experience ↗', url:'about.html', event:'case'};
-  if (name === 'research') return {label:'Research ↗', url:'research.html', event:'case'};
+  if (name === 'about') return {label:'Experience', url:'about.html', event:'case'};
+  if (name === 'research') return {label:'Research', url:'research.html', event:'case'};
   const [kind,id,extra] = String(name).split(':');
   if (extra !== undefined || !Object.hasOwn(library.projects,id ?? '') || !Object.hasOwn(library.topics,page.topic)) return null;
   const urls = linksFor(id,page.topic,library);
-  if (kind === 'page') return {label:'Project notes ↗', url:urls.page, event:'case'};
-  if (kind === 'bench') return {label:'Open in 3D ↗', url:urls.bench, event:'workbench'};
+  if (kind === 'page') return {label:'Project notes', url:urls.page, event:'case'};
+  if (kind === 'bench') return {label:'Open in 3D', url:urls.bench, event:'workbench'};
   if (kind === 'code' && urls.github) return {label:'Source code ↗', url:urls.github, event:'github'};
   return null;
 }

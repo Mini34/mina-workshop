@@ -176,7 +176,7 @@ if (link || drafting) {
 else {
   const page = rememberedPage();
   if (page) {
-    const back = el('a',page.employer ? 'Open the page for '+page.employer+' →' : 'Open your page →');
+    const back = el('a',page.employer ? 'Open the page for '+page.employer : 'Open your page');
     back.href = page.back;
     byId('for').replaceChildren(back);
   }

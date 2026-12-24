@@ -209,3 +209,8 @@ test('every public page can offer the way back, and none names an employer in it
   for(const [page,id] of [['about','about'],['contact','contact'],['research','research'],['pico','pico'],['ut-wind','utwind']])
     assert.match(read(page+'.html'),new RegExp('<p class="employer-note" data-greeting="'+id+'" hidden></p>'));
 });
+test('the Projects heading greets an employer in one style, as other headings are set',()=>{
+  const script=read('assets/js/portfolio.js');
+  assert.match(script,/heading\.textContent = greeting\(''\)\.hello;/);
+  assert.doesNotMatch(script,/\bemphasis\b/);
+});

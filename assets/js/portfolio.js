@@ -76,8 +76,7 @@ function configureVisit() {
     heading.textContent = label + ' projects';
     summary.textContent = profile.summary;
     if (profile.employer) {
-      emphasis.textContent = greeting('').hello.slice(4);
-      heading.replaceChildren('Hey ', emphasis);
+      heading.textContent = greeting('').hello;
       summary.textContent = 'I put these three projects first with your posting in mind.';
     }
     picksNav.replaceChildren(...picked.map(id => {

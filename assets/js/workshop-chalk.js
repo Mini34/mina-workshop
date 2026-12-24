@@ -1,12 +1,12 @@
 // A line of chalk on the room's own blackboard, beside "Power systems". Only someone who came
 // through a private employer page sees it, and the name never leaves the tab.
 const board = {x:3.195, y:2.6, z:-2.652, width:.79, height:.33};
-const face = size => `italic 600 ${size}px FolioReader, Georgia, serif`;
+const face = size => `600 ${size}px Caveat, cursive`;
 
 // The largest lettering that fits in two lines. A long name gets smaller, never cut.
 export function chalkLines(name, measure, width, height) {
   const words = ('Hey ' + name).split(/\s+/);
-  for (let size = 132; ; size -= 6) {
+  for (let size = 180; ; size -= 6) {
     const fits = text => measure(text, size) <= width;
     for (let i = words.length; i > 0; i--) {
       const lines = [words.slice(0,i).join(' '), words.slice(i).join(' ')].filter(Boolean);
