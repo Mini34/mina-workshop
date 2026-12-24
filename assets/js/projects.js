@@ -4,6 +4,8 @@ export const projects = {
     category: 'FIRST Tech Challenge · Team 18444 · 2025–26 DECODE',
     summary: 'A compact ball-handling robot designed by our team to collect and carry up to three game balls.',
     html: `
+      <h3>My part</h3>
+      <p>I worked on the mechanical side of the ball funnel and did the project documentation and reporting. The rest of this page covers what we built as a team.</p>
       <h3>Inside the intake</h3>
       <p>Two rollers laced with rubber bands pull each ball up an aluminum ramp. With three balls inside, the space between the rollers and the rest of the mechanism gets tight.</p>
       <div class="evidence-grid">

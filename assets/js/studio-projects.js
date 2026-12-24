@@ -3,7 +3,7 @@ export const projects = {
   aries: {
     title: 'Aries', label: 'Aries', category: 'Robotics & mechanical',
     discipline: 'FTC Team 18444 · competition robot',
-    description: 'My team built this competition robot to collect and carry game balls. This reconstruction shows the green intake rollers and waterjet-cut aluminum chassis.',
+    description: 'My team built this competition robot to collect and carry game balls. This reconstruction shows the green intake rollers and waterjet-cut aluminum chassis. I worked on the mechanical side of the ball funnel and did the documentation and reporting.',
     evidence: 'View robot photos and design notes', href: '#project-aries',
     image: 'assets/img/aries/aries-front.jpg', alt: 'The actual Aries robot at a competition, showing its green intake rollers',
   },
