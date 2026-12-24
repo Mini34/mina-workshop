@@ -58,9 +58,15 @@ work = pages['work.html'] = Page()
 work.feed((root / 'work.html').read_text(encoding='utf-8'))
 assert {'main', 'study', 'feature', 'related', 'certificate', 'try'} <= work.ids
 assert {'assets/js/work.js', 'assets/css/work.css'} <= set(work.references)
-for name in ['work', 'projects', 'pico', 'ut-wind', 'research']:
+private = pages['for.html'] = Page()
+markup = (root / 'for.html').read_text(encoding='utf-8')
+private.feed(markup)
+assert {'main', 'fit', 'study', 'cv', 'resume-dialog', 'privacy', 'optout'} <= private.ids
+assert {'assets/js/for.js', 'assets/css/for.css', 'assets/css/work.css'} <= set(private.references)
+assert markup.count('<h1') == 1 and markup.count('data-resume') == 2
+for name in ['work', 'for', 'projects', 'pico', 'ut-wind', 'research']:
     assert 'assets/css/trace-player.css' in pages[name + '.html'].references, name
-for name in ['work', 'projects']:
+for name in ['work', 'for', 'projects']:
     assert 'study' in pages[name + '.html'].ids
     assert 'assets/css/study-view.css' in pages[name + '.html'].references
 papers = {url for url in pages['research.html'].references if url.startswith('assets/documents/research/')}
@@ -157,4 +163,4 @@ for model in ('workshop-studio', 'kinetic'):
     data = (root / f'assets/models/{model}.glb').read_bytes()
     assert data[:4] == b'glTF' and int.from_bytes(data[4:8], 'little') == 2, model
     assert int.from_bytes(data[8:12], 'little') == len(data), model
-print('Verified nine pages, seven research works, portfolio filters, nine indexed exhibits, case routes, project notes, modules, images, fonts and GLB headers.')
+print('Verified ten pages, seven research works, portfolio filters, nine indexed exhibits, case routes, project notes, modules, images, fonts and GLB headers.')

@@ -55,11 +55,11 @@ export async function unlock(token,read) {
   const content = await openPacket(raw,await read(ref),ref,8000);
   return {ref, data:JSON.parse(new TextDecoder().decode(content))};
 }
-export function request(route,data) {
+export function request(route,data,wait=6500) {
   return fetch(endpoint+route,{
     method:'POST', headers:{'Content-Type':'application/json',apikey:apiKey},
     body:JSON.stringify(data), redirect:'error', referrerPolicy:'no-referrer', credentials:'omit',
-    signal:AbortSignal.timeout(6500), keepalive:route==='count',
+    signal:AbortSignal.timeout(wait), keepalive:route==='count',
   });
 }
 export async function selection(library,url) {
@@ -85,8 +85,8 @@ export function optOut(nav,win) {
   return ['1','yes'].includes(nav.doNotTrack) || ['1','yes'].includes(win.doNotTrack) ||
     nav.globalPrivacyControl === true || win.globalPrivacyControl === true;
 }
-export function counters(ref) {
-  const disabled = !ref || location.origin !== site || location.hash === '#preview' ||
+export function counters(ref, preview = location.hash === '#preview') {
+  const disabled = !ref || location.origin !== site || preview ||
     optOut(navigator,window) || document.prerendering === true;
   let stopped = disabled;
   const sent = new Set();

@@ -39,12 +39,28 @@ class Preview(SimpleHTTPRequestHandler):
             self.send_header('Content-Security-Policy', "frame-ancestors 'none'; default-src 'self'; style-src 'self' 'unsafe-inline'")
             self.end_headers()
             return BytesIO(page)
+        if url.path.startswith('/draft/'):
+            return self.send_draft(url.path.removeprefix('/draft/'))
         target = Path(self.translate_path(self.path)).resolve()
-        public = {'index.html', '404.html', 'sitemap.xml', 'robots.txt', 'workbench.html', 'projects.html', 'research.html', 'about.html', 'contact.html','pico.html','ut-wind.html','work.html'}
+        public = {'index.html', '404.html', 'sitemap.xml', 'robots.txt', 'workbench.html', 'projects.html', 'research.html', 'about.html', 'contact.html','pico.html','ut-wind.html','work.html','for.html'}
         if target != ROOT and not target.is_relative_to(ROOT / 'assets'):
             if target.parent != ROOT or target.name not in public:
                 return self.send_error(404)
         return super().send_head()
+
+    def send_draft(self, name):
+        # An unpublished employer page. Only this computer can request it.
+        path = self.server.draft.get(name)
+        local_hosts = {f'{host}:{self.server.server_port}' for host in ('localhost', '127.0.0.1')}
+        if not path or self.headers.get('Host') not in local_hosts:
+            return self.send_error(404)
+        body = path.read_bytes()
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json' if name == 'page.json' else 'application/octet-stream')
+        self.send_header('Content-Length', str(len(body)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        return BytesIO(body)
 
     def list_directory(self, path):
         return self.send_error(404)
@@ -91,8 +107,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8491, help='loopback preview and collector port')
     parser.add_argument('--db', type=Path, default=DEFAULT_DB)
+    parser.add_argument('--draft', type=Path, help='employer page to preview at /for.html?draft')
+    parser.add_argument('--draft-resume', type=Path, help='PDF for that page')
+    parser.add_argument('--draft-image', type=Path, help='WebP picture of that PDF')
     args = parser.parse_args()
     initialize(args.db)
     server = ThreadingHTTPServer(('127.0.0.1', args.port), partial(Preview, directory=str(ROOT)))
     server.analytics_db = args.db
+    server.draft = {'page.json': args.draft, 'resume': args.draft_resume, 'preview': args.draft_image}
     server.serve_forever()

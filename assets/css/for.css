@@ -1,0 +1,54 @@
+/* Private employer pages. Shares its type, colours and layout with work.css. */
+.skip{color:var(--ink);font-weight:700}
+.notice{margin:0;padding:9px 5.5%;background:var(--ink);color:#fff;font-size:14px}
+#for strong{margin-left:0}
+main:focus{outline:none}
+.actions button{display:inline-flex;align-items:center;min-height:40px;font-weight:700}
+[data-resume][aria-disabled=true]{background:#5c6a94;cursor:progress;text-decoration:none}
+.when{display:flex;flex-wrap:wrap;gap:12px 38px;margin-top:34px;padding-top:20px;border-top:1px solid var(--line)}
+.when div{display:flex;flex-direction:column-reverse}
+.when dt{font:400 12px/1.5 var(--mono);color:var(--light)}
+.when dd{font-weight:700;font-size:16px;line-height:1.45;letter-spacing:-.02em}
+#fit{padding:58px 0 70px;border-top:1px solid var(--ink)}
+#fit h2{font-size:clamp(34px,3.9vw,62px);margin:14px 0 40px}
+.row{display:grid;grid-template-columns:.9fr 1.35fr .5fr;gap:4vw;padding:27px 0;border-top:1px solid var(--line);align-items:start}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row>div{min-width:0}
+.row h3{font-size:clamp(20px,1.65vw,26px);line-height:1.25;letter-spacing:-.035em;max-width:22ch;overflow-wrap:anywhere}
+.row p{max-width:54ch;color:#39414c;overflow-wrap:break-word}
+.row .links{margin-top:4px;font-size:15px}
+.fact{text-align:right}
+.fact strong{display:block;font:400 clamp(20px,1.7vw,28px)/1.15 var(--mono);letter-spacing:-.055em}
+.fact span{font:400 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--light)}
+#cv{display:grid;grid-template-columns:.8fr 1.2fr;gap:5.2vw;align-items:center;padding:66px 0 70px}
+#cv>div{min-width:0}
+#cv .page{background:#e9eae5;border-radius:5px;padding:30px 30px 0;overflow:hidden;height:330px}
+#cv .page img{height:auto;box-shadow:0 5px 26px #15191e2b;border-radius:2px 2px 0 0}
+#cv h2{font-size:clamp(32px,3.5vw,56px);margin:12px 0 18px}
+#cv p{max-width:48ch;color:#39414c;margin-bottom:26px}
+#made{overflow-wrap:anywhere}
+#resume-dialog{width:min(820px,94vw);max-width:none;height:min(92vh,1080px);max-height:none;margin:auto;padding:0;border:0;border-radius:6px;background:var(--paper);color:var(--ink)}
+#resume-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#resume-dialog::backdrop{background:#060813b8}
+.dialog-heading,.dialog-heading>div{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.dialog-heading{padding:12px 18px;border-bottom:1px solid var(--line)}
+.dialog-heading h2{font-size:clamp(18px,2.4vw,26px)}
+.dialog-heading a{font-size:15px;font-weight:700;color:var(--blue);white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+.dialog-heading button{width:44px;height:44px;font-size:24px;line-height:1}
+.dialog-page{overflow:auto;overscroll-behavior:contain;padding:clamp(6px,1.6vw,20px);background:#e9eae5}
+.dialog-page img{height:auto;background:#fff}
+@media(max-width:800px){
+  .row{grid-template-columns:100%;gap:9px}
+  .row h3{max-width:none}
+  .fact{text-align:left}
+  .fact strong{display:inline;margin-right:10px}
+  #fit{padding:36px 0 44px}
+  #fit h2{margin:10px 0 26px}
+  #cv{grid-template-columns:100%;padding:38px 0 44px;gap:28px}
+  #cv .page{height:260px;padding:22px 22px 0}
+  .when{margin-top:24px}
+}
+@media(max-width:540px){
+  .actions .primary[data-resume]{grid-column:1/-1;justify-self:start}
+}
+@media print{.skip,.notice,#study,#resume-dialog{display:none!important}.row{break-inside:avoid}}

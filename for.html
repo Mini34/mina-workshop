@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#f7f7f2">
+  <meta name="description" content="Selected engineering work by Mina Soliman, Electrical Engineering at the University of Toronto.">
+  <title>Selected work · Mina Soliman</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/ms.svg">
+  <link rel="stylesheet" href="assets/css/work.css">
+  <link rel="stylesheet" href="assets/css/trace-player.css">
+  <link rel="stylesheet" href="assets/css/study-view.css">
+  <link rel="stylesheet" href="assets/css/for.css">
+  <link rel="preload" href="assets/fonts/newsreader-600-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="module" src="assets/js/for.js"></script>
+</head>
+<body>
+  <button class="skip" type="button" data-jump="main">Skip to work</button>
+  <p id="draft" class="notice" hidden>Draft on this computer. It has not been published.</p>
+  <header class="wrap">
+    <a class="signature" href="./"><svg width="40" height="22" viewBox="0 0 74 36" fill="none" aria-hidden="true"><path d="M3 31 11 6h5l4 19L35 6h5l-8 25M70 6H54c-9 0-13 12-4 12h9c9 0 6 13-4 13H39" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg>Mina Soliman</a>
+    <nav aria-label="Portfolio"><a href="projects.html" id="all" data-event="case">All projects</a><a href="workbench.html" id="workbench" data-event="workbench">3D workbench</a><a data-event="contact" href="contact.html">Contact</a></nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <div class="byline"><span>Electrical Engineering <b>·</b> University of Toronto</span><span id="for" role="status">Selected work</span></div>
+      <p id="retry" role="status" hidden>This page could not be opened. You can still explore my work. <button id="retry-link" type="button">Try again ↻</button></p>
+      <section class="grid" aria-labelledby="title">
+        <div class="copy">
+          <div class="tag" id="role">Selected engineering work</div>
+          <h1 id="title"><span>From the bench</span> <em>to the field.</em></h1>
+          <p class="intro" id="intro">I study electrical engineering at the University of Toronto. I built a Pico 2 W instrument and tested converter startup with UT Wind in LTspice.</p>
+          <div class="actions"><a class="primary" data-resume data-event="resume" aria-haspopup="dialog" href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf">General résumé ↓</a><button id="see-fit" type="button" data-jump="fit" hidden>See the match ↓</button><button id="see-study" type="button" data-jump="study" hidden>Try the model ↓</button></div>
+          <dl class="when" id="when" hidden><div><dt>Available full time</dt><dd id="start"></dd></div><div><dt>Term</dt><dd id="term"></dd></div></dl>
+        </div>
+        <figure>
+          <a id="visual" data-event="case" href="pico.html"><img id="photo" src="assets/img/quality-pico-prototype-photo.webp" alt="My Pico 2 W prototype" fetchpriority="high"></a>
+          <figcaption><strong id="figure">86 → 0.2 mV</strong><span id="caption">Ground-reference error · measured</span></figcaption>
+        </figure>
+      </section>
+      <section id="fit" aria-labelledby="fit-title" hidden>
+        <span class="mono">Your posting, my evidence</span>
+        <h2 id="fit-title">What you asked for, <em>and where I have done it</em></h2>
+        <div id="matches"></div>
+      </section>
+    </div>
+    <section id="study" aria-labelledby="question" hidden></section>
+    <section id="cv" class="wrap" aria-labelledby="cv-title">
+      <div class="page"><img id="cv-image" src="assets/img/workshop-resume-preview.png" alt="First part of my résumé" loading="lazy"></div>
+      <div><span class="mono">One page, PDF</span><h2 id="cv-title">My general <em>résumé</em></h2><p id="cv-note">One press downloads the PDF and opens a preview.</p>
+        <div class="actions"><a class="primary" data-resume data-event="resume" aria-haspopup="dialog" href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf">General résumé ↓</a><a data-event="contact" href="contact.html">Contact ↗</a></div></div>
+    </section>
+  </main>
+  <footer class="wrap"><div><strong>Mina Soliman</strong><p id="made">Electrical Engineering · University of Toronto</p></div>
+    <div class="links"><a data-event="case" href="about.html">Experience ↗</a><a data-event="github" href="https://github.com/Mini34">GitHub ↗</a><a data-event="contact" href="contact.html">Contact ↗</a></div>
+    <small id="privacy" hidden>I can see that this link was opened, not who opened it. <button type="button" id="optout">Stop counting on this page</button></small>
+  </footer>
+  <dialog id="resume-dialog" aria-labelledby="resume-title">
+    <div class="dialog-heading"><h2 id="resume-title">Mina Soliman’s résumé</h2>
+      <div><a id="again" href="assets/documents/mina-soliman-resume.pdf" download="Mina Soliman Resume.pdf">Download PDF ↓</a><form method="dialog"><button type="submit" aria-label="Close résumé" autofocus>×</button></form></div></div>
+    <div class="dialog-page" tabindex="0" role="region" aria-label="Résumé page preview"><img id="dialog-image" src="assets/img/workshop-resume-preview.png" alt="Preview of my one-page résumé. The PDF contains selectable text." loading="lazy"></div>
+  </dialog>
+</body>
+</html>

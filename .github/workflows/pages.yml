@@ -32,7 +32,7 @@ jobs:
           python tools/check_site.py
           python -m unittest discover -s tools
           mkdir _site
-          cp .nojekyll index.html workbench.html projects.html research.html about.html contact.html pico.html ut-wind.html work.html 404.html robots.txt sitemap.xml _site/
+          cp .nojekyll index.html workbench.html projects.html research.html about.html contact.html pico.html ut-wind.html work.html for.html 404.html robots.txt sitemap.xml _site/
           cp -r assets _site/
           python tools/version_styles.py _site
       - name: Configure the optional aggregate collector

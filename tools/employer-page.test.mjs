@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createCipheriv,createHash,randomBytes} from 'node:crypto';
 import {limits, matchLinks, openFile, pageProblems, parseLink} from '../assets/js/employer-page.js';
+import {getVisit, keepVisit} from '../assets/js/visitor-profiles.js';
 
 const read = path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const catalog=JSON.parse(read('assets/data/work.json'));
@@ -74,4 +75,28 @@ test('a résumé opens only with its own link, kind and exact bytes',async()=>{
   await assert.rejects(openFile(token,'resume',read(stored.slice(0,90)+(stored[90]==='A'?'B':'A')+stored.slice(91))));
   await assert.rejects(openFile(token,'resume',read(null)));
   await assert.rejects(openFile(token,'notes',read(stored)));
+});
+test('the employer page is unlisted, published with the site and never replaces the key',()=>{
+  const html=read('for.html'), script=read('assets/js/for.js');
+  assert.match(html,/name="robots" content="noindex,nofollow,noarchive"/);
+  assert.match(html,/name="referrer" content="no-referrer"/);
+  assert.doesNotMatch(read('sitemap.xml')+read('robots.txt')+read('index.html')+read('projects.html'),/\bfor\.html/);
+  assert.match(read('.github/workflows/pages.yml'),/ for\.html /);
+  assert.doesNotMatch(html,/href="#/);
+  assert.doesNotMatch(script,/location\.hash\s*=|innerHTML|console\./);
+  assert.equal(html.match(/href="assets\/documents\/mina-soliman-resume\.pdf" download="Mina Soliman Resume\.pdf"/g)?.length,3);
+});
+test('the rest of the site keeps the chosen order only for the same interest',t=>{
+  const store=new Map();
+  globalThis.sessionStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+  t.after(()=>{delete globalThis.sessionStorage;});
+  keepVisit({focus:'power',picks:['pico','microgrid','quality'],back:'/for#x'});
+  assert.deepEqual(getVisit('?focus=power&brief=backup-power').profile.picks,['pico','microgrid','quality']);
+  assert.equal(getVisit('?focus=power').profile.label,'Power systems & energy');
+  assert.deepEqual(getVisit('?focus=software').profile.picks,['trailhead','can','microgrid']);
+  assert.equal(getVisit('').profile,null);
+  store.set('employer-visit','{"focus":"power","picks":"all"}');
+  assert.deepEqual(getVisit('?focus=power').profile.picks,['utwind','microgrid','quality']);
+  keepVisit(null);
+  assert.equal(store.size,0);
 });
