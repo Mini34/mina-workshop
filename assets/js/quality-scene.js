@@ -14,6 +14,7 @@ import { planCameraTravel } from './quality-camera-motion.js';
 import { defaultInstrumentState, drawInstrumentDisplay, instrumentScenario } from './quality-instrument-controls.js';
 import { createSpoolMotion, drawSpoolDisplay } from './quality-safespool-motion.js';
 import { loadWindBench } from './quality-ut-wind-visuals.js';
+import { createChalk } from './workshop-chalk.js';
 
 // Sharp enough for a high-density laptop screen. Slower devices drop to a
 // smaller buffer while the camera moves and sharpen again when it rests.
@@ -116,8 +117,9 @@ export async function createShowroom({
       material.emissiveIntensity = .3;
     }
   });
-  let wanted;
+  let wanted, chalk, greeted = '';
   function light(dark) {
+    chalk?.light(dark);
     for (const bulb of bulbs) bulb.emissiveIntensity = dark ? 6 : .35;
     for (const fixture of fixtures) fixture.emissiveIntensity = dark ? 2.6 : 1.5;
     renderer.toneMappingExposure = dark ? 1.38 : 1.16;
@@ -553,6 +555,18 @@ export async function createShowroom({
     }
     render();
   }
+  // Writes an employer's name on the blackboard, or wipes it when the visitor changes interests.
+  async function greet(name) {
+    if (name === greeted) return;
+    greeted = name;
+    chalk?.dispose();
+    chalk = null;
+    const written = name && await createChalk({THREE, scene, name, anisotropy});
+    if (disposed || name !== greeted) return written?.dispose();
+    chalk = written || null;
+    chalk?.light(lightmaps.mode === 'night');
+    render();
+  }
   const benchVisuals = createBenchVisuals({ THREE, model: gltf.scene, render, canAnimate: () => motion });
   benchVisuals.set('pico', 'pico:charge'); // The oscilloscope is on before anyone opens its bench.
   const spoolMotion = createSpoolMotion({
@@ -908,7 +922,7 @@ export async function createShowroom({
   });
 
   return {
-    focus, reset, look, panBy, zoom, recommend, setNight, setMotion, setDisplay, renderStill, openCourt, dispose,
+    focus, reset, look, panBy, zoom, recommend, greet, setNight, setMotion, setDisplay, renderStill, openCourt, dispose,
     hasCertificates,
     hasWindBench: Boolean(windBench),
     jogSpool: spoolMotion.jog,

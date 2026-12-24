@@ -80,16 +80,27 @@
       {stack:'#04050a',flux:'#faf6f1',bloom:'#e1eaf7'}[root.dataset.theme];
   }
 
-  // Someone who came from a private employer page keeps a way back to it until the tab closes.
+  // Someone who came from a private employer page always sees a way back to it. This tab knows
+  // the page it came from. Otherwise this browser may remember one for 90 days.
   function employerLink() {
-    let back;
-    try { back = JSON.parse(sessionStorage.getItem('employer-visit'))?.back; } catch { return; }
+    const saved = (store, key) => {
+      try { return JSON.parse(window[store].getItem(key)); } catch { return null; }
+    };
+    const kept = saved('localStorage','employer-page');
+    const page = saved('sessionStorage','employer-visit') ?? (kept?.until > Date.now() ? kept : null);
+    const back = page?.back, home = document.querySelector('.folio-mark, .cover-nav .signature');
+    if (!home) return;
     if (!/^\/for(?:\.html)?(?:\?\w+)?(?:#[\w-]+)?$/.test(back ?? '')) return;
     const link = document.createElement('a');
     link.className = 'employer-back';
     link.href = back;
     link.textContent = '← Your page';
-    document.querySelector('#page-links').prepend(link);
+    if (typeof page.employer === 'string' && page.employer) {
+      const name = document.createElement('span');
+      name.textContent = page.employer.slice(0,80);
+      link.append(' ',name);
+    }
+    home.after(link);
   }
 
   document.addEventListener('portfolio:focus', updateLinks);

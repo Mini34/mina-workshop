@@ -85,11 +85,11 @@ export function optOut(nav,win) {
   return ['1','yes'].includes(nav.doNotTrack) || ['1','yes'].includes(win.doNotTrack) ||
     nav.globalPrivacyControl === true || win.globalPrivacyControl === true;
 }
-export function counters(ref, preview = location.hash === '#preview') {
+export function counters(ref, preview = location.hash === '#preview', returning = false) {
   const disabled = !ref || location.origin !== site || preview ||
     optOut(navigator,window) || document.prerendering === true;
   let stopped = disabled;
-  const sent = new Set();
+  const sent = new Set(returning ? ['view'] : []);
   const count = name => {
     if (stopped || !actions.includes(name) || sent.has(name) || optOut(navigator,window)) return;
     sent.add(name);

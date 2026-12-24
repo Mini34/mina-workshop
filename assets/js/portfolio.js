@@ -6,6 +6,7 @@ import { enhancePhotos } from './photo-viewer.js';
 import { chargeFraction } from './pico-model.js';
 import { projects } from './projects.js';
 import { focusKeys, getVisit, profiles, projectURL, setFocus } from './visitor-profiles.js';
+import { greeting, showGreeting } from './employer-visit.js';
 
 const one = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
@@ -77,6 +78,11 @@ function configureVisit() {
     emphasis.textContent = 'projects';
     heading.replaceChildren(document.createTextNode(label + ' '), emphasis);
     summary.textContent = profile.summary;
+    if (profile.employer) {
+      emphasis.textContent = greeting('').hello.slice(4);
+      heading.replaceChildren('Hey ', emphasis);
+      summary.textContent = 'I put these three projects first with your posting in mind.';
+    }
     picksNav.replaceChildren(...picked.map(id => {
       const link = document.createElement('a');
       link.href = asPortfolioURL(projectURL(id));
@@ -89,7 +95,14 @@ function configureVisit() {
   const featured = new Map(all('#selected-work > .feature').map(article => [article.dataset.exhibit, article]));
   const shown = picked.length ? picked : [...featured.keys()];
   shown.forEach((id, index) => {
-    featureArea.append(featured.get(id) ?? makeFeature(id, index === 0));
+    const article = featured.get(id) ?? makeFeature(id, index === 0);
+    featureArea.append(article);
+    if (profile?.employer) {
+      const note = document.createElement('p');
+      note.className = 'employer-note';
+      showGreeting(note, greeting(id), false);
+      article.querySelector('.folio-label').after(note);
+    }
   });
   for (const [id, article] of featured) article.hidden = !shown.includes(id);
   numberFeatures();

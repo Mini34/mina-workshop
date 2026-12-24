@@ -1,7 +1,7 @@
 import { matchLinks, openFile, pageProblems, parseLink } from './employer-page.js';
 import { counters, linksFor, request, unlock } from './selection.js';
 import { mountStudy } from './study-view.js';
-import { keepVisit } from './visitor-profiles.js';
+import { employerVisit, forgetPage, keepVisit, postingAsks, rememberedPage } from './employer-visit.js';
 
 const byId = id => document.getElementById(id);
 const write = (id,text) => { byId(id).textContent = text; };
@@ -12,6 +12,7 @@ const el = (tag,text,cls) => {
   return node;
 };
 const query = new URLSearchParams(location.search);
+const here = location.pathname + location.search + location.hash;
 // Unpublished drafts exist only on the computer that is preparing them.
 const drafting = query.has('draft') && ['127.0.0.1','localhost'].includes(location.hostname);
 const resumes = [...document.querySelectorAll('[data-resume]')];
@@ -89,7 +90,8 @@ function show(page,library,ref) {
   write('made','I made this page for my application. It is not affiliated with '+page.employer+'.');
   document.title = page.role+' · Mina Soliman';
   for (const id of ['when','fit','see-fit','see-study']) byId(id).hidden = false;
-  const track = counters(ref,query.has('preview'));
+  // Coming back to this page in the same tab is still one opening.
+  const track = counters(ref,query.has('preview'),employerVisit()?.back === here);
   mountStudy(byId('study'),{kind:page.study, seed:page.seed, onInspect:() => track('study')});
 }
 function fallBack(error) {
@@ -100,7 +102,7 @@ function fallBack(error) {
     byId('draft').hidden = false;
     write('draft','This draft cannot be shown: '+error.message);
   }
-  keepVisit(null);
+  forgetPage(here);
   document.body.dataset.ready = 'fallback';
 }
 async function open(link) {
@@ -127,8 +129,11 @@ async function open(link) {
   if (problems.length) throw new Error(problems.join('. '));
   offerResume('Preparing résumé…');
   show(page,library,ref);
-  // Projects and the workbench keep this order until the tab closes.
-  keepVisit({focus:library.topics[page.topic].focus, picks:page.picks, back:location.pathname+location.search+location.hash});
+  // The rest of the site greets this employer until the tab closes. This browser keeps the way back,
+  // unless the page was opened only to check it.
+  const remember = !drafting && !query.has('preview');
+  keepVisit({focus:library.topics[page.topic].focus, picks:page.picks, back:here, employer:page.employer, asks:postingAsks(page)}, remember);
+  byId('kept').hidden = !remember;
   document.body.dataset.ready = 'employer';
   await loadResume(read);
   document.body.dataset.resume = 'ready';
@@ -157,6 +162,10 @@ dialog.addEventListener('click',event => {
   if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
 });
 byId('retry-link').addEventListener('click',() => location.reload());
+byId('forget').addEventListener('click',() => {
+  forgetPage(here);
+  write('kept','This browser no longer keeps a link to this page. Your own link still works.');
+});
 window.addEventListener('hashchange',() => location.reload());
 
 const link = parseLink(location.hash);
@@ -164,4 +173,12 @@ if (link || drafting) {
   write('for','Opening the page for this link…');
   open(link).catch(fallBack);
 } else if (location.hash.length > 1) fallBack(new Error('No key'));
-else document.body.dataset.ready = 'general';
+else {
+  const page = rememberedPage();
+  if (page) {
+    const back = el('a',page.employer ? 'Open the page for '+page.employer+' →' : 'Open your page →');
+    back.href = page.back;
+    byId('for').replaceChildren(back);
+  }
+  document.body.dataset.ready = 'general';
+}

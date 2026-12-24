@@ -1,4 +1,6 @@
 // Public interest links carry only portfolio topics, never guest names or job text.
+import { employerVisit } from './employer-visit.js';
+
 const profile = (label, summary, ...picks) => ({label, summary, picks});
 export const profiles = {
   power: profile('Power systems & energy', 'When should a converter connect its load? I tested that decision at three input voltages in LTspice.', 'utwind', 'microgrid', 'quality'),
@@ -28,35 +30,25 @@ export const briefs = {
   'support-api': profiles.software,
   'data-centre': profiles.consulting,
 };
-// A private employer page can set the project order for the rest of its tab.
-// It keeps project names and the way back, never the employer or the posting.
-const visitKey = 'employer-visit';
-export function keepVisit(visit) {
-  try {
-    if (visit) sessionStorage.setItem(visitKey,JSON.stringify(visit));
-    else sessionStorage.removeItem(visitKey);
-  } catch { /* The page still works when storage is blocked. */ }
-}
-function keptVisit() {
-  try {
-    const visit = JSON.parse(sessionStorage.getItem(visitKey));
-    return Array.isArray(visit?.picks) && visit.picks.length === 3 && visit.picks.every(id => typeof id === 'string') ? visit : null;
-  } catch { return null; }
-}
 export function getVisit(search = location.search) {
   const params = new URLSearchParams(search);
-  const value = params.get('focus');
+  const visit = employerVisit();
+  // A link that names no interest keeps the one an employer's page set for this tab.
+  const value = params.get('focus') ?? visit?.focus;
   const focus = Object.hasOwn(profiles, value) ? value : '';
   const id = params.get('brief');
   const brief = Object.hasOwn(briefs,id) && briefs[id].label === profiles[focus]?.label ? id : '';
-  const chosen = briefs[brief] ?? profiles[focus] ?? null, kept = chosen && keptVisit();
-  return {focus, brief, profile: kept?.focus === focus ? {...chosen, picks:kept.picks} : chosen};
+  const chosen = briefs[brief] ?? profiles[focus] ?? null;
+  if (!chosen || visit?.focus !== focus) return {focus, brief, profile: chosen};
+  const {picks, employer} = visit;
+  return {focus, brief, profile: {...chosen, picks, ...(employer && {employer})}};
 }
 export function setFocus(key, reload = true) {
   const url = new URL(location.href);
   url.searchParams.delete('brief');
   url.searchParams.delete('model');
   if (Object.hasOwn(profiles, key)) url.searchParams.set('focus', key);
+  else if (employerVisit()) url.searchParams.set('focus', 'all');
   else url.searchParams.delete('focus');
   if (reload) {
     url.hash = '';

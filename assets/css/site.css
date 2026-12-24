@@ -6,7 +6,35 @@ html:has(body[data-page]), body[data-page] { background:var(--sheet); }
 }
 .folio-nav a, .folio-nav button { text-decoration:none; color:inherit; }
 .folio-nav a[aria-current] { color: var(--accent-type); }
-#page-links .employer-back { font-weight:700; white-space:nowrap; }
+.employer-back {
+  grid-area:1/1; justify-self:start; flex-shrink:0; margin-left:clamp(62px,6.2vw,86px); padding:0 14px; min-height:38px;
+  display:inline-flex; align-items:center; gap:7px; border:1px solid currentColor; border-radius:24px;
+  font-family:inherit; font-size:.84rem; font-weight:600; white-space:nowrap; text-decoration:none; pointer-events:auto;
+}
+:is(.folio-mark, .signature):has(+ .employer-back) { grid-area:1/1; justify-self:start; }
+.folio-nav .employer-back { min-height:38px; margin:0 auto 0 22px; color:var(--accent-type); }
+.employer-back ~ #page-links { margin-right:auto; }
+.folio-nav .employer-back:hover { background:var(--accent-type); color:var(--sheet); }
+.employer-back span { display:none; }
+/* The cover shows my full name just below, so the way back takes the place of
+   the initials where both do not fit. */
+@media(max-width:880px) {
+  .cover-nav .signature:has(+ .employer-back) { display:none; }
+  .cover-nav .employer-back { margin-left:0; }
+  .cover-nav:has(.employer-back) { gap:12px; }
+}
+/* Names can be long, so they show only where there is room, and never push the menu. */
+@media(min-width:1180px) {
+  .employer-back span { display:block; max-width:15em; overflow:hidden; text-overflow:ellipsis; font-weight:500; }
+  .employer-back span::before { content:"· "; }
+}
+.employer-note { display:grid; gap:4px; color:var(--secondary); font-size:1rem; line-height:1.5; max-width:44em; overflow-wrap:anywhere; }
+.employer-note[hidden] { display:none; }
+.portfolio .employer-note { margin-block:22px; }
+.portfolio .feature-copy .employer-note { margin-block:10px 14px; }
+.portfolio .contact-row .employer-note { margin-block:0 8px; }
+.portfolio .employer-note:not([hidden]) + .about-layout { margin-top:clamp(28px,3.4vw,56px); }
+.employer-note strong { font:italic 600 clamp(1.4rem,1.9vw,1.75rem)/1.2 FolioReader,Georgia,serif; letter-spacing:-.02em; color:var(--accent-type); }
 .site-menu, .cover .site-menu { display:none; }
 .cover-nav { grid-template-columns: 1fr auto 1fr auto; gap:18px; z-index:8; }
 #resume-link { display:inline-flex; gap:6px; min-height:44px; align-items:center; justify-self:end; font-weight:600; }
@@ -76,7 +104,11 @@ body:has(dialog[open]) { overflow:hidden; }
   .site-menu span { transition:transform .25s; font-size:1.25em; }
   .site-menu[aria-expanded=true] span { transform:rotate(45deg); }
   .js .cover-nav { grid-template-columns:1fr auto auto auto; gap:clamp(9px,3vw,18px); }
+  .js .cover-nav:has(.employer-back) { gap:clamp(5px,2.6vw,18px); }
   .js .folio-nav { display:grid; grid-template-columns:1fr auto auto; gap:16px; }
+  .js .folio-nav:has(.employer-back) { gap:clamp(6px,2.6vw,16px); }
+  .employer-back { padding-inline:clamp(8px,2.9vw,14px); font-size:.8rem; gap:5px; }
+  .js .folio-nav .employer-back { margin-left:clamp(36px,13vw,58px); }
   .js #page-links {
     position:absolute; display:none; top:calc(100% + 8px); right:0;
     background:var(--sheet); color:var(--type); border-radius:14px;
@@ -94,6 +126,10 @@ body:has(dialog[open]) { overflow:hidden; }
   html:not(.js) #page-links { display:flex; flex-wrap:wrap; gap:8px; }
   html:not(.js) #page-links a { font-size:.75rem; min-height:30px; border:none; }
   html:not(.js) #resume-link { display:none; }
+}
+@media(max-width:350px) {
+  .js .cover-nav:has(.employer-back) { gap:5px; }
+  .js .cover-nav:has(.employer-back) .site-menu { padding-inline:7px; }
 }
 
 

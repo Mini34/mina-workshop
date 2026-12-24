@@ -128,7 +128,10 @@ export function mountWelcome(onChoose) {
     dialog.querySelector('.visit-close').setAttribute('aria-label', next === 'badge' ? 'Close visitor pass' : 'Close welcome');
     if (next === 'greeting') {
       if (card.name) setTitle('Welcome back, ', card.name + '.');
-      else setTitle('Hey, I’m ', 'Mina.');
+      else {
+        const {employer} = getVisit().profile ?? {};
+        setTitle(employer ? 'Hey ' + employer + ', I’m ' : 'Hey, I’m ', 'Mina.');
+      }
     } else if (next === 'badge') setTitle('Your ', 'pass.');
     if (!dialog.open) {
       dialog.showModal();

@@ -1,6 +1,7 @@
 import { bindPhotoGallery, photoDialog } from './photo-viewer.js';
 import { mountWelcome } from './visitor.js';
 import { getVisit, tourOrder } from './visitor-profiles.js';
+import { greeting, showGreeting } from './employer-visit.js';
 import { workshopLighting, lightingKey } from './workshop-lighting.js';
 import { mountSkyline, eveningInterval } from './skyline.js';
 import { showPractice } from './aries-replay.js';
@@ -76,6 +77,8 @@ const tourPosition = document.querySelector('#tour-position');
 const stops = ['aries', 'safespool', 'can', 'pico', 'utwind', 'microgrid', 'quality', 'trailhead', 'utek'];
 let interest = getVisit().profile;
 let route = tourOrder(stops, interest);
+let greeted;
+if (interest?.employer) document.querySelector('.workshop-loading').lastChild.nodeValue = greeting('').hello + ' Loading my 3D workshop…';
 const demo = document.querySelector('#exhibit-demo');
 const figure = document.querySelector('.exhibit-figure');
 const figureSummary = figure.querySelector('summary');
@@ -586,6 +589,7 @@ function loadShowroom() {
       sceneUnavailable = false;
       scene.setMotion(!still);
       scene.recommend(interest?.picks ?? []);
+      scene.greet(interest?.employer ?? '');
       // Apply the latest choice before revealing the WebGL canvas.
       refreshLighting();
       return scene;
@@ -656,6 +660,10 @@ figure.addEventListener('toggle', () => {
 function revealProject(id) {
   const project = projects[id];
   document.querySelector('#exhibit-title').textContent = project.title;
+  // The first bench says hello. The next ones only point at the posting.
+  const note = interest?.employer ? greeting(id) : null;
+  if (note?.line) greeted ??= id;
+  showGreeting(document.querySelector('#posting-note'), note?.line ? note : null, greeted === id);
   document.querySelector('#exhibit-discipline').textContent = project.discipline;
   document.querySelector('#exhibit-description').textContent = project.description;
   document.querySelector('#exhibit-link-label').textContent = project.evidence;
@@ -871,6 +879,7 @@ async function navigate(id, { opener, keyboard = false, restore = false, request
     stageInstruction.textContent = 'Click the résumé frame to view and download it.';
   } else {
     stageInstruction.textContent = scene ? 'Choose a bench or drag to look around.' : 'Select an exhibit to see it up close.';
+    if (interest?.employer) stageInstruction.textContent = greeting('').hello + ' The highlighted labels are the benches I picked for you.';
   }
   setMoving(false, !scene && sceneUnavailable && roomView !== 'window' ? 'Live 3D couldn’t open. You can still explore the exhibits.' : '');
   if (project) {
@@ -1057,6 +1066,7 @@ function recommend(profile) {
     else b.dataset.pick = String(rank + 1);
   }
   scene?.recommend(profile?.picks ?? []);
+  scene?.greet(profile?.employer ?? '');
 }
 recommend(interest);
 function startRecommended(opener, keyboard = false) {
