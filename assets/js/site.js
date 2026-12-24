@@ -41,6 +41,12 @@
     if (!isCover || !location.hash) return;
     const key = location.hash.slice(1);
     if (['home', 'main'].includes(key)) return;
+    // Portfolio links in issued résumés and cover letters pair an interest
+    // with a project. Open those on the cover and keep the interest.
+    if (/^project-(?!index$)/.test(key) && new URLSearchParams(location.search).has('focus')) {
+      history.replaceState(history.state, '', location.pathname + location.search);
+      return;
+    }
     const page = /^(?:workshop|stations|certificates|bench-\w+)$/.test(key) ? 'workbench'
       : /^(?:about|contact|research)$/.test(key) ? key
       : /^(?:projects|selected-work|study|project-.+|work-.+|entry-.+|utwind-.+|utek.*|safespool.*|power-quality)$/.test(key) ? 'projects' : '';
