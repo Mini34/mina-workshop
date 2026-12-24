@@ -77,7 +77,7 @@
       link.href = window.portfolioURL(link.href);
     }
     document.querySelector('meta[name="theme-color"]').content =
-      {stack:'#04050a',flux:'#faf6f1',bloom:'#e1eaf7'}[root.dataset.theme];
+      {stack:'#12305f',flux:'#e4eae5',bloom:'#cfdcea'}[root.dataset.theme];
   }
 
   // Someone who came from a private employer page keeps a way back to it until the tab closes.

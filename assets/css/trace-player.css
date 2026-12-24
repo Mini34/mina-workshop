@@ -4,8 +4,8 @@
   appearance:none; display:inline-flex; align-items:center; justify-content:center;
   gap:9px; padding:8px 14px; min-height:40px; min-width:6.7rem; flex:none;
   border:1px solid color-mix(in srgb,currentColor 44%,transparent);
-  border-radius:99px; background:transparent; color:inherit;
-  font:700 14px/1.2 Manrope, sans-serif; letter-spacing:0; text-transform:none;
+  border-radius:5px; background:transparent; color:inherit;
+  font:700 14px/1.2 "National Park", sans-serif; letter-spacing:0; text-transform:none;
   cursor:pointer; white-space:nowrap; text-decoration:none;
 }
 .trace-play::before {content:""; box-sizing:border-box; display:inline-block; width:10px; height:12px;

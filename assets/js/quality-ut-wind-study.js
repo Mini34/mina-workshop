@@ -124,7 +124,7 @@ export function drawWindScope(ctx, state) {
   ctx.font = '700 21px system-ui';
   ctx.fillText('UT WIND  /  CONVERTER', 28, 37);
   ctx.textAlign = 'right';
-  ctx.fillText(data.vin + ' V · ' + windCaseLabels[state.caseId], 740, 37);
+  ctx.fillText(data.vin + ' V, ' + windCaseLabels[state.caseId], 740, 37);
   ctx.textAlign = 'left';
   ctx.fillStyle = '#f2f7f4';
   ctx.font = '700 42px system-ui';
@@ -136,7 +136,7 @@ export function drawWindScope(ctx, state) {
   ctx.textAlign = 'right';
   ctx.fillText(state.time.toFixed(2) + ' ms', 740, 86);
   ctx.fillStyle = '#ffc475';
-  ctx.fillText(state.signal === 'voltage' ? 'Output voltage · 60 V target' : 'Blue I(L) · Amber I(K1)', 740, 114);
+  ctx.fillText(state.signal === 'voltage' ? 'Output voltage, 60 V target' : 'Blue I(L), Amber I(K1)', 740, 114);
   drawWindTrace(ctx, state, { x: 25, y: 136, width: 718, height: 202 });
   ctx.textAlign = 'left';
   ctx.font = '650 19px system-ui';

@@ -1,7 +1,7 @@
 export const projects = {
   aries: {
     title: 'Aries',
-    category: 'FIRST Tech Challenge · Team 18444 · 2025–26 DECODE',
+    category: 'FIRST Tech Challenge, Team 18444, 2025–26 DECODE',
     summary: 'A compact ball-handling robot designed by our team to collect and carry up to three game balls.',
     html: `
       <h3>My part</h3>
@@ -37,7 +37,7 @@ export const projects = {
   },
   pico: {
     title: 'Pico 2 W Bench Tool',
-    category: 'Embedded instrumentation · Hardware prototype · 2026',
+    category: 'Embedded instrumentation, Hardware prototype, 2026',
     summary: 'I wanted to measure power and watch a capacitor charge with the same instrument.',
     html: `
       <h3>Five modes on one board</h3>
@@ -54,7 +54,7 @@ export const projects = {
   },
   microgrid: {
     title: 'Microgrid Controller',
-    category: 'Power systems · Supervisory simulation · 2026',
+    category: 'Power systems, Supervisory simulation, 2026',
     summary: 'How much demand can a microgrid serve when the grid goes down?',
     html: `
       <h3>Where the power comes from</h3>
@@ -68,7 +68,7 @@ export const projects = {
   },
   quality: {
     title: 'Power Quality Lab',
-    category: 'Electrical measurements · Waveform simulation · 2026',
+    category: 'Electrical measurements, Waveform simulation, 2026',
     summary: 'What changes in an AC waveform when the voltage drops but the frequency stays at 60 Hz?',
     html: `
       <h3>Reading the waveform</h3>
@@ -82,7 +82,7 @@ export const projects = {
   },
   can: {
     title: 'CAN Bus Anomaly Lab',
-    category: 'Embedded networks · Defensive monitoring · 2026',
+    category: 'Embedded networks, Defensive monitoring, 2026',
     summary: 'When a simulated CAN message gets flagged, I want to see which value triggered the alert.',
     html: `
       <h3>Checking each frame</h3>
@@ -95,7 +95,7 @@ export const projects = {
   },
   trailhead: {
     title: 'Trailhead Support API',
-    category: 'Backend systems · Fictional support cases',
+    category: 'Backend systems, Fictional support cases',
     summary: 'How can a support assistant explain a policy without promising a refund it cannot issue?',
     html: `
       <h3>Who decides a refund?</h3>

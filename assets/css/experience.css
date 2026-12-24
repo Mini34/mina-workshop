@@ -1,43 +1,38 @@
-@font-face {
-  font-family: Bricolage;
-  src: url("../fonts/bricolage.woff2") format("woff2");
-  font-weight: 200 800;
-  font-display: swap;
-}
 @media (prefers-reduced-motion: no-preference) {
   html:not(.motion-off) { scroll-behavior: smooth; }
 }
 .work-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
-.work-heading h2 { font: 550 clamp(3rem,6vw,6rem)/1 Bricolage,sans-serif; letter-spacing: -.065em; }
-.workbench { border: 0; border-radius: 0; box-shadow: none; background: #191b26; color: var(--ink); }
-.workbench .toolbar, .workshop-caption { background: #191b26; color: white; border: 0; padding: 12px 2vw; }
+.work-heading h2 { font:600 clamp(3rem,6vw,6rem)/1 "National Park",sans-serif; letter-spacing:-.018em; }
+.workbench { border: 0; border-radius: 0; box-shadow: none; background: var(--sheet); color: var(--ink); }
+.workbench .toolbar, .workshop-caption { background: var(--sheet); color: var(--type); border: 0; padding: 12px 2vw; }
 #stations { scroll-margin-top: 0; }
 .studio-nav { display: flex; align-items: center; gap: .55rem; }
 .return-home { display: grid; place-items: center; height: 40px; width: 40px; border: 1px solid #ffffff38; border-radius: 50%; text-decoration: none; font-size: 1.3rem; }
 .workbench :is(.toolbar-views,.camera-controls,.tour) button, .studio-index > summary {
-  color: #fdf9ff; background: #ffffff09; border: 1px solid #ffffff42; border-radius: 99px;
+  color: inherit; background: transparent; border: 1px solid var(--rule); border-radius: 5px;
 }
-.workbench :is(.toolbar-views,.camera-controls,.tour) button:hover, .return-home:hover, .studio-index summary:hover { background: #ffffff24; }
-.workbench :is(.toolbar-views,.camera-controls) button[aria-pressed=true], .workbench .toolbar #bench-view, .workbench #tour-start { color: #1a1436; border-color: transparent; background: #f0eaff; }
-.workbench .toolbar #bench-view:hover, .workbench #tour-start:hover { background: #ffc9ac; }
+.workbench :is(.toolbar-views,.camera-controls,.tour) button:hover, .return-home:hover, .studio-index summary:hover { background: var(--inset); color: inherit; }
+.workbench :is(.toolbar-views,.camera-controls) button[aria-pressed=true], .workbench .toolbar #bench-view, .workbench #tour-start { color: var(--sheet); border-color: transparent; background: var(--type); }
+.workbench #tour-start { background: var(--accent-type); }
+.workbench .toolbar #bench-view:hover, .workbench #tour-start:hover { background: var(--type); }
 .workbench .studio-index summary svg:first-child { color: inherit; }
-.studio-index-panel.exhibits { left: 2vw; background: #fffcf9; color: var(--ink); }
+.studio-index-panel.exhibits { left: 2vw; background: #f8faf8; color: var(--ink); }
 .workbench .stage { height: max(475px,calc(100svh - 122px)); }
 .workshop-caption { min-height: 58px; font-size: .84rem; }
-.stage-hint > span:first-child { background: #fcbd9c; }
+.stage-hint > span:first-child { background: var(--accent-type); }
 .camera-controls #in, .camera-controls #out { width: 36px; height: 36px; padding: 0; font-size: 1.22rem; }
 .workbench .marker, .resume-frame-action {
-  background: #16152ae8; color: #fff; border-color: #ffffff80; backdrop-filter: blur(8px);
-  box-shadow: 0 3px 15px #0d0b2233;
+  background: #0c2349ed; color: #fff; border-color: #ffffff80; border-radius: 5px;
+  box-shadow: 0 2px 8px #0d0b2233;
 }
-.workbench .marker span { background: #fff8f3; color: #20173a; }
+.workbench .marker span { background: #f4f7f5; color: #0c2349; border-radius: 3px; }
 @media (min-width: 901px) {
   .workbench .marker, .workbench .resume-frame-action { font-size: .78rem; min-height: 32px; padding: 4px 10px 4px 5px; }
   .workbench .resume-frame-action { padding-inline: 11px; }
   .workbench .marker span { width: 23px; height: 23px; }
 }
-.workbench .marker:hover, .resume-frame-action:hover { background: #392576; }
-.resume-frame-action span { color: #ffcea9; }
+.workbench .marker:hover, .resume-frame-action:hover { background: #1d4790; }
+.resume-frame-action span { color: #f3c14b; }
 .stage.clean :is(.markers,.resume-frame-action) { visibility: hidden; }
 @media (max-width: 900px) {
   .workbench .stage { height: clamp(350px,55svh,540px); }
@@ -66,8 +61,8 @@
 .object-preview {
   position: absolute; pointer-events: none; z-index: 8; max-width: min(265px,90%);
   display: grid; gap: 5px; padding: 14px 18px;
-  color: white; background: #1c1730f5; border: 1px solid #ffcca373;
-  box-shadow: 0 12px 36px #140f3238; border-radius: 14px;
+  color: white; background: #0c2349f5; border: 1px solid #ffffff59;
+  box-shadow: 0 8px 24px #140f3238; border-radius: 6px;
 }
-.object-preview strong { font: 540 1.45rem/1.05 Bricolage, sans-serif; letter-spacing: -.04em; }
-.object-preview span { font-size: .76rem; color: #ffd5b8; line-height: 1.36; }
+.object-preview strong { font: 540 1.45rem/1.05 "National Park", sans-serif; letter-spacing:-.018em; }
+.object-preview span { font-size: .76rem; color: #c0cee5; line-height: 1.36; }

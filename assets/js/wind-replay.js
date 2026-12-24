@@ -62,7 +62,7 @@ function initWind() {
     // The archive and axes change only when switching voltage or case.
     if (drawn!==caseId+signal) {
       drawn=caseId+signal;
-      cue.textContent=data.events[5]===null ? 'End · 18 ms' : 'K2 · '+(cueTime()/1000).toFixed(2)+' ms';
+      cue.textContent=data.events[5]===null ? 'End, 18 ms' : 'K2, '+(cueTime()/1000).toFixed(2)+' ms';
       $('[data-wind-vin]',root).textContent = data.vin;
       diagram.source.textContent = data.vin+' V';
       trace.setAttribute('d', bins.map(([mean], index) => `${index ? 'L' : 'M'}${(plot.left + (index + .5) / bins.length * (plot.right - plot.left)).toFixed(2)} ${yValue(mean).toFixed(2)}`).join(' '));
@@ -96,12 +96,12 @@ function initWind() {
     timeLabel.value = ms.toFixed(2)+' ms';
     const summary = ms.toFixed(2)+' milliseconds, '+phase+', '+valueLabel+', '+connection;
     time.setAttribute('aria-valuetext',summary);
-    text(stageStatus, sample.k2 ? 'K2 closed · load connected' : 'K2 open · load isolated');
+    text(stageStatus, sample.k2 ? 'K2 closed, load connected' : 'K2 open, load isolated');
     if (!playing) {
       text(statusLive, data.vin+' volt source. '+summary+'.');
       text($('#wind-plot-desc'), 'Archived LTspice '+(current?'current':'voltage')+' trace. '+summary+'.');
     }
-    text(diagram.status,sample.k2 ? 'K2 connected after the voltage check' : 'K2 open · load remains isolated');
+    text(diagram.status,sample.k2 ? 'K2 connected after the voltage check' : 'K2 open, load remains isolated');
     diagram.k2.classList.toggle('is-closed',sample.k2);
     diagram.verify.classList.toggle('active',sample.phase >= 4);
     diagram.load.classList.toggle('active',sample.k2);

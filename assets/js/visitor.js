@@ -6,7 +6,6 @@ import { visitMemory } from './visit-memory.js';
 // This template is constant. Visitor input is only rendered as text.
 const markup = `<dialog id="visitor" aria-labelledby="visit-heading">
         <div class="visit-top">
-          <span class="visit-mark" aria-hidden="true"><svg viewBox="0 0 46 17"><path d="M1 9h8l4-6 6 12L25 1l5 11 4-3h11"/></svg></span>
           <span id="visit-label">Toronto workshop</span>
           <button type="button" class="visit-close" aria-label="Close welcome">×</button>
         </div>
@@ -38,7 +37,7 @@ const markup = `<dialog id="visitor" aria-labelledby="visit-heading">
         </div>
         <div class="visit-footer">
           <button type="button" id="visit-back">← Back</button>
-          <button type="button" id="pass-link">Visitor book &amp; pass <span aria-hidden="true">↗</span></button>
+          <button type="button" id="pass-link">Visitor book &amp; pass</button>
           <button type="button" id="visit-skip">Skip</button>
         </div>
       </dialog>`;

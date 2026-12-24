@@ -2,7 +2,7 @@ import { coverMotion } from './cover-motion.js';
 import { stories, composition, duration } from './cover-story.js';
 import * as T from '../vendor/three.module.min.js';
 import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
-import { signal, flux, bloom, field } from './cover-scenes.js';
+import { signal, flux, bloom } from './cover-scenes.js';
 import { mountWelcome } from './visitor.js';
 import { endInvitation } from './visit-memory.js';
 
@@ -21,7 +21,7 @@ const modes=[
 cover.dataset.mode=document.documentElement.dataset.theme;
 const chapters=[...stage.querySelectorAll('.chapter')];
 const enter=stage.querySelector('.enter');
-const goalText=stage.querySelector('.cover-intro');
+const goalText=stage.querySelector('.cover-lead');
 const endScreen=stage.querySelector('.story-end');
 const resume= document.querySelector('#resume-dialog');
 const visitButton = stage.querySelector('#visit-button');
@@ -51,8 +51,7 @@ function setStory(mode) {
   [story.project,story.result].forEach(([category,name,unit,copy],i)=>{
     const chapter=chapters[i];
     chapter.querySelector('.eyeline').textContent=category;
-    chapter.querySelector('h2 span').textContent=name;
-    chapter.querySelector('em').textContent=unit;
+    chapter.querySelector('h2').textContent=[name,unit].filter(Boolean).join(' ').replace('Pico 2 W','Pico\u00a02\u00a0W');
     chapter.querySelector('.story-copy').textContent=copy;
     const note = {pico:'pico.html',utwind:'ut-wind.html'}[story.key] ?? 'projects.html#'+story.note;
     const target=i ? 'workbench.html?demo=story#bench-'+story.key : note;
@@ -91,9 +90,7 @@ function setup() {
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
   const scene=new T.Scene();
   const camera=new T.PerspectiveCamera(31,1,.1,80);
-  const bg=field();
   const drive=coverMotion();
-  scene.add(bg.mesh);
   const key=new T.DirectionalLight(0xfff9f5,2.35);
   const fill=new T.HemisphereLight(0xeef6ff,0xffebe2,1.12);
   const rim=new T.DirectionalLight(0xe7f4ff,1.3);
@@ -185,10 +182,10 @@ function setup() {
       setChapter(chapters[1],result);
       setChapter(endScreen,finish);
       camera.setViewOffset(w,h,narrow?0:-.228*w*side,
-        h*(narrow ? .03+.167*framed : -.058+.052*framed),w,h);
+        h*(narrow ? .152+.045*framed : -.006),w,h);
       previousProgress=fraction;
     }
-    const initialSize=narrow?Math.min(.84*w,.41*h):Math.min(.6*w,.52*h);
+    const initialSize=narrow?Math.min(.74*w,.35*h):Math.min(.43*w,.62*h);
     const featureSize=narrow?Math.min(.65*w,.287*h):Math.min(.405*w,.574*h);
     const size=T.MathUtils.lerp(initialSize,featureSize,framed);
     const extent=[3.30,3.33,3.08][index];
@@ -206,7 +203,6 @@ function setup() {
       if (tour) request();
       return;
     }
-    bg.update(w,h,time,cursor,index,travel);
     active.update(time,cursor,travel,spin,response);
     const intro=playing ? 1-T.MathUtils.smoothstep(now-entrance,0,640) : 0;
     active.root.scale.setScalar(1-.18*intro);
@@ -226,7 +222,7 @@ function setup() {
       studio.dispose(); env.dispose();
     }
     active=mode.scene ??= mode.make();
-    scene.fog=index===1 ? new T.Fog(0xf7f1ec,10,17) : null;
+    scene.fog=index===1 ? new T.Fog(0xe4eae5,10,17) : null;
     key.intensity=[2.35,2.1,1.25][index];
     fill.intensity=index===1 ? 1.19 : 1.12;
     rim.intensity=[1.3,.65,.58][index];
@@ -238,8 +234,8 @@ function setup() {
     if(mode.key==='stack') address.searchParams.delete('cover');
     else address.searchParams.set('cover', mode.key);
     history.replaceState(history.state,'',address);
-    document.querySelector('#scene-number').textContent=String(index+1).padStart(2,'0');
-    picker.querySelector('.scene-name').textContent=mode.name;
+    document.querySelector('#scene-number').textContent=index+1;
+    picker.querySelector('.scene-label').textContent=mode.name;
     entrance=performance.now();
     angle=spin=0;
     drive.reset();

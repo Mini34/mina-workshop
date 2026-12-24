@@ -32,7 +32,7 @@ const projects = {
   },
   utwind: {
     title: 'UT Wind Converter Lab', label: 'UT Wind', category: 'Power & systems',
-    discipline: 'Power Systems · Converter Subteam',
+    discipline: 'Power systems, converter subteam',
     description: 'I investigated how our four-switch buck–boost converter limits inrush and connects its load during startup.',
     evidence: 'Read my converter subteam work', href: 'ut-wind.html',
   },
@@ -661,7 +661,6 @@ function revealProject(id) {
   document.querySelector('#exhibit-link-label').textContent = project.evidence;
   exhibitLink.href = project.href.startsWith('#')
     ? window.portfolioURL('projects.html' + project.href) : new URL(project.href, location.href).origin === location.origin ? window.portfolioURL(project.href) : project.href;
-  exhibitLink.querySelector('[aria-hidden]').textContent = '↗';
   viewUtek.hidden = id !== 'utek';
   demo.hidden = !demoProjects.has(id);
   const fromCover = new URLSearchParams(location.search).get('demo') === 'story';
@@ -676,7 +675,7 @@ function revealProject(id) {
     if (project.image) {
       figureImage.src = project.image;
       figureImage.alt = project.alt;
-      figure.querySelector('[data-photo]').setAttribute('aria-label','Enlarge photo · '+project.alt);
+      figure.querySelector('[data-photo]').setAttribute('aria-label','Enlarge photo, '+project.alt);
     } else {
       figureImage.removeAttribute('src');
     }
@@ -1050,7 +1049,7 @@ function recommend(profile) {
   route = tourOrder(stops, profile);
   const button = document.querySelector('#visit-button');
   button.toggleAttribute('data-focus', Boolean(profile));
-  button.title = profile ? profile.label + ' · Change interests or make a pass' : 'Your visit';
+  button.title = profile ? profile.label + ': change interests or make a pass' : 'Your visit';
   for (const b of exhibitButtons) {
     const rank = profile?.picks.indexOf(b.dataset.exhibit) ?? -1;
     if (rank < 0) delete b.dataset.pick;

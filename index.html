@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>@view-transition { navigation: auto; }</style>
   <script src="assets/js/site.js"></script>
-  <meta name="theme-color" content="#04050a">
+  <meta name="theme-color" content="#12305f">
   <meta name="description" content="Mina Soliman’s Toronto engineering studio. Explore nine projects in robotics, electronics, power systems, and software.">
   <title>Mina Soliman · Electrical Engineering Portfolio</title>
   <link rel="stylesheet" href="assets/css/workshop.css">
@@ -20,7 +20,7 @@
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mina Soliman, electrical engineering, University of Toronto, beside a stack of blue circuit boards">
+  <meta property="og:image:alt" content="Mina Soliman, electrical engineering, University of Toronto, looking for a Summer 2027 internship, beside a stack of blue circuit boards">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="assets/css/experience.css">
   <link rel="stylesheet" href="assets/css/cover.css">
@@ -57,21 +57,28 @@
           <div class="cover-still"></div>
           <canvas></canvas>
         </div>
-        <h1>Mina <em>Soliman</em></h1>
+        <div class="cover-lead">
+          <h1>Mina Soliman</h1>
+          <p>I study electrical engineering at the University of Toronto. I work on power conversion with UT Wind and build instruments to test circuits on my own bench.</p>
+          <div class="cover-actions">
+            <a href="projects.html">See my projects</a>
+            <a class="cover-goal" href="contact.html#contact">Looking for a Summer 2027 internship</a>
+          </div>
+        </div>
         <div class="chapter story-project" inert aria-hidden="true">
           <p class="eyeline"></p>
-          <h2><span></span> <em></em></h2>
+          <h2></h2>
           <p class="story-copy"></p>
-          <a href="projects.html">View project <span aria-hidden="true">↗</span></a>
+          <a href="projects.html">View project</a>
         </div>
         <div class="chapter story-result" inert aria-hidden="true">
           <p class="eyeline"></p>
-          <h2><span></span> <em></em></h2>
+          <h2></h2>
           <p class="story-copy"></p>
           <div class="result-actions">
-            <a href="workbench.html">Try it in 3D <span aria-hidden="true">↗</span></a>
-            <a data-curve="pico" href="pico.html#charge">Charge curve <span aria-hidden="true">↗</span></a>
-            <a data-curve="utwind" href="ut-wind.html?wind=low#startup">Startup <span aria-hidden="true">↗</span></a>
+            <a href="workbench.html">Try it in 3D</a>
+            <a data-curve="pico" href="pico.html#charge">Charge curve</a>
+            <a data-curve="utwind" href="ut-wind.html?wind=low#startup">Startup</a>
           </div>
         </div>
         <div class="chapter story-end" inert aria-hidden="true">
@@ -79,11 +86,11 @@
             <source media="(max-width:740px)" srcset="assets/img/quality-workshop-hero-portrait.webp">
             <img alt="" src="assets/img/quality-workshop-hero.webp" fetchpriority="low" width="2214" height="942">
           </picture>
-          <p class="eyeline">Toronto, Canada &nbsp; / &nbsp; 09 exhibits</p>
-          <h2>The <em>workbench</em></h2>
+          <h2>The workbench</h2>
+          <p class="end-note">Nine projects, set out on benches you can walk between.</p>
           <div class="end-actions">
-            <a href="workbench.html">Enter in 3D <span aria-hidden="true">↗</span></a>
-            <a href="projects.html#project-index">All projects <span aria-hidden="true">↗</span></a>
+            <a href="workbench.html">Enter in 3D</a>
+            <a href="projects.html#project-index">All projects</a>
           </div>
           <button type="button" id="visit-button" aria-controls="visitor" aria-haspopup="dialog" aria-label="Your visit and visitor pass" title="Visitor pass" data-label="Visitor pass" hidden disabled>
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="M10 3h4v4h-4zM6 16q2-4 5 0M14 11h5m-5 4h4"/><circle cx="8.5" cy="11.5" r="1.5"/></svg>
@@ -91,17 +98,13 @@
           </button>
         </div>
         <div class="cover-base">
-          <div class="cover-intro">
-            <p><span>University of Toronto</span>Electrical<br><em>Engineering</em></p>
-            <a class="cover-goal" href="contact.html#contact">Looking for a Summer 2027 internship <span aria-hidden="true">↗</span></a>
-          </div>
           <a class="enter" href="workbench.html" aria-label="Open workbench">
             <span>Open workbench</span>
             <svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 2v27m-8-8 8 8 8-8"/></svg>
           </a>
           <div class="cover-picker" role="group" aria-label="Cover scene" hidden>
             <button type="button" aria-label="Previous scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
-            <span class="cover-count" aria-live="polite" aria-atomic="true"><span id="scene-number">01</span> / 03<span class="scene-name">Pico 2 W</span></span>
+            <span class="cover-count" aria-live="polite" aria-atomic="true"><span class="scene-label">Pico 2 W</span>, <span id="scene-number">1</span> of 3</span>
             <button type="button" aria-label="Next scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
           </div>
         </div>

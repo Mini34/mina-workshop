@@ -68,7 +68,7 @@ function showPhoto(index) {
   else delete photo.dataset.centerZoom;
   const detail = button.matches('[data-certificate]') || button.closest('.build-photos')
     ? source.alt : button.closest('figure').querySelector('figcaption').textContent;
-  const count = gallery.length > 1 ? `${current + 1} of ${gallery.length} · ` : '';
+  const count = gallery.length > 1 ? `${current + 1} of ${gallery.length}, ` : '';
   caption.textContent = count + detail;
 }
 
@@ -88,7 +88,7 @@ export function bindPhotoGallery(container, onReturn) {
   }
   buttons.forEach((button, index) => {
     if (!button.hasAttribute('aria-label')) {
-      button.setAttribute('aria-label', 'Enlarge photo · ' + button.querySelector('img').alt);
+      button.setAttribute('aria-label', 'Enlarge photo, ' + button.querySelector('img').alt);
     }
     button.setAttribute('aria-haspopup', 'dialog');
     button.addEventListener('click', () => open(index));

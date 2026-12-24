@@ -92,7 +92,7 @@ export function mountInstrumentControls(container, id, onState = () => {}) {
     let zoomed = false;
     const refresh = () => {
       const d = qualityData[scenario];
-      setText(numeric, `${d.diagnosis} · ${d.rms} V RMS · ${d.peak.toFixed(1)} V peak`);
+      setText(numeric, `${d.diagnosis}, ${d.rms} V RMS, ${d.peak.toFixed(1)} V peak`);
       emit([comparing ? 'compare' : '', zoomed ? 'zoom' : ''].filter(Boolean).join('+'));
     };
     compare.addEventListener('change', () => { comparing = compare.checked; refresh(); });
@@ -122,7 +122,7 @@ export function mountInstrumentControls(container, id, onState = () => {}) {
       const frames = canFrames[scenario];
       const f = frames[index];
       const finding = canFindings(frames).filter(item => item.startsWith(`Frame ${index + 1}:`));
-      setText(count, `Frame ${index + 1} of ${frames.length} · ${f.ms} ms · ${f.id} · counter ${f.counter} · ${f.data}`);
+      setText(count, `Frame ${index + 1} of ${frames.length}, ${f.ms} ms, ${f.id}, counter ${f.counter}, ${f.data}`);
       setText(findingsBox, finding.length ? finding.join(' ') : 'Selected frame passes the configured checks.');
       range.value = String(index); prev.disabled = index === 0; next.disabled = index === frames.length - 1;
       emit(String(index));
@@ -153,13 +153,13 @@ export function mountInstrumentControls(container, id, onState = () => {}) {
     output.append(details);
     function updateTotals() {
       const result = simulateMicrogrid(scenario === 'grid-supported');
-      setText(totals, `Unmet ${result.unmet.toFixed(2)} kWh · import ${result.gridEnergy.toFixed(2)} kWh · battery ${result.batteryEnergy.toFixed(2)} kWh · ending charge ${result.ending.toFixed(1)}%.`);
-      intervals.replaceChildren(...result.rows.map((row, index) => el('li', {}, `${timeLabel(index)} · load ${row.demand.toFixed(1)} · solar ${row.solar.toFixed(1)} · battery ${row.battery.toFixed(1)} · grid ${row.grid.toFixed(1)} · unmet ${row.unserved.toFixed(1)} kW`)));
+      setText(totals, `Unmet ${result.unmet.toFixed(2)} kWh, import ${result.gridEnergy.toFixed(2)} kWh, battery ${result.batteryEnergy.toFixed(2)} kWh, ending charge ${result.ending.toFixed(1)}%.`);
+      intervals.replaceChildren(...result.rows.map((row, index) => el('li', {}, `${timeLabel(index)}, load ${row.demand.toFixed(1)}, solar ${row.solar.toFixed(1)}, battery ${row.battery.toFixed(1)}, grid ${row.grid.toFixed(1)}, unmet ${row.unserved.toFixed(1)} kW`)));
     }
     const refresh = () => {
       const row = simulateMicrogrid(scenario === 'grid-supported').rows[interval];
-      setText(readout, `${timeLabel(interval)} · ${interval + 1}/8`);
-      setText(summary, `At ${timeLabel(interval)} · demand ${row.demand.toFixed(1)} kW · solar ${row.solar.toFixed(1)} kW · battery ${row.battery.toFixed(1)} kW · grid ${row.grid.toFixed(1)} kW · unserved ${row.unserved.toFixed(1)} kW · battery charge ${(row.charge * 100).toFixed(1)}%.`);
+      setText(readout, `${timeLabel(interval)}, ${interval + 1}/8`);
+      setText(summary, `At ${timeLabel(interval)}, demand ${row.demand.toFixed(1)} kW, solar ${row.solar.toFixed(1)} kW, battery ${row.battery.toFixed(1)} kW, grid ${row.grid.toFixed(1)} kW, unserved ${row.unserved.toFixed(1)} kW, battery charge ${(row.charge * 100).toFixed(1)}%.`);
       emit(String(interval));
     };
     range.addEventListener('input', () => { interval = Number(range.value); refresh(); });
@@ -181,7 +181,7 @@ export function mountInstrumentControls(container, id, onState = () => {}) {
     const trace = policy
       ? ['Verified student; 30-day cooldown is still active.', 'Apply the one-use-per-30-days discount rule; verification does not bypass cooldown.', 'Answer from the discount policy and cite its cooldown rule.']
       : ['Customer reports a duplicate charge.', 'A billing reviewer must determine how to resolve the charge.', 'Route the case for structured human billing review.'];
-    setText(description, `${caseName} · ${steps[Number(step)][1]} step`);
+    setText(description, `${caseName}, ${steps[Number(step)][1]} step`);
     setText(content, trace[Number(step)]);
     emit(step);
   }
@@ -197,7 +197,7 @@ export function mountInstrumentControls(container, id, onState = () => {}) {
 function addCanSummary(output, scenario) {
   const frames = canFrames[scenario]; const findings = canFindings(frames);
   const box = el('div', { class: 'instrument-can-summary' });
-  box.append(el('strong', {}, `${scenario === 'baseline' ? 'Baseline' : 'Synthetic anomaly'} · ${frames.length} frames · ${findings.length} findings`));
+  box.append(el('strong', {}, `${scenario === 'baseline' ? 'Baseline' : 'Synthetic anomaly'}, ${frames.length} frames, ${findings.length} findings`));
   const ul = el('ul', { class: 'demo-findings' });
   if (findings.length) for (const finding of findings) ul.append(el('li', {}, finding));
   else ul.append(el('li', {}, 'No configured rule violations in this baseline.'));
@@ -213,7 +213,7 @@ function roundedRect(ctx, x, y, w, h, r) {
 function drawFrame(ctx, id, state) {
   ctx.save(); ctx.clearRect(0, 0, 768, 432); ctx.fillStyle = '#0d1822'; ctx.fillRect(0, 0, 768, 432);
   ctx.fillStyle = '#1a2c39'; ctx.fillRect(20, 20, 728, 392);
-  ctx.fillStyle = '#88d9d1'; ctx.font = '700 20px system-ui, sans-serif'; ctx.fillText(id === 'quality' ? 'POWER QUALITY · SYNTHETIC' : id === 'microgrid' ? 'MICROGRID DISPATCH · MODEL' : id === 'trailhead' ? 'TRAILHEAD CASE TRACE · FICTIONAL' : 'CAN DIAGNOSTICS · OFFLINE REPLAY', 40, 53);
+  ctx.fillStyle = '#88d9d1'; ctx.font = '700 20px system-ui, sans-serif'; ctx.fillText(id === 'quality' ? 'POWER QUALITY, SYNTHETIC' : id === 'microgrid' ? 'MICROGRID DISPATCH, MODEL' : id === 'trailhead' ? 'TRAILHEAD CASE TRACE, FICTIONAL' : 'CAN DIAGNOSTICS, OFFLINE REPLAY', 40, 53);
   ctx.restore();
 }
 function drawQuality(ctx, state) {
@@ -222,8 +222,8 @@ function drawQuality(ctx, state) {
   const compare = modes.includes('compare');
   const cycles = modes.includes('zoom') ? 1 : 4;
   drawFrame(ctx, 'quality', state); ctx.save();
-  ctx.fillStyle = '#dce9ed'; ctx.font = '700 28px system-ui'; ctx.fillText(`${d.rms} V RMS  ·  ${d.diagnosis}`, 42, 104);
-  ctx.font = '16px system-ui'; ctx.fillStyle = '#aebfc7'; ctx.fillText(`Model peak ${d.peak.toFixed(1)} V · band 108–132 V · ${cycles === 1 ? 'one 60 Hz cycle' : 'four 60 Hz cycles'}`, 42, 132);
+  ctx.fillStyle = '#dce9ed'; ctx.font = '700 28px system-ui'; ctx.fillText(`${d.rms} V RMS, ${d.diagnosis}`, 42, 104);
+  ctx.font = '16px system-ui'; ctx.fillStyle = '#aebfc7'; ctx.fillText(`Model peak ${d.peak.toFixed(1)} V, band 108–132 V, ${cycles === 1 ? 'one 60 Hz cycle' : 'four 60 Hz cycles'}`, 42, 132);
   const y0 = 272, amp = 86;
   for (const y of [174, y0, 370]) { ctx.strokeStyle = '#466171'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(50, y); ctx.lineTo(716, y); ctx.stroke(); }
   const trace = (rms, color, width, dash = []) => { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.beginPath();
@@ -231,7 +231,7 @@ function drawQuality(ctx, state) {
   trace(d.rms, state.scenario === 'sag' ? '#63c8e5' : state.scenario === 'swell' ? '#ff966e' : '#73e0b7', 5);
   if (compare) trace(120, '#f6c674', 2.5, [8, 7]);
   ctx.font = '600 17px system-ui'; ctx.fillStyle = '#b7c8ce'; ctx.fillText('VOLTAGE', 54, 397); ctx.fillText('TIME →', 654, 397);
-  if (compare) { ctx.fillStyle = '#f6c674'; ctx.fillText('— nominal reference · 120 V RMS', 350, 397); }
+  if (compare) { ctx.fillStyle = '#f6c674'; ctx.fillText('— nominal reference, 120 V RMS', 350, 397); }
   ctx.restore();
 }
 function drawCan(ctx, state) {
@@ -239,7 +239,7 @@ function drawCan(ctx, state) {
   const selected = Math.max(0, Math.min(frames.length - 1, Number(state.detail) || 0));
   drawFrame(ctx, 'can', state); ctx.save();
   const bad = findings.length > 0; ctx.fillStyle = bad ? '#ffd07a' : '#70e2b5'; ctx.font = '800 30px system-ui'; ctx.fillText(bad ? 'ANOMALY DETECTED' : 'BASELINE CLEAR', 42, 103);
-  ctx.fillStyle = '#e3edf0'; ctx.font = '600 17px ui-monospace, Consolas, monospace'; ctx.fillText(`${frames.length} FRAMES · ${findings.length} RULE FINDINGS · SELECTED ${selected + 1}`, 42, 133);
+  ctx.fillStyle = '#e3edf0'; ctx.font = '600 17px ui-monospace, Consolas, monospace'; ctx.fillText(`${frames.length} FRAMES, ${findings.length} RULE FINDINGS, SELECTED ${selected + 1}`, 42, 133);
   frames.forEach((frame, i) => { const y = 158 + i * 36; ctx.fillStyle = i === selected ? '#24536a' : '#142530'; roundedRect(ctx, 38, y, 690, 30, 4); ctx.fillStyle = i === selected ? '#7de2e6' : '#dce9ed'; ctx.font = `${i === selected ? '700' : '500'} 16px ui-monospace, Consolas, monospace`; ctx.fillText(`${String(frame.ms).padStart(3, ' ')} ms  ${frame.id}  ctr ${frame.counter}  ${frame.data}`, 52, y + 21); });
   const selectedFindings = findings.filter(f => f.startsWith(`Frame ${selected + 1}:`));
   ctx.fillStyle = selectedFindings.length ? '#ffb379' : '#90d9bd'; ctx.font = '600 15px system-ui'; ctx.fillText(selectedFindings.length ? selectedFindings[0] : 'Selected frame passes configured synthetic checks.', 42, 395);
@@ -249,24 +249,24 @@ function drawMicrogrid(ctx, state) {
   const scenario = state.scenario === 'islanded' ? 'islanded' : 'grid-supported'; const index = Math.max(0, Math.min(7, Number(state.detail) || 0));
   const result = simulateMicrogrid(scenario === 'grid-supported'); const row = result.rows[index];
   drawFrame(ctx, 'microgrid', state); ctx.save();
-  ctx.fillStyle = '#e2edf0'; ctx.font = '700 28px system-ui'; ctx.fillText(`${timeLabel(index)} · ${scenario === 'islanded' ? 'ISLANDED' : 'GRID AVAILABLE'}`, 42, 102);
-  ctx.fillStyle = '#acbec6'; ctx.font = '16px system-ui'; ctx.fillText(`Interval ${index + 1} of 8 · supervisory model only · powers in kW`, 42, 130);
+  ctx.fillStyle = '#e2edf0'; ctx.font = '700 28px system-ui'; ctx.fillText(`${timeLabel(index)}, ${scenario === 'islanded' ? 'ISLANDED' : 'GRID AVAILABLE'}`, 42, 102);
+  ctx.fillStyle = '#acbec6'; ctx.font = '16px system-ui'; ctx.fillText(`Interval ${index + 1} of 8, supervisory model only, powers in kW`, 42, 130);
   const values = [['SOLAR', row.solar, '#f6c674'], ['BATTERY', row.battery, '#65d6b6'], ['GRID', row.grid, '#70c9ed'], ['LOAD', row.demand, '#f5a184']];
   values.forEach(([name, value, color], i) => { const y = 170 + i * 51; ctx.fillStyle = '#dce8eb'; ctx.font = '700 16px system-ui'; ctx.fillText(name, 46, y + 16); ctx.fillStyle = '#354a56'; roundedRect(ctx, 151, y, 436, 26, 5); ctx.fillStyle = color; roundedRect(ctx, 151, y, 436 * Math.max(0, Math.min(1, value / 8)), 26, 5); ctx.fillStyle = '#e3edf0'; ctx.font = '600 17px ui-monospace, Consolas, monospace'; ctx.fillText(`${value.toFixed(1)} kW`, 608, y + 19); });
-  ctx.fillStyle = row.unserved > .01 ? '#ffb379' : '#a9c8c7'; ctx.font = '600 16px system-ui'; ctx.fillText(`Unserved ${row.unserved.toFixed(1)} kW · battery charge ${(row.charge * 100).toFixed(1)}%`, 46, 390);
+  ctx.fillStyle = row.unserved > .01 ? '#ffb379' : '#a9c8c7'; ctx.font = '600 16px system-ui'; ctx.fillText(`Unserved ${row.unserved.toFixed(1)} kW, battery charge ${(row.charge * 100).toFixed(1)}%`, 46, 390);
   ctx.restore();
 }
 function drawTrailhead(ctx, state) {
   const policy = state.scenario !== 'escalation'; const step = Math.max(0, Math.min(2, Number(state.detail) || 0)); const names = ['INPUT', 'DECISION', 'OUTPUT'];
   const lines = policy
-    ? [['Verified student · 30-day cooldown active', 'Discount policy applies; verification does not bypass the cooldown', 'Answer with the one-use-per-30-days rule and cite the policy']]
+    ? [['Verified student, 30-day cooldown active', 'Discount policy applies; verification does not bypass the cooldown', 'Answer with the one-use-per-30-days rule and cite the policy']]
     : [['Customer reports a duplicate charge', 'Billing reviewer determines resolution', 'Route for structured human billing review']];
   drawFrame(ctx, 'trailhead', state); ctx.save();
   ctx.fillStyle = policy ? '#82dfbf' : '#ffc778'; ctx.font = '800 28px system-ui'; ctx.fillText(policy ? 'STUDENT DISCOUNT' : 'DUPLICATE CHARGE', 42, 106);
-  ctx.fillStyle = '#e2edf0'; ctx.font = '700 17px system-ui'; ctx.fillText(`TRACE STEP ${step + 1}/3 · ${names[step]}`, 42, 147);
+  ctx.fillStyle = '#e2edf0'; ctx.font = '700 17px system-ui'; ctx.fillText(`TRACE STEP ${step + 1}/3, ${names[step]}`, 42, 147);
   ctx.fillStyle = '#304958'; roundedRect(ctx, 38, 171, 690, 147, 8);
   ctx.fillStyle = '#f0f4f4'; ctx.font = '600 23px system-ui'; wrapText(ctx, lines[0][step], 62, 221, 638, 34);
-  ctx.fillStyle = '#aac0c8'; ctx.font = '15px system-ui'; ctx.fillText('Local fictional case evidence · no external API calls', 42, 375);
+  ctx.fillStyle = '#aac0c8'; ctx.font = '15px system-ui'; ctx.fillText('Local fictional case evidence, no external API calls', 42, 375);
   ctx.restore();
 }
 function wrapText(ctx, text, x, y, maxWidth, lineHeight) {

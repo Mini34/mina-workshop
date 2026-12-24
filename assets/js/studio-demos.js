@@ -126,7 +126,7 @@ export function mountDemo(container, id, onState = () => {}) {
     const { options, output } = shell(container, 'Power quality trace', 'Compare synthetic 60 Hz voltage traces.');
     const render = state => {
       const d = qualityData[state];
-      output.replaceChildren(el('strong', {}, `${d.diagnosis} · ${d.rms} V RMS`), scopeTrace(state), el('p', {}, `${d.note} Four-cycle synthetic signal. The plotted trace is voltage only.`));
+      output.replaceChildren(el('strong', {}, `${d.diagnosis}, ${d.rms} V RMS`), scopeTrace(state), el('p', {}, `${d.note} Four-cycle synthetic signal. The plotted trace is voltage only.`));
       onState(state);
     };
     choices(options, [['nominal', 'Nominal'], ['sag', 'Sag'], ['swell', 'Swell']], 'nominal', render);
@@ -141,7 +141,7 @@ export function mountDemo(container, id, onState = () => {}) {
       const recorder = el('details', { class: 'demo-frames' });
       const list = el('ul');
       for (const frame of frames) {
-        list.append(el('li', {}, frame.ms + ' ms · ' + frame.id + ' · counter ' + frame.counter + ' · ' + frame.data));
+        list.append(el('li', {}, frame.ms + ' ms, ' + frame.id + ', counter ' + frame.counter + ', ' + frame.data));
       }
       recorder.append(el('summary', {}, 'Show recorded frames and rules'),
         el('p', {}, 'Rules: allowlisted IDs 0x120 / 0x121, ≥5 ms interval, payload bytes ≤200, 4-bit counter continuity.'),
@@ -151,7 +151,7 @@ export function mountDemo(container, id, onState = () => {}) {
         : el('p', {}, 'No configured rule violations in this baseline.');
       for (const finding of findings) result.append(el('li', {}, finding));
       const title = state === 'baseline' ? 'Baseline' : 'Synthetic anomaly';
-      output.replaceChildren(el('strong', {}, title + ' · ' + frames.length + ' frames · ' + findings.length + ' findings'), result, recorder);
+      output.replaceChildren(el('strong', {}, title + ', ' + frames.length + ' frames, ' + findings.length + ' findings'), result, recorder);
       onState(state);
     };
     choices(options, [['baseline', 'Replay baseline'], ['anomaly', 'Replay anomaly']], 'baseline', render);
@@ -163,11 +163,11 @@ export function mountDemo(container, id, onState = () => {}) {
     const render = state => {
       const policy = state === 'policy';
       output.replaceChildren(
-        el('strong', {}, policy ? 'Policy path · student discount' : 'Escalation path · duplicate charge'),
+        el('strong', {}, policy ? 'Policy path, student discount' : 'Escalation path, duplicate charge'),
         el('p', {}, policy
           ? 'A verified student is still within the 30-day cooldown. Explain the one-use-per-30-days rule and cite the discount policy; the cooldown still applies after verification.'
           : 'A reported duplicate charge is routed for human billing review. A billing reviewer determines how to resolve the charge.'),
-        el('p', {}, policy ? 'Decision: answer from the discount policy.' : 'Decision: structured escalation · human review required.'),
+        el('p', {}, policy ? 'Decision: answer from the discount policy.' : 'Decision: structured escalation, human review required.'),
       );
       onState(state);
     };
@@ -195,8 +195,8 @@ export function mountDemo(container, id, onState = () => {}) {
       });
       table.append(body);
       output.replaceChildren(
-        el('strong', {}, grid ? 'Grid-supported · imports capped at 6 kW' : 'Islanded · grid unavailable'),
-        el('p', {}, `Simulated unmet load ${result.unmet.toFixed(2)} kWh · grid energy ${result.gridEnergy.toFixed(2)} kWh · battery output ${result.batteryEnergy.toFixed(2)} kWh · ending charge ${result.ending.toFixed(1)}%.`),
+        el('strong', {}, grid ? 'Grid-supported, imports capped at 6 kW' : 'Islanded, grid unavailable'),
+        el('p', {}, `Simulated unmet load ${result.unmet.toFixed(2)} kWh, grid energy ${result.gridEnergy.toFixed(2)} kWh, battery output ${result.batteryEnergy.toFixed(2)} kWh, ending charge ${result.ending.toFixed(1)}%.`),
         table,
         el('p', {}, 'Supervisory model only: voltage dynamics, reactive power, protection, thermal behavior, and communication delay are omitted.'),
       );
