@@ -92,10 +92,14 @@ function show(page,library,ref) {
   const track = counters(ref,query.has('preview'));
   mountStudy(byId('study'),{kind:page.study, seed:page.seed, onInspect:() => track('study')});
 }
-function fallBack() {
+function fallBack(error) {
   write('for','Selected work');
   offerResume('General résumé ↓',general.url);
   byId('retry').hidden = false;
+  if (drafting) {
+    byId('draft').hidden = false;
+    write('draft','This draft cannot be shown: '+error.message);
+  }
   keepVisit(null);
   document.body.dataset.ready = 'fallback';
 }
@@ -159,5 +163,5 @@ const link = parseLink(location.hash);
 if (link || drafting) {
   write('for','Opening the page for this link…');
   open(link).catch(fallBack);
-} else if (location.hash.length > 1) fallBack();
+} else if (location.hash.length > 1) fallBack(new Error('No key'));
 else document.body.dataset.ready = 'general';
